@@ -1,0 +1,17 @@
+{
+    "devDependencies": {
+        "prettier": "^3.9.6"
+    },
+    "scripts": {
+        "format": "prettier . --write",
+        "format:check": "prettier . --check"
+    },
+    "name": "multi-player",
+    "version": "1.0.0",
+    "description": "Tank minigame",
+    "main": "index.js",
+    "keywords": [],
+    "author": "",
+    "license": "ISC",
+    "type": "commonjs"
+}
