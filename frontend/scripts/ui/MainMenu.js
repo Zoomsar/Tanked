@@ -1,4 +1,4 @@
-import { Menu } from "./Menu";
+import { Menu } from "./Menu.js";
 
 export class MainMenu extends Menu {
     constructor(element) {
@@ -12,7 +12,7 @@ export class MainMenu extends Menu {
             `[data-action="join-lobby"]`,
         );
     }
-    
+
     onCreateLobby(callback) {
         this.createLobbyButton.addEventListener("click", callback);
     }
