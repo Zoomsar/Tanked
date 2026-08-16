@@ -1,0 +1,11 @@
+{
+    "compilerOptions": {
+        "checkJs": true,
+        "strict": false,
+        "noImplicitAny": false
+    },
+    "include": [
+        "frontend/**/*.js",
+        "backend/**/*.js"
+    ]
+}
