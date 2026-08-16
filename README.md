@@ -23,7 +23,7 @@ Main UI fetaures:
 - users must login and have different usernames
 - jank free and minimum 60 FPS
 - open menu while in-game and be able to quit game
-- !!!No use of the <canvas> element!!! Map will be created with other dom elements, mainly <div>'s
+- !!!No use of the `<canvas>` element!!! Map will be created with other dom elements, mainly `<div>`'s
 
 Programming languages:
 
