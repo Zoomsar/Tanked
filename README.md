@@ -49,6 +49,10 @@ Frontend will handle:
 - UI
 - animations
 
+For developers:
+- to start project, install the dependencies with `npm install` then run `npm run dev`
+- prettifier is also supported, to format entire project run `npm run format`
+
 Useful links:
 
 - "Combat" wiki article: https://en.wikipedia.org/wiki/Combat_(video_game)
