@@ -3,7 +3,7 @@ export class MainMenu {
         this.element = element;
 
         this.createLobbyButton = element.querySelector(
-            `[data-action="crate-lobby"]`,
+            `[data-action="create-lobby"]`,
         );
 
         this.joinLobbyButton = element.querySelector(
