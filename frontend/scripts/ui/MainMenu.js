@@ -1,6 +1,8 @@
-export class MainMenu {
+import { Menu } from "./Menu";
+
+export class MainMenu extends Menu {
     constructor(element) {
-        this.element = element;
+        super(element);
 
         this.createLobbyButton = element.querySelector(
             `[data-action="create-lobby"]`,
@@ -10,15 +12,7 @@ export class MainMenu {
             `[data-action="join-lobby"]`,
         );
     }
-
-    show() {
-        this.element.hidden = false;
-    }
-
-    hide() {
-        this.element.hidden = true;
-    }
-
+    
     onCreateLobby(callback) {
         this.createLobbyButton.addEventListener("click", callback);
     }
