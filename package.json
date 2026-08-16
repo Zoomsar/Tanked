@@ -3,6 +3,8 @@
         "prettier": "^3.9.6"
     },
     "scripts": {
+        "start": "node backend/server.js",
+        "dev": "nodemon backend/server.js",
         "format": "prettier . --write",
         "format:check": "prettier . --check"
     },
@@ -13,5 +15,10 @@
     "keywords": [],
     "author": "",
     "license": "ISC",
-    "type": "commonjs"
+    "type": "commonjs",
+    "dependencies": {
+        "express": "^5.2.1",
+        "nodemon": "^3.1.14",
+        "socket.io": "^4.8.3"
+    }
 }
