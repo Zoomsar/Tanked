@@ -10,11 +10,24 @@
     <body>
         <main id="app">
             <section id="main-menu" hidden>
-                <h1>Tank Game</h1>
+                <h1>Tanked!</h1>
 
-                <button data-action="create-lobby">Create lobby</button>
+                <button type="button" data-action="create-lobby">
+                    Create lobby
+                </button>
+                <button type="button" data-action="join-lobby">
+                    Join lobby
+                </button>
+            </section>
 
-                <button data-action="join-lobby">Join lobby</button>
+            <section id="create-lobby-menu" hidden>
+                <button type="button" data-action="create">Create</button>
+                <button type="button" data-action="back">Back</button>
+            </section>
+
+            <section id="join-lobby-menu" hidden>
+                <button type="button" data-action="join">Join</button>
+                <button type="button" data-action="back">Back</button>
             </section>
         </main>
         <script type="module" src="./scripts/main.js"></script>
