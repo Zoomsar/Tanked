@@ -1,6 +1,7 @@
 export class Menu {
     constructor(element) {
         this.element = element;
+        this.element.classList.add("menu");
     }
 
     show() {
