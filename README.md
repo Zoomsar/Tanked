@@ -57,3 +57,4 @@ Useful links:
 
 - "Combat" wiki article: https://en.wikipedia.org/wiki/Combat_(video_game)
 - "Tanks!" playthrough: https://www.youtube.com/watch?v=t6ktp0gn930
+- "Tanks!" article: http://localhost:3000/users?name=kuil
