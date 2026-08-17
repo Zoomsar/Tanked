@@ -1,16 +1,14 @@
 :root {
      /* ===== Colors ===== */
-    --color-background: #2b2f36;
-    --color-background-secondary: #353a42;
+     --color-background: #2b2f36;
 
-    --color-text: #f4f6fa;
-    --color-text-secondary: #b0b7c3;
+    --color-title: #35c759;
 
-    --color-primary: #5f7ea8;
-    --color-primary-hover: #718fb7;
-    --color-primary-active: #506d94;
+    --color-button: #f2f2f2;
+    --color-button-hover: #ffffff;
+    --color-button-active: #dddddd;
 
-    --color-primary-dim: rgba(95, 126, 168, 0.15);
+    --color-button-text: #111111;
     
     /* ===== Spacing ===== */
     --spacing-sm: 8px;
@@ -29,6 +27,8 @@
     --font-size-xl: 1.25rem;    /* 20px */
     --font-size-2xl: 1.5rem;    /* 24px */
     --font-size-3xl: 2rem;      /* 32px */
+    --font-size-title: 4rem;    /* 64px */
     
     --font-weight-bold: 700;
+    --font-weight-extrabold: 900;
 }

@@ -4,6 +4,7 @@
 
 body {
     font-family: sans-serif;
+    font-family: var(--font-family);
     background-color: var(--color-background);
     color: var(--color-text);
 }
