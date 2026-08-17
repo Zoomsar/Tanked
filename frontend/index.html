@@ -20,14 +20,24 @@
                 </button>
             </section>
 
-            <section id="create-lobby-menu" hidden>
-                <button type="button" data-action="create">Create</button>
-                <button type="button" data-action="back">Back</button>
+            <section id="create-lobby-menu" class="menu" hidden>
+                <div class="menu-content"></div>
+
+                <div class="menu-actions">
+                    <button type="button" data-action="create">Create</button>
+                    <button type="button" data-action="back">Back</button>
+                </div>
             </section>
 
-            <section id="join-lobby-menu" hidden>
-                <button type="button" data-action="join">Join</button>
-                <button type="button" data-action="back">Back</button>
+            <section id="join-lobby-menu" class="menu" hidden>
+                <div class="menu-content">
+                    <input type="text" placeholder="Lobby code" />
+                </div>
+
+                <div class="menu-actions">
+                    <button type="button" data-action="join">Join</button>
+                    <button type="button" data-action="back">Back</button>
+                </div>
             </section>
         </main>
         <script type="module" src="./scripts/main.js"></script>
