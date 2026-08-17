@@ -24,6 +24,7 @@ Main UI fetaures:
 - jank free and minimum 60 FPS
 - open menu while in-game and be able to quit game
 - !!!No use of the `<canvas>` element!!! Map will be created with other dom elements, mainly `<div>`'s
+- player stats are saved (wins, losses)
 
 Programming languages:
 
