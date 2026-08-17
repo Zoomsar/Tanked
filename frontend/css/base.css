@@ -1,0 +1,9 @@
+[hidden] {
+    display: none !important;
+}
+
+body {
+    font-family: sans-serif;
+    background-color: var(--color-background);
+    color: var(--color-text);
+}
