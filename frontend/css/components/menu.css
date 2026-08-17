@@ -1,0 +1,24 @@
+.menu {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    height: 100%;
+
+    gap: var(--spacing-md);
+}
+
+.menu button {
+    width: 200px;
+}
+
+.menu-content {
+    margin-bottom: var(--spacing-lg);
+}
+
+.menu-actions {
+    display: flex;
+    gap: var(--spacing-md);
+}
