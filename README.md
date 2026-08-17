@@ -50,6 +50,7 @@ Frontend will handle:
 - animations
 
 For developers:
+
 - to start project, install the dependencies with `npm install` then run `npm run dev`
 - prettifier is also supported, to format entire project run `npm run format`
 
