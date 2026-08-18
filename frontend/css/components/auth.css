@@ -463,6 +463,25 @@
     transform: none;
 }
 
+/* ===== Error ===== */
+
+
+.auth-error {
+    padding: 8px 10px;
+
+    background-color: var(--color-danger-dim);
+    color: var(--color-danger);
+
+    border: 1px solid var(--color-danger);
+    border-radius: var(--radius-md);
+
+    font-size: 12px;
+}
+
+.auth-error[hidden] {
+    display: none;
+}
+
 
 /* ===== Responsive ===== */
 
