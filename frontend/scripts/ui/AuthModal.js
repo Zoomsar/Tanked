@@ -24,12 +24,7 @@ export class AuthModal {
         this.emailInput = /** @type {HTMLInputElement} */ (
             element.querySelector('input[name="email"]')
         );
-        this.loginForm = /** @type {HTMLFormElement} */ (
-            element.querySelector("#login-form")
-        );
-        this.registerForm = /** @type {HTMLFormElement} */ (
-            element.querySelector("#register-form")
-        );
+        
         this.form = /** @type {HTMLFormElement} */ (
             element.querySelector("#auth-form")
         );
@@ -78,6 +73,7 @@ export class AuthModal {
         this.registerTab.classList.remove("active");
 
         this.identifierLabel.textContent = "Username or email";
+        this.identifierInput.name = "identifier";
         this.identifierInput.placeholder = "Enter username or email";
 
         this.emailInput.required = false;
@@ -101,10 +97,14 @@ export class AuthModal {
     }
 
     onLogin(callback) {
-        this.loginForm.addEventListener("submit", (event) => {
+        this.form.addEventListener("submit", (event) => {
             event.preventDefault();
 
-            const formData = new FormData(this.loginForm);
+            if (this.element.classList.contains("register-mode")) {
+                return;
+            }
+
+            const formData = new FormData(this.form);
 
             callback({
                 identifier: formData.get("identifier"),
@@ -114,10 +114,14 @@ export class AuthModal {
     }
 
     onRegister(callback) {
-        this.registerForm.addEventListener("submit", (event) => {
+        this.form.addEventListener("submit", (event) => {
             event.preventDefault();
 
-            const formData = new FormData(this.registerForm);
+            if (!this.element.classList.contains("register-mode")) {
+                return;
+            }
+
+            const formData = new FormData(this.form);
 
             callback({
                 username: formData.get("username"),
