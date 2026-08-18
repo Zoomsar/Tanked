@@ -18,13 +18,19 @@ const joinLobbyMenu = new JoinLobbyMenu(
 
 const chatBox = new ChatBox(document.querySelector("#chat-box"));
 
+const chatToggle = document.querySelector('[data-action="open-chat"]');
+
+if (!(chatToggle instanceof HTMLButtonElement)) {
+    throw new Error("Chat toggle button not found");
+}
+
 // Network <-> UI bindings
 
 const socketClient = new SocketClient();
 
 chatBox.onSend((message) => {
     socketClient.sendMessage(message);
-    chatBox.addMessage(message)
+    chatBox.addMessage(message);
     chatBox.clearInput();
 });
 
@@ -73,7 +79,8 @@ joinLobbyMenu.onBack(() => {
 // ===== Chat box events =====
 
 chatBox.onMinimize(() => {
-    console.log("Minimize chat");
+    chatBox.hide();
+    chatToggle.hidden = true;
 });
 
 // ===== App start =====

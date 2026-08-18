@@ -21,10 +21,6 @@ export class ChatBox {
         });
     }
 
-    onMinimize(callback) {
-        this.minimizeButton.addEventListener("click", callback);
-    }
-
     addMessage(message) {
         const messageElement = document.createElement("div");
         messageElement.textContent = message;
@@ -49,5 +45,17 @@ export class ChatBox {
 
     clearInput() {
         this.messageInput.value = "";
+    }
+
+    show() {
+        this.element.hidden = false;
+    }
+
+    hide() {
+        this.element.hidden = true;
+    }
+
+    onMinimize(callback) {
+        this.minimizeButton.addEventListener("click", callback);
     }
 }
