@@ -5,9 +5,25 @@ export class AuthModal {
     constructor(element) {
         this.element = element;
 
-        this.loginView = element.querySelector("#login-view");
-        this.registerView = element.querySelector("#register-view");
+        this.identifierLabel = element.querySelector(
+            '[data-role="identifier-label"]',
+        );
 
+        this.identifierInput = /** @type {HTMLInputElement} */ (
+            element.querySelector('[data-role="identifier-input"]')
+        );
+
+        this.submitButton = element.querySelector('[data-role="auth-submit"]');
+
+        this.loginTab = element.querySelector('[data-action="show-login"]');
+
+        this.registerTab = element.querySelector(
+            '[data-action="show-register"]',
+        );
+
+        this.emailInput = /** @type {HTMLInputElement} */ (
+            element.querySelector('input[name="email"]')
+        );
         this.loginForm = /** @type {HTMLFormElement} */ (
             element.querySelector("#login-form")
         );
@@ -24,8 +40,6 @@ export class AuthModal {
         );
 
         if (
-            !(this.loginView instanceof HTMLElement) ||
-            !(this.registerView instanceof HTMLElement) ||
             !(this.closeButton instanceof HTMLButtonElement) ||
             !(this.showRegisterButton instanceof HTMLButtonElement) ||
             !(this.showLoginButton instanceof HTMLButtonElement)
@@ -55,13 +69,31 @@ export class AuthModal {
     }
 
     showLogin() {
-        this.loginView.hidden = false;
-        this.registerView.hidden = true;
+        this.element.classList.remove("register-mode");
+
+        this.loginTab.classList.add("active");
+        this.registerTab.classList.remove("active");
+
+        this.identifierLabel.textContent = "Username or email";
+        this.identifierInput.placeholder = "Enter username or email";
+
+        this.emailInput.required = false;
+
+        this.submitButton.textContent = "Login";
     }
 
     showRegister() {
-        this.loginView.hidden = true;
-        this.registerView.hidden = false;
+        this.element.classList.add("register-mode");
+
+        this.loginTab.classList.remove("active");
+        this.registerTab.classList.add("active");
+
+        this.identifierLabel.textContent = "Username";
+        this.identifierInput.placeholder = "Choose username";
+
+        this.emailInput.required = true;
+
+        this.submitButton.textContent = "Register";
     }
 
     onLogin(callback) {
@@ -89,9 +121,5 @@ export class AuthModal {
                 password: formData.get("password"),
             });
         });
-    }
-
-    getAuthMode() {
-        return this.loginView.hidden ? "register" : "login"
     }
 }

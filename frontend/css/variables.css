@@ -1,14 +1,56 @@
 :root {
-     /* ===== Colors ===== */
-     --color-background: #2b2f36;
+    /* ===== Base colors ===== */
+
+    --color-background: #2b2f36;
+    --color-background-secondary: #23272e;
+
+    --color-surface: #242a32;
+    --color-surface-secondary: #1e242b;
+    --color-surface-hover: #303842;
+
+    /* ===== Titles / text ===== */
 
     --color-title: #35c759;
+
+    --color-text: #f2f2f2;
+    --color-text-secondary: #a2a9b3;
+    --color-text-muted: #737b86;
+
+    /* ===== Buttons ===== */
 
     --color-button: #f2f2f2;
     --color-button-hover: #ffffff;
     --color-button-active: #dddddd;
-
     --color-button-text: #111111;
+
+    /* ===== Inputs ===== */
+
+    --color-input-background: #171c23;
+    --color-input-border: #48515c;
+    --color-input-border-focus: #2ecc5f;
+
+    --color-input-text: #f2f2f2;
+    --color-input-placeholder: #6f7782;
+
+    /* ===== Borders / dividers ===== */
+
+    --color-border: #59616d;
+    --color-divider: #3d4650;
+
+    /* ===== Status colors ===== */
+
+    --color-success: #2ecc5f;
+    --color-success-dim: rgba(46, 204, 95, 0.1);
+
+    --color-danger: #e05252;
+    --color-danger-dim: rgba(224, 82, 82, 0.1);
+
+    --color-warning: #f2b84b;
+
+    /* ===== Scrollbar ===== */
+
+    --color-scrollbar-thumb: #59616d;
+    --color-scrollbar-thumb-hover: #69727e;
     
     /* ===== Spacing ===== */
     --spacing-sm: 8px;
