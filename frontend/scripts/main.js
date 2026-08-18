@@ -102,4 +102,6 @@ chatToggle.hidden = false;
 
 // == Placeholders ==
 
-chatBox.setConnectedCount(0);
+socketClient.onConnectedCount((count) => {
+    chatBox.setConnectedCount(count);
+});

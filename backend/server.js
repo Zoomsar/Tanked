@@ -16,9 +16,19 @@ const io = new Server(server, {
 
 app.use(express.static("frontend"));
 
+function broadcastConnectedCount() {
+    io.emit("connected-count", io.sockets.sockets.size);
+}
+
 io.on("connection", (socket) => {
+    broadcastConnectedCount();
+
     socket.on("send-message", (message) => {
         socket.broadcast.emit("receive-message", message);
+    });
+
+    socket.on("disconnect", () => {
+        broadcastConnectedCount();
     });
 });
 

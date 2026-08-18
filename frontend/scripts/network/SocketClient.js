@@ -7,6 +7,10 @@ export class SocketClient {
         return this.socket.id;
     }
 
+    onConnectedCount(callback) {
+        this.socket.on("connected-count", callback);
+    }
+
     sendMessage(message) {
         this.socket.emit("send-message", message);
     }
