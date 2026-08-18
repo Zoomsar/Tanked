@@ -86,7 +86,7 @@ joinLobbyMenu.onBack(() => {
 
 chatBox.onMinimize(() => {
     chatBox.hide();
-    chatToggle.hidden = true;
+    chatToggle.hidden = false;
 });
 
 chatToggle.addEventListener("click", () => {
