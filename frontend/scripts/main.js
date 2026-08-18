@@ -103,5 +103,3 @@ chatToggle.hidden = false;
 // == Placeholders ==
 
 chatBox.setConnectedCount(0);
-
-
