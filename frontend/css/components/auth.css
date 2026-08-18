@@ -31,7 +31,6 @@
     transform: none;
 }
 
-
 /* ===== Dialog ===== */
 
 #auth-modal {
@@ -71,7 +70,6 @@
     background-color: rgba(0, 0, 0, 0.6);
 }
 
-
 /* ===== Main layout ===== */
 
 .auth-layout {
@@ -89,7 +87,6 @@
 
     overflow: hidden;
 }
-
 
 /* ===== Brand panel ===== */
 
@@ -165,7 +162,6 @@
     opacity: 0.2;
 }
 
-
 /* ===== Form panel ===== */
 
 .auth-form-panel {
@@ -186,7 +182,6 @@
     padding-bottom: 26px;
 }
 
-
 /* ===== Header ===== */
 
 .auth-header {
@@ -200,7 +195,6 @@
 
     border-bottom: 1px solid var(--color-divider);
 }
-
 
 /* ===== Tabs ===== */
 
@@ -255,7 +249,6 @@
     color: #101510;
 }
 
-
 /* ===== Close button ===== */
 
 .auth-close {
@@ -300,7 +293,6 @@
     transform: none;
 }
 
-
 /* ===== Form ===== */
 
 .auth-form {
@@ -311,7 +303,6 @@
 
     gap: 14px;
 }
-
 
 /* ===== Fields ===== */
 
@@ -374,7 +365,6 @@
     box-shadow: 0 0 0 2px var(--color-success-dim);
 }
 
-
 /* ===== Register-only field ===== */
 
 .auth-register-field {
@@ -409,7 +399,6 @@
     pointer-events: auto;
 }
 
-
 /* ===== Existing fields move slightly ===== */
 
 .auth-form > .auth-field {
@@ -423,7 +412,6 @@
 #auth-modal.register-mode .auth-form > .auth-field:nth-of-type(2) {
     transform: translateY(2px);
 }
-
 
 /* ===== Submit ===== */
 
@@ -465,7 +453,6 @@
 
 /* ===== Error ===== */
 
-
 .auth-error {
     padding: 8px 10px;
 
@@ -481,7 +468,6 @@
 .auth-error[hidden] {
     display: none;
 }
-
 
 /* ===== Responsive ===== */
 
