@@ -37,6 +37,10 @@ export class AuthModal {
             '[data-action="show-login"]',
         );
 
+        this.errorMessage = /** @type {HTMLDivElement} */ (
+            element.querySelector(`[data-role="auth-error"]`)
+        );
+
         if (
             !(this.closeButton instanceof HTMLButtonElement) ||
             !(this.showRegisterButton instanceof HTMLButtonElement) ||
@@ -94,6 +98,16 @@ export class AuthModal {
         this.emailInput.required = true;
 
         this.submitButton.textContent = "Register";
+    }
+
+    showError(message) {
+        this.errorMessage.textContent = message;
+        this.errorMessage.hidden = false;
+    }
+
+    clearError() {
+        this.errorMessage.textContent = "";
+        this.errorMessage.hidden = true;
     }
 
     onLogin(callback) {
