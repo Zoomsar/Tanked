@@ -30,7 +30,13 @@ const socketClient = new SocketClient();
 
 chatBox.onSend((message) => {
     socketClient.sendMessage(message);
-    chatBox.addMessage(message);
+
+    chatBox.addMessage({
+        time: new Date().toLocaleTimeString("en-GB"),
+        user: "You",
+        text: message,
+    });
+
     chatBox.clearInput();
 });
 
@@ -83,9 +89,16 @@ chatBox.onMinimize(() => {
     chatToggle.hidden = true;
 });
 
+chatToggle.addEventListener("click", () => {
+    chatBox.show();
+    chatToggle.hidden = true;
+});
+
 // ===== App start =====
 
 mainMenu.show();
+chatBox.hide();
+chatToggle.hidden = false;
 
 // == Placeholders ==
 
@@ -96,3 +109,30 @@ chatBox.renderUsers([
     { name: "Ramses" },
     { name: "TestUser" },
 ]);
+
+const placeholderMessages = [
+    {
+        time: "14:35:21",
+        user: "Player_1",
+        action: "joined",
+    },
+    {
+        time: "14:35:27",
+        user: "Player_2",
+        action: "joined",
+    },
+    {
+        time: "14:36:02",
+        user: "Player_3",
+        action: "joined",
+    },
+    {
+        time: "14:36:15",
+        user: "Player_2",
+        action: "left",
+    },
+];
+
+placeholderMessages.forEach((message) => {
+    chatBox.addSystemMessage(message);
+});

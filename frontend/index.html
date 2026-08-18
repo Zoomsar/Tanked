@@ -44,25 +44,27 @@
                     <h1>Dev Chatbox</h1>
                     <button type="button" data-action="minimize">—</button>
                 </div>
+                <div class="chat-box-content">
+                    <div class="connected with-divider"></div>
 
-                <div class="connected"></div>
+                    <div class="chat-history"></div>
 
-                <div class="chat-history"></div>
-
-                <div class="chat-input">
-                    <input type="text" placeholder="Type a message" />
-                    <button type="button" data-action="send">Send</button>
+                    <div class="chat-input">
+                        <input type="text" placeholder="Type a message" />
+                        <button type="button" data-action="send">Send</button>
+                    </div>
                 </div>
+                <div class="chat-box-content">
+                    <div class="user-title with-divider">Users</div>
 
-                <div class="user-title">Users</div>
-
-                <div class="users"></div>
+                    <div class="users"></div>
+                </div>
             </section>
             <button id="chat-toggle" type="button" data-action="open-chat">
-                Chat
+                —
             </button>
         </main>
-        <script type="module" src="./scripts/main.js"></script>
         <script src="/socket.io/socket.io.js"></script>
+        <script type="module" src="./scripts/main.js"></script>
     </body>
 </html>

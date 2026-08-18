@@ -23,9 +23,45 @@ export class ChatBox {
 
     addMessage(message) {
         const messageElement = document.createElement("div");
-        messageElement.textContent = message;
+        messageElement.classList.add("chat-message");
 
+        const meta = document.createElement("div");
+        meta.classList.add("chat-message-meta");
+        meta.textContent = `[${message.time}] ${message.user}:`;
+
+        const text = document.createElement("div");
+        text.classList.add("chat-message-text");
+        text.textContent = message.text;
+
+        messageElement.append(meta, text);
         this.chatHistory.append(messageElement);
+        this.scrollToBottom();
+    }
+
+    addSystemMessage(message) {
+        const messageElement = document.createElement("div");
+        messageElement.classList.add("chat-message");
+
+        const meta = document.createElement("div");
+        meta.classList.add("chat-message-meta");
+        meta.textContent = `[${message.time}] System:`;
+
+        const text = document.createElement("div");
+        text.classList.add("chat-message-text");
+
+        const user = document.createElement("span");
+        user.classList.add(
+            message.action === "left"
+                ? "chat-message-user-danger"
+                : "chat-message-user",
+        );
+        user.textContent = message.user;
+
+        text.append("User ", user, ` ${message.action}`);
+
+        messageElement.append(meta, text);
+        this.chatHistory.append(messageElement);
+        this.scrollToBottom();
     }
 
     setConnectedCount(count) {
@@ -57,5 +93,12 @@ export class ChatBox {
 
     onMinimize(callback) {
         this.minimizeButton.addEventListener("click", callback);
+    }
+
+    scrollToBottom() {
+        this.chatHistory.scrollTo({
+            top: this.chatHistory.scrollHeight,
+            behavior: "smooth",
+        });
     }
 }
