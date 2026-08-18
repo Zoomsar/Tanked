@@ -1,3 +1,4 @@
+import { AuthController } from "./controllers/authController.js";
 import { AuthModal } from "./ui/AuthModal.js";
 import { CreateLobbyMenu } from "./ui/CreateLobbyMenu.js";
 import { JoinLobbyMenu } from "./ui/JoinLobbyMenu.js";
@@ -17,11 +18,15 @@ const joinLobbyMenu = new JoinLobbyMenu(
 
 const authModal = new AuthModal(document.querySelector("#auth-modal"));
 
-const authOpen = document.querySelector(`[data-action="show-auth-modal"]`);
+const authButton = document.querySelector(`[data-action="show-auth-modal"]`);
 
-if (!(authOpen instanceof HTMLButtonElement)) {
+if (!(authButton instanceof HTMLButtonElement)) {
     throw new Error("Chat toggle button not found");
 }
+
+// ===== Controller initialization =====
+
+const authController = new AuthController(authModal, authButton);
 
 // ===== Main menu events =====
 
@@ -55,20 +60,6 @@ joinLobbyMenu.onJoin(() => {
 joinLobbyMenu.onBack(() => {
     joinLobbyMenu.hide();
     mainMenu.show();
-});
-
-// ===== Auth Modal events =====
-
-authModal.onLogin(() => {
-    console.log("Login try");
-});
-
-authModal.onRegister(() => {
-    console.log("Register try");
-});
-
-authOpen.addEventListener("click", () => {
-    authModal.show();
 });
 
 // ===== App start =====

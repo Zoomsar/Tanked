@@ -90,4 +90,8 @@ export class AuthModal {
             });
         });
     }
+
+    getAuthMode() {
+        return this.loginView.hidden ? "register" : "login"
+    }
 }
