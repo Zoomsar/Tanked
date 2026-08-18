@@ -20,16 +20,51 @@
                 </button>
             </section>
 
-            <section id="create-lobby-menu" hidden>
-                <button type="button" data-action="create">Create</button>
-                <button type="button" data-action="back">Back</button>
+            <section id="create-lobby-menu" class="menu" hidden>
+                <div class="menu-content"></div>
+
+                <div class="menu-actions">
+                    <button type="button" data-action="create">Create</button>
+                    <button type="button" data-action="back">Back</button>
+                </div>
             </section>
 
-            <section id="join-lobby-menu" hidden>
-                <button type="button" data-action="join">Join</button>
-                <button type="button" data-action="back">Back</button>
+            <section id="join-lobby-menu" class="menu" hidden>
+                <div class="menu-content">
+                    <input type="text" placeholder="Lobby code" />
+                </div>
+
+                <div class="menu-actions">
+                    <button type="button" data-action="join">Join</button>
+                    <button type="button" data-action="back">Back</button>
+                </div>
             </section>
+            <section id="chat-box" hidden>
+                <div class="chat-box-header">
+                    <h1>Dev Chatbox</h1>
+                    <button type="button" data-action="minimize">—</button>
+                </div>
+                <div class="chat-box-content">
+                    <div class="connected with-divider"></div>
+
+                    <div class="chat-history"></div>
+
+                    <div class="chat-input">
+                        <input type="text" placeholder="Type a message" />
+                        <button type="button" data-action="send">Send</button>
+                    </div>
+                </div>
+                <div class="chat-box-content">
+                    <div class="user-title with-divider">Users</div>
+
+                    <div class="users"></div>
+                </div>
+            </section>
+            <button id="chat-toggle" type="button" data-action="open-chat">
+                —
+            </button>
         </main>
+        <script src="/socket.io/socket.io.js"></script>
         <script type="module" src="./scripts/main.js"></script>
     </body>
 </html>

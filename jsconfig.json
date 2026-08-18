@@ -4,5 +4,9 @@
         "strict": false,
         "noImplicitAny": false
     },
-    "include": ["frontend/**/*.js", "backend/**/*.js"]
+    "include": [
+        "frontend/**/*.js",
+        "backend/**/*.js",
+        "globals.d.ts"
+    ]
 }
