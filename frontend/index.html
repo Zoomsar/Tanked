@@ -39,66 +39,135 @@
                     <button type="button" data-action="back">Back</button>
                 </div>
             </section>
+            <button
+                class="auth-open"
+                type="button"
+                data-action="show-auth-modal"
+            ></button>
+
+            <button
+                class="auth-open"
+                type="button"
+                data-action="show-auth-modal"
+            ></button>
+
             <dialog id="auth-modal">
-                <div class="auth-modal-content">
-                    <button type="button" data-action="close-auth">×</button>
+                <div class="auth-layout">
+                    <aside class="auth-brand-panel">
+                        <div class="auth-brand">Tanked<span>!</span></div>
 
-                    <section id="login-view">
-                        <h2>Login</h2>
+                        <div class="auth-brand-subtitle">Multiplayer Arena</div>
 
-                        <form id="login-form">
-                            <input
-                                type="text"
-                                name="identifier"
-                                placeholder="Username or email"
-                            />
+                        <div class="auth-brand-decoration">◈ ◈ ◈</div>
+                    </aside>
 
-                            <input
-                                type="password"
-                                name="password"
-                                placeholder="Password"
-                            />
+                    <div class="auth-form-panel">
+                        <header class="auth-header">
+                            <div class="auth-tabs">
+                                <button
+                                    class="auth-tab"
+                                    type="button"
+                                    data-action="show-login"
+                                >
+                                    Login
+                                </button>
 
-                            <button type="submit">Login</button>
-                        </form>
+                                <button
+                                    class="auth-tab"
+                                    type="button"
+                                    data-action="show-register"
+                                >
+                                    Register
+                                </button>
+                            </div>
 
-                        <button type="button" data-action="show-register">
-                            Register
-                        </button>
-                    </section>
+                            <button
+                                class="auth-close"
+                                type="button"
+                                data-action="close-auth"
+                            >
+                                ×
+                            </button>
+                        </header>
 
-                    <section id="register-view" hidden>
-                        <h2>Register</h2>
+                        <section id="login-view" class="auth-view">
+                            <form id="login-form" class="auth-form">
+                                <label class="auth-field">
+                                    <span>Username or email</span>
 
-                        <form id="register-form">
-                            <input
-                                type="text"
-                                name="username"
-                                placeholder="Username"
-                            />
+                                    <input
+                                        type="text"
+                                        name="identifier"
+                                        placeholder="Enter username or email"
+                                        autocomplete="username"
+                                        required
+                                    />
+                                </label>
 
-                            <input
-                                type="email"
-                                name="email"
-                                placeholder="Email"
-                            />
+                                <label class="auth-field">
+                                    <span>Password</span>
 
-                            <input
-                                type="password"
-                                name="password"
-                                placeholder="Password"
-                            />
+                                    <input
+                                        type="password"
+                                        name="password"
+                                        placeholder="Enter password"
+                                        autocomplete="current-password"
+                                        required
+                                    />
+                                </label>
 
-                            <button type="submit">Register</button>
-                        </form>
+                                <button class="auth-submit" type="submit">
+                                    Login
+                                </button>
+                            </form>
+                        </section>
 
-                        <button type="button" data-action="show-login">
-                            Back to login
-                        </button>
-                    </section>
+                        <section id="register-view" class="auth-view" hidden>
+                            <form id="register-form" class="auth-form">
+                                <label class="auth-field">
+                                    <span>Username</span>
+
+                                    <input
+                                        type="text"
+                                        name="username"
+                                        placeholder="Choose username"
+                                        autocomplete="username"
+                                        required
+                                    />
+                                </label>
+
+                                <label class="auth-field">
+                                    <span>Email</span>
+
+                                    <input
+                                        type="email"
+                                        name="email"
+                                        placeholder="Enter email"
+                                        autocomplete="email"
+                                        required
+                                    />
+                                </label>
+
+                                <label class="auth-field">
+                                    <span>Password</span>
+
+                                    <input
+                                        type="password"
+                                        name="password"
+                                        placeholder="Create password"
+                                        autocomplete="new-password"
+                                        required
+                                    />
+                                </label>
+
+                                <button class="auth-submit" type="submit">
+                                    Register
+                                </button>
+                            </form>
+                        </section>
+                    </div>
                 </div>
             </dialog>
-            <button type="button" data-action="show-auth-modal"></button>
         </main>
         <script type="module" src="./scripts/main.js"></script>
     </body>
