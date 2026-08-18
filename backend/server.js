@@ -1,7 +1,8 @@
-const express = require("express");
-const http = require("http");
-const { Server } = require("socket.io");
-const { instrument } = require("@socket.io/admin-ui");
+import express from "express";
+import authRoutes from "./routes/authRoutes.js";
+import http from "node:http";
+import { Server } from "socket.io";
+import { instrument } from "@socket.io/admin-ui";
 
 const app = express();
 const server = http.createServer(app);
@@ -14,7 +15,10 @@ const io = new Server(server, {
     transports: ["websocket", "polling"],
 });
 
+app.use(express.json());
 app.use(express.static("frontend"));
+
+app.use("/auth", authRoutes);
 
 function broadcastConnectedCount() {
     io.emit("connected-count", io.sockets.sockets.size);
