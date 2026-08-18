@@ -1,8 +1,10 @@
-import { AuthController } from "./controllers/authController.js";
+import { AuthController } from "./controllers/AuthController.js";
 import { AuthModal } from "./ui/AuthModal.js";
 import { CreateLobbyMenu } from "./ui/CreateLobbyMenu.js";
 import { JoinLobbyMenu } from "./ui/JoinLobbyMenu.js";
 import { MainMenu } from "./ui/MainMenu.js";
+import { ChatBox } from "./ui/ChatBox.js";
+import { SocketClient } from "./network/SocketClient.js";
 
 // ===== UI initialization =====
 
@@ -15,18 +17,49 @@ const createLobbyMenu = new CreateLobbyMenu(
 const joinLobbyMenu = new JoinLobbyMenu(
     document.querySelector("#join-lobby-menu"),
 );
+const chatBox = new ChatBox(document.querySelector("#chat-box"));
+
+const chatToggle = document.querySelector('[data-action="open-chat"]');
+
+if (!(chatToggle instanceof HTMLButtonElement)) {
+    throw new Error("Chat toggle button not found");
+}
 
 const authModal = new AuthModal(document.querySelector("#auth-modal"));
 
 const authButton = document.querySelector(`[data-action="show-auth-modal"]`);
 
 if (!(authButton instanceof HTMLButtonElement)) {
-    throw new Error("Chat toggle button not found");
+    throw new Error("Auth button not found");
 }
 
 // ===== Controller initialization =====
 
 const authController = new AuthController(authModal, authButton);
+
+// Network <-> UI bindings
+
+const socketClient = new SocketClient();
+
+chatBox.onSend((text) => {
+    const message = {
+        time: new Date().toLocaleTimeString("en-GB"),
+        user: socketClient.getId(),
+        text,
+    };
+
+    socketClient.sendMessage(message);
+    chatBox.addMessage(message);
+    chatBox.clearInput();
+});
+
+socketClient.onMessage((message) => {
+    chatBox.addMessage(message);
+});
+
+socketClient.onUsersUpdated((users) => {
+    chatBox.renderUsers(users);
+});
 
 // ===== Main menu events =====
 
@@ -62,6 +95,26 @@ joinLobbyMenu.onBack(() => {
     mainMenu.show();
 });
 
+// ===== Chat box events =====
+
+chatBox.onMinimize(() => {
+    chatBox.hide();
+    chatToggle.hidden = false;
+});
+
+chatToggle.addEventListener("click", () => {
+    chatBox.show();
+    chatToggle.hidden = true;
+});
+
 // ===== App start =====
 
 mainMenu.show();
+chatBox.hide();
+chatToggle.hidden = false;
+
+// == Placeholders ==
+
+socketClient.onConnectedCount((count) => {
+    chatBox.setConnectedCount(count);
+});
