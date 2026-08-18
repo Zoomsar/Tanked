@@ -2,6 +2,7 @@ import { CreateLobbyMenu } from "./ui/CreateLobbyMenu.js";
 import { JoinLobbyMenu } from "./ui/JoinLobbyMenu.js";
 import { MainMenu } from "./ui/MainMenu.js";
 import { ChatBox } from "./ui/ChatBox.js";
+import { SocketClient } from "./network/SocketClient.js";
 
 // ===== UI initialization =====
 
@@ -16,6 +17,24 @@ const joinLobbyMenu = new JoinLobbyMenu(
 );
 
 const chatBox = new ChatBox(document.querySelector("#chat-box"));
+
+// Network <-> UI bindings
+
+const socketClient = new SocketClient();
+
+chatBox.onSend((message) => {
+    socketClient.sendMessage(message);
+    chatBox.addMessage(message)
+    chatBox.clearInput();
+});
+
+socketClient.onMessage((message) => {
+    chatBox.addMessage(message);
+});
+
+socketClient.onUsersUpdated((users) => {
+    chatBox.renderUsers(users);
+});
 
 // ===== Main menu events =====
 
@@ -52,13 +71,6 @@ joinLobbyMenu.onBack(() => {
 });
 
 // ===== Chat box events =====
-
-chatBox.onSend((message) => {
-    console.log("Send message:", message);
-
-    chatBox.addMessage(message);
-    chatBox.clearInput();
-});
 
 chatBox.onMinimize(() => {
     console.log("Minimize chat");
