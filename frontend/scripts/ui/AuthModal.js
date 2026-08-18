@@ -30,6 +30,9 @@ export class AuthModal {
         this.registerForm = /** @type {HTMLFormElement} */ (
             element.querySelector("#register-form")
         );
+        this.form = /** @type {HTMLFormElement} */ (
+            element.querySelector("#auth-form")
+        );
 
         this.closeButton = element.querySelector('[data-action="close-auth"]');
         this.showRegisterButton = element.querySelector(
@@ -89,6 +92,7 @@ export class AuthModal {
         this.registerTab.classList.add("active");
 
         this.identifierLabel.textContent = "Username";
+        this.identifierInput.name = "username";
         this.identifierInput.placeholder = "Choose username";
 
         this.emailInput.required = true;
