@@ -28,15 +28,15 @@ if (!(chatToggle instanceof HTMLButtonElement)) {
 
 const socketClient = new SocketClient();
 
-chatBox.onSend((message) => {
-    socketClient.sendMessage(message);
-
-    chatBox.addMessage({
+chatBox.onSend((text) => {
+    const message = {
         time: new Date().toLocaleTimeString("en-GB"),
-        user: "You",
-        text: message,
-    });
+        user: socketClient.getId(),
+        text,
+    };
 
+    socketClient.sendMessage(message);
+    chatBox.addMessage(message);
     chatBox.clearInput();
 });
 

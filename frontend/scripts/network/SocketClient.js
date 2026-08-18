@@ -3,6 +3,10 @@ export class SocketClient {
         this.socket = io();
     }
 
+    getId() {
+        return this.socket.id;
+    }
+
     sendMessage(message) {
         this.socket.emit("send-message", message);
     }
