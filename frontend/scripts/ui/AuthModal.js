@@ -1,0 +1,125 @@
+export class AuthModal {
+    /**
+     * @param {HTMLDialogElement} element
+     */
+    constructor(element) {
+        this.element = element;
+
+        this.identifierLabel = element.querySelector(
+            '[data-role="identifier-label"]',
+        );
+
+        this.identifierInput = /** @type {HTMLInputElement} */ (
+            element.querySelector('[data-role="identifier-input"]')
+        );
+
+        this.submitButton = element.querySelector('[data-role="auth-submit"]');
+
+        this.loginTab = element.querySelector('[data-action="show-login"]');
+
+        this.registerTab = element.querySelector(
+            '[data-action="show-register"]',
+        );
+
+        this.emailInput = /** @type {HTMLInputElement} */ (
+            element.querySelector('input[name="email"]')
+        );
+        this.loginForm = /** @type {HTMLFormElement} */ (
+            element.querySelector("#login-form")
+        );
+        this.registerForm = /** @type {HTMLFormElement} */ (
+            element.querySelector("#register-form")
+        );
+
+        this.closeButton = element.querySelector('[data-action="close-auth"]');
+        this.showRegisterButton = element.querySelector(
+            '[data-action="show-register"]',
+        );
+        this.showLoginButton = element.querySelector(
+            '[data-action="show-login"]',
+        );
+
+        if (
+            !(this.closeButton instanceof HTMLButtonElement) ||
+            !(this.showRegisterButton instanceof HTMLButtonElement) ||
+            !(this.showLoginButton instanceof HTMLButtonElement)
+        ) {
+            throw new Error("Auth modal elements not found");
+        }
+
+        this.showRegisterButton.addEventListener("click", () => {
+            this.showRegister();
+        });
+
+        this.showLoginButton.addEventListener("click", () => {
+            this.showLogin();
+        });
+
+        this.closeButton.addEventListener("click", () => {
+            this.close();
+        });
+    }
+
+    show() {
+        this.element.showModal();
+    }
+
+    close() {
+        this.element.close();
+    }
+
+    showLogin() {
+        this.element.classList.remove("register-mode");
+
+        this.loginTab.classList.add("active");
+        this.registerTab.classList.remove("active");
+
+        this.identifierLabel.textContent = "Username or email";
+        this.identifierInput.placeholder = "Enter username or email";
+
+        this.emailInput.required = false;
+
+        this.submitButton.textContent = "Login";
+    }
+
+    showRegister() {
+        this.element.classList.add("register-mode");
+
+        this.loginTab.classList.remove("active");
+        this.registerTab.classList.add("active");
+
+        this.identifierLabel.textContent = "Username";
+        this.identifierInput.placeholder = "Choose username";
+
+        this.emailInput.required = true;
+
+        this.submitButton.textContent = "Register";
+    }
+
+    onLogin(callback) {
+        this.loginForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+
+            const formData = new FormData(this.loginForm);
+
+            callback({
+                identifier: formData.get("identifier"),
+                password: formData.get("password"),
+            });
+        });
+    }
+
+    onRegister(callback) {
+        this.registerForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+
+            const formData = new FormData(this.registerForm);
+
+            callback({
+                username: formData.get("username"),
+                email: formData.get("email"),
+                password: formData.get("password"),
+            });
+        });
+    }
+}

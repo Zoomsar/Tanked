@@ -1,3 +1,5 @@
+import { AuthController } from "./controllers/AuthController.js";
+import { AuthModal } from "./ui/AuthModal.js";
 import { CreateLobbyMenu } from "./ui/CreateLobbyMenu.js";
 import { JoinLobbyMenu } from "./ui/JoinLobbyMenu.js";
 import { MainMenu } from "./ui/MainMenu.js";
@@ -15,7 +17,6 @@ const createLobbyMenu = new CreateLobbyMenu(
 const joinLobbyMenu = new JoinLobbyMenu(
     document.querySelector("#join-lobby-menu"),
 );
-
 const chatBox = new ChatBox(document.querySelector("#chat-box"));
 
 const chatToggle = document.querySelector('[data-action="open-chat"]');
@@ -23,6 +24,18 @@ const chatToggle = document.querySelector('[data-action="open-chat"]');
 if (!(chatToggle instanceof HTMLButtonElement)) {
     throw new Error("Chat toggle button not found");
 }
+
+const authModal = new AuthModal(document.querySelector("#auth-modal"));
+
+const authButton = document.querySelector(`[data-action="show-auth-modal"]`);
+
+if (!(authButton instanceof HTMLButtonElement)) {
+    throw new Error("Auth button not found");
+}
+
+// ===== Controller initialization =====
+
+const authController = new AuthController(authModal, authButton);
 
 // Network <-> UI bindings
 
