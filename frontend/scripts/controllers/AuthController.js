@@ -1,5 +1,6 @@
 import { AuthModal } from "../ui/AuthModal.js";
 import { register } from "../api/authApi.js";
+import { validateRegister, validateLogin } from "../authValidation.js";
 
 export class AuthController {
     constructor(authModal, authButton) {
@@ -16,17 +17,42 @@ export class AuthController {
             this.handleRegister(userData);
         });
 
+        this.authModal.onLogin((credentials) => {
+            this.handleLogin(credentials);
+        });
+
         this.updateAuthButtonText();
     }
 
     async handleRegister(userData) {
+        this.authModal.clearError();
+
+        const error = validateRegister(userData);
+
+        if (error) {
+            this.authModal.showError(error);
+            return;
+        }
+
         try {
             const result = await register(userData);
 
             console.log("Registered user:", result.user);
             this.authModal.close();
         } catch (error) {
+            this.authModal.showError(error.message);
             console.error("Registration failed:", error);
+        }
+    }
+
+    async handleLogin(credentials) {
+        this.authModal.clearError();
+
+        const error = validateLogin(credentials);
+
+        if (error) {
+            this.authModal.showError(error);
+            return;
         }
     }
 
