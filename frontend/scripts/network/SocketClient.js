@@ -8,7 +8,7 @@ export class SocketClient {
     }
 
     onMessage(callback) {
-        this.socket.on("recieve-message", callback);
+        this.socket.on("receive-message", callback);
     }
 
     onUsersUpdated(callback) {
