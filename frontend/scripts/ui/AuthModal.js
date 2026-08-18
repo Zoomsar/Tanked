@@ -37,14 +37,13 @@ export class AuthModal {
             '[data-action="show-login"]',
         );
 
-        this.errorMessage = /** @type {HTMLDivElement} */ (
-            element.querySelector(`[data-role="auth-error"]`)
-        );
+        this.errorMessage = element.querySelector(`[data-role="auth-error"]`);
 
         if (
             !(this.closeButton instanceof HTMLButtonElement) ||
             !(this.showRegisterButton instanceof HTMLButtonElement) ||
-            !(this.showLoginButton instanceof HTMLButtonElement)
+            !(this.showLoginButton instanceof HTMLButtonElement) ||
+            !(this.errorMessage instanceof HTMLDivElement)
         ) {
             throw new Error("Auth modal elements not found");
         }
@@ -63,14 +62,18 @@ export class AuthModal {
     }
 
     show() {
+        this.clearError();
         this.element.showModal();
     }
 
     close() {
+        this.clearError();
         this.element.close();
     }
 
     showLogin() {
+        this.clearError();
+
         this.element.classList.remove("register-mode");
 
         this.loginTab.classList.add("active");
@@ -86,6 +89,8 @@ export class AuthModal {
     }
 
     showRegister() {
+        this.clearError();
+
         this.element.classList.add("register-mode");
 
         this.loginTab.classList.remove("active");
