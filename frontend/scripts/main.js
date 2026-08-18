@@ -1,6 +1,7 @@
 import { CreateLobbyMenu } from "./ui/CreateLobbyMenu.js";
 import { JoinLobbyMenu } from "./ui/JoinLobbyMenu.js";
 import { MainMenu } from "./ui/MainMenu.js";
+import { ChatBox } from "./ui/ChatBox.js";
 
 // ===== UI initialization =====
 
@@ -13,6 +14,8 @@ const createLobbyMenu = new CreateLobbyMenu(
 const joinLobbyMenu = new JoinLobbyMenu(
     document.querySelector("#join-lobby-menu"),
 );
+
+const chatBox = new ChatBox(document.querySelector("#chat-box"));
 
 // ===== Main menu events =====
 
@@ -48,6 +51,29 @@ joinLobbyMenu.onBack(() => {
     mainMenu.show();
 });
 
+// ===== Chat box events =====
+
+chatBox.onSend((message) => {
+    console.log("Send message:", message);
+
+    chatBox.addMessage(message);
+    chatBox.clearInput();
+});
+
+chatBox.onMinimize(() => {
+    console.log("Minimize chat");
+});
+
 // ===== App start =====
 
 mainMenu.show();
+
+// == Placeholders ==
+
+chatBox.setConnectedCount(3);
+
+chatBox.renderUsers([
+    { name: "Ilja" },
+    { name: "Ramses" },
+    { name: "TestUser" },
+]);
