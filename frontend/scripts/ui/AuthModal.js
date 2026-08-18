@@ -24,7 +24,7 @@ export class AuthModal {
         this.emailInput = /** @type {HTMLInputElement} */ (
             element.querySelector('input[name="email"]')
         );
-        
+
         this.form = /** @type {HTMLFormElement} */ (
             element.querySelector("#auth-form")
         );
