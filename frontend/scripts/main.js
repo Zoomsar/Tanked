@@ -28,15 +28,15 @@ if (!(chatToggle instanceof HTMLButtonElement)) {
 
 const socketClient = new SocketClient();
 
-chatBox.onSend((message) => {
-    socketClient.sendMessage(message);
-
-    chatBox.addMessage({
+chatBox.onSend((text) => {
+    const message = {
         time: new Date().toLocaleTimeString("en-GB"),
-        user: "You",
-        text: message,
-    });
+        user: socketClient.getId(),
+        text,
+    };
 
+    socketClient.sendMessage(message);
+    chatBox.addMessage(message);
     chatBox.clearInput();
 });
 
@@ -102,37 +102,6 @@ chatToggle.hidden = false;
 
 // == Placeholders ==
 
-chatBox.setConnectedCount(3);
-
-chatBox.renderUsers([
-    { name: "Ilja" },
-    { name: "Ramses" },
-    { name: "TestUser" },
-]);
-
-const placeholderMessages = [
-    {
-        time: "14:35:21",
-        user: "Player_1",
-        action: "joined",
-    },
-    {
-        time: "14:35:27",
-        user: "Player_2",
-        action: "joined",
-    },
-    {
-        time: "14:36:02",
-        user: "Player_3",
-        action: "joined",
-    },
-    {
-        time: "14:36:15",
-        user: "Player_2",
-        action: "left",
-    },
-];
-
-placeholderMessages.forEach((message) => {
-    chatBox.addSystemMessage(message);
+socketClient.onConnectedCount((count) => {
+    chatBox.setConnectedCount(count);
 });

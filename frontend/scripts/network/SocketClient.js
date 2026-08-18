@@ -3,12 +3,20 @@ export class SocketClient {
         this.socket = io();
     }
 
+    getId() {
+        return this.socket.id;
+    }
+
+    onConnectedCount(callback) {
+        this.socket.on("connected-count", callback);
+    }
+
     sendMessage(message) {
         this.socket.emit("send-message", message);
     }
 
     onMessage(callback) {
-        this.socket.on("recieve-message", callback);
+        this.socket.on("receive-message", callback);
     }
 
     onUsersUpdated(callback) {
