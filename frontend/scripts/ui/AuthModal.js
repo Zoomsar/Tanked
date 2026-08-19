@@ -57,7 +57,7 @@ export class AuthModal {
         });
 
         this.closeButton.addEventListener("click", () => {
-            this.close();
+            this.hide();
         });
     }
 
@@ -66,7 +66,7 @@ export class AuthModal {
         this.element.showModal();
     }
 
-    close() {
+    hide() {
         this.clearError();
         this.element.close();
     }

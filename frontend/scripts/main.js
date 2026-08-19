@@ -37,7 +37,16 @@ if (!(authButton instanceof HTMLButtonElement)) {
 
 const gameScreen = new GameScreen(document.querySelector(".game-frame"));
 
-const gameOpener = document.querySelector(`data-action="open-game"`);
+const gameOpener = document.querySelector(`[data-action="open-game"]`);
+
+const screens = [mainMenu, joinLobbyMenu, createLobbyMenu, gameScreen];
+
+function showScreen(screen) {
+    screens.forEach((screen) => {
+        screen.hide();
+    });
+    screen.show();
+}
 
 // ===== Controller initialization =====
 
@@ -72,13 +81,11 @@ socketClient.onUsersUpdated((users) => {
 // ===== Main menu events =====
 
 mainMenu.onCreateLobby(() => {
-    mainMenu.hide();
-    createLobbyMenu.show();
+    showScreen(createLobbyMenu);
 });
 
 mainMenu.onJoinLobby(() => {
-    mainMenu.hide();
-    joinLobbyMenu.show();
+    showScreen(joinLobbyMenu);
 });
 
 // ===== Create lobby menu events =====
@@ -88,8 +95,7 @@ createLobbyMenu.onCreate(() => {
 });
 
 createLobbyMenu.onBack(() => {
-    createLobbyMenu.hide();
-    mainMenu.show();
+    showScreen(mainMenu);
 });
 
 // ===== Join lobby menu events =====
@@ -99,14 +105,15 @@ joinLobbyMenu.onJoin(() => {
 });
 
 joinLobbyMenu.onBack(() => {
-    joinLobbyMenu.hide();
-    mainMenu.show();
+    showScreen(mainMenu);
 });
 
 // ===== Game events =====
 
 gameOpener.addEventListener("click", () => {
-    gameScreen.show();
+    console.log("game opened");
+
+    showScreen(gameScreen);
 });
 
 // ===== Chat box events =====
@@ -123,8 +130,7 @@ chatToggle.addEventListener("click", () => {
 
 // ===== App start =====
 
-mainMenu.show();
-chatBox.hide();
+showScreen(mainMenu);
 chatToggle.hidden = false;
 
 // == Placeholders ==
