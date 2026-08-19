@@ -1,8 +1,23 @@
 import express from "express";
 import bcrypt from "bcryptjs";
 import pool from "../config/db.js";
+import jwt from "jsonwebtoken";
+import { authMiddleware } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
+
+/** @type {import("express").CookieOptions} */
+const cookieOptions = {
+    httpOnly: true,
+    sameSite: "strict",
+    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+};
+
+const generateToken = (id) => {
+    return jwt.sign({ id }, process.env.JWT_SECRET, {
+        expiresIn: "7d",
+    });
+};
 
 // Add registered users data to DB
 router.post("/register", async (req, res) => {
@@ -48,6 +63,75 @@ router.post("/register", async (req, res) => {
         console.error("Registration error:", error);
         return res.status(500).json({ message: "Server error" });
     }
+});
+
+// Login user
+router.post("/login", async (req, res) => {
+    try {
+        const { identifier, password } = req.body;
+
+        if (!identifier || !password) {
+            return res.status(400).json({
+                message: "Please provide all fields",
+            });
+        }
+
+        const user = await pool.query(
+            "SELECT * FROM users WHERE email = $1 OR username = $1",
+            [identifier],
+        );
+
+        if (user.rows.length === 0) {
+            return res.status(400).json({
+                message: "Invalid credentials",
+            });
+        }
+
+        const isMatch = await bcrypt.compare(
+            password,
+            user.rows[0].password_hash,
+        );
+
+        if (!isMatch) {
+            return res.status(400).json({
+                message: "Invalid credentials",
+            });
+        }
+
+        const token = generateToken(user.rows[0].id);
+
+        res.cookie("token", token, cookieOptions);
+
+        return res.json({
+            user: {
+                id: user.rows[0].id,
+                username: user.rows[0].username,
+                email: user.rows[0].email,
+            },
+            message: "User logged in successfully",
+        });
+    } catch (error) {
+        console.error("Login error:", error);
+        return res.status(500).json({ message: "Server error" });
+    }
+});
+
+// Logout user
+router.post("/logout", (req, res) => {
+    res.clearCookie("token", cookieOptions);
+
+    return res.json({
+        message: "User logged out successfully",
+    });
+});
+
+// Get current user info
+router.get("/me", authMiddleware, (req, res) => {
+    if (!req.user) {
+        return res.status(401).json({ message: "Not authorized" });
+    }
+
+    return res.json({ user: req.user });
 });
 
 export default router;

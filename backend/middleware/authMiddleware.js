@@ -10,8 +10,13 @@ export const authMiddleware = async (req, res, next) => {
         }
 
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+        if (typeof decoded === "string" || !("id" in decoded)) {
+            return res.status(401).json({ message: "Not authorized" });
+        }
+
         const user = await pool.query(
-            "SELECT id, email FROM users WHERE id = $1",
+            "SELECT id, username, email FROM users WHERE id = $1",
             [decoded.id],
         );
 

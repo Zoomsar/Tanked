@@ -1,11 +1,24 @@
-const API_URL = "http://localhost:3000";
-
 export async function login(credentials) {
-    throw new Error("Not implemented");
+    const response = await fetch(`/auth/login`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify(credentials),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.message || "Login failed");
+    }
+
+    return data;
 }
 
 export async function register(userData) {
-    const response = await fetch(`${API_URL}/auth/register`, {
+    const response = await fetch(`/auth/register`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -24,9 +37,34 @@ export async function register(userData) {
 }
 
 export async function logout() {
-    throw new Error("Not implemented");
+    const response = await fetch("/auth/logout", {
+        method: "POST",
+        credentials: "include",
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.message || "Logout failed");
+    }
+
+    return data;
 }
 
 export async function getCurrentUser() {
-    return null;
+    const response = await fetch("/auth/me", {
+        credentials: "include",
+    });
+
+    if (response.status === 401) {
+        return null;
+    }
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.message || "Could not restore session");
+    }
+
+    return data.user;
 }
