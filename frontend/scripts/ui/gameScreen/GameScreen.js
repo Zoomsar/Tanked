@@ -13,6 +13,14 @@ export class GameScreen {
             this.element.querySelector(".game-hud-top"),
             this.element.querySelector(".game-hud-bottom"),
         );
-        this.gameMap = new GameMap(this.element.querySelector(".game-map"))
+        this.gameMap = new GameMap(this.element.querySelector(".game-map"));
+    }
+
+    show() {
+        this.element.hidden = true;
+    }
+
+    hide() {
+        this.element.hidden = false;
     }
 }
