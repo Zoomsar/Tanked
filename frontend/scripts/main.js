@@ -5,6 +5,8 @@ import { JoinLobbyMenu } from "./ui/JoinLobbyMenu.js";
 import { MainMenu } from "./ui/MainMenu.js";
 import { ChatBox } from "./ui/ChatBox.js";
 import { SocketClient } from "./network/SocketClient.js";
+import { GameScreen } from "./ui/gameScreen/GameScreen.js";
+import { GameController } from "./controllers/GameController.js";
 
 // ===== UI initialization =====
 
@@ -33,9 +35,15 @@ if (!(authButton instanceof HTMLButtonElement)) {
     throw new Error("Auth button not found");
 }
 
+const gameScreen = new GameScreen(document.querySelector(".game-frame"));
+
+const gameOpener = document.querySelector(`data-action="open-game"`);
+
 // ===== Controller initialization =====
 
 const authController = new AuthController(authModal, authButton);
+
+const gameController = new GameController(gameScreen, gameOpener);
 
 // Network <-> UI bindings
 
@@ -93,6 +101,12 @@ joinLobbyMenu.onJoin(() => {
 joinLobbyMenu.onBack(() => {
     joinLobbyMenu.hide();
     mainMenu.show();
+});
+
+// ===== Game events =====
+
+gameOpener.addEventListener("click", () => {
+    gameScreen.show();
 });
 
 // ===== Chat box events =====
