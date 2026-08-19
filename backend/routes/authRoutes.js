@@ -75,7 +75,8 @@ router.post("/login", async (req, res) => {
             });
         }
 
-        const user = await pool.query("SELECT * FROM users WHERE email = $1 OR username = $1", 
+        const user = await pool.query(
+            "SELECT * FROM users WHERE email = $1 OR username = $1",
             [identifier],
         );
 
@@ -112,7 +113,7 @@ router.post("/login", async (req, res) => {
         console.error("Login error:", error);
         return res.status(500).json({ message: "Server error" });
     }
-})
+});
 
 // Logout user
 router.post("/logout", (req, res) => {

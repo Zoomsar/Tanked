@@ -1,5 +1,5 @@
 import { AuthModal } from "../ui/AuthModal.js";
-import { register } from "../api/authApi.js";
+import { register, login, logout } from "../api/authApi.js";
 import { validateRegister, validateLogin } from "../authValidation.js";
 
 export class AuthController {
@@ -9,7 +9,12 @@ export class AuthController {
 
         this.currentUser = this.getCurrentUser();
 
-        this.authButton.addEventListener("click", () => {
+        this.authButton.addEventListener("click", async () => {
+            if (this.currentUser) {
+                await this.handleLogout();
+                return;
+            }
+
             this.authModal.show();
         });
 
@@ -53,6 +58,28 @@ export class AuthController {
         if (error) {
             this.authModal.showError(error);
             return;
+        }
+
+        try {
+            const result = await login(credentials);
+
+            this.currentUser = result.user;
+            this.updateAuthButtonText();
+            this.authModal.close();
+        } catch (error) {
+            this.authModal.showError(error.message);
+            console.error("Login failed:", error);
+        }
+    }
+
+    async handleLogout() {
+        try {
+            await logout();
+
+            this.currentUser = null;
+            this.updateAuthButtonText();
+        } catch (error) {
+            console.error("Logout failed:", error);
         }
     }
 

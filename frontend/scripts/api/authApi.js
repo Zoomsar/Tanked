@@ -1,5 +1,20 @@
 export async function login(credentials) {
-    throw new Error("Not implemented");
+    const response = await fetch(`/auth/login`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify(credentials),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.message || "Login failed");
+    }
+
+    return data;
 }
 
 export async function register(userData) {
@@ -22,7 +37,18 @@ export async function register(userData) {
 }
 
 export async function logout() {
-    throw new Error("Not implemented");
+    const response = await fetch("/auth/logout", {
+        method: "POST",
+        credentials: "include",
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.message || "Logout failed");
+    }
+
+    return data;
 }
 
 export async function getCurrentUser() {
