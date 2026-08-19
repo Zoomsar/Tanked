@@ -12,6 +12,12 @@ import { GameController } from "./controllers/GameController.js";
 
 const mainMenu = new MainMenu(document.querySelector("#main-menu"));
 
+const mainMenuOpener = document.querySelector(".open-main-menu");
+
+if (!(mainMenuOpener instanceof HTMLButtonElement)) {
+    throw new Error("Main menu button not found");
+}
+
 const createLobbyMenu = new CreateLobbyMenu(
     document.querySelector("#create-lobby-menu"),
 );
@@ -38,6 +44,10 @@ if (!(authButton instanceof HTMLButtonElement)) {
 const gameScreen = new GameScreen(document.querySelector(".game-frame"));
 
 const gameOpener = document.querySelector(`[data-action="open-game"]`);
+
+if (!(gameOpener instanceof HTMLButtonElement)) {
+    throw new Error("Game button not found");
+}
 
 const screens = [mainMenu, joinLobbyMenu, createLobbyMenu, gameScreen];
 
@@ -88,6 +98,12 @@ mainMenu.onJoinLobby(() => {
     showScreen(joinLobbyMenu);
 });
 
+mainMenuOpener.addEventListener("click", () => {
+    showScreen(mainMenu);
+    gameOpener.hidden = false;
+    mainMenuOpener.hidden = true;
+});
+
 // ===== Create lobby menu events =====
 
 createLobbyMenu.onCreate(() => {
@@ -111,9 +127,9 @@ joinLobbyMenu.onBack(() => {
 // ===== Game events =====
 
 gameOpener.addEventListener("click", () => {
-    console.log("game opened");
-
     showScreen(gameScreen);
+    mainMenuOpener.hidden = false;
+    gameOpener.hidden = true;
 });
 
 // ===== Chat box events =====
