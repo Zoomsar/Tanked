@@ -2,6 +2,7 @@ import express from "express";
 import bcrypt from "bcryptjs";
 import pool from "../config/db.js";
 import jwt from "jsonwebtoken";
+import { authMiddleware } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
@@ -122,6 +123,15 @@ router.post("/logout", (req, res) => {
     return res.json({
         message: "User logged out successfully",
     });
+});
+
+// Get current user info
+router.get("/me", authMiddleware, (req, res) => {
+    if (!req.user) {
+        return res.status(401).json({ message: "Not authorized" });
+    }
+
+    return res.json({ user: req.user });
 });
 
 export default router;

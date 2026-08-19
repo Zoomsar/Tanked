@@ -1,6 +1,7 @@
 import express from "express";
 import authRoutes from "./routes/authRoutes.js";
 import http from "node:http";
+import cookieParser from "cookie-parser";
 import { Server } from "socket.io";
 import { instrument } from "@socket.io/admin-ui";
 
@@ -16,6 +17,7 @@ const io = new Server(server, {
 });
 
 app.use(express.json());
+app.use(cookieParser());
 app.use(express.static("frontend"));
 
 app.use("/auth", authRoutes);

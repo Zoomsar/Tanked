@@ -52,5 +52,19 @@ export async function logout() {
 }
 
 export async function getCurrentUser() {
-    return null;
+    const response = await fetch("/auth/me", {
+        credentials: "include",
+    });
+
+    if (response.status === 401) {
+        return null;
+    }
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.message || "Could not restore session");
+    }
+
+    return data.user;
 }

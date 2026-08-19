@@ -1,5 +1,5 @@
 import { AuthModal } from "../ui/AuthModal.js";
-import { register, login, logout } from "../api/authApi.js";
+import { register, login, logout, getCurrentUser } from "../api/authApi.js";
 import { validateRegister, validateLogin } from "../authValidation.js";
 
 export class AuthController {
@@ -7,7 +7,7 @@ export class AuthController {
         this.authModal = /** @type {AuthModal} */ (authModal);
         this.authButton = /** @type {HTMLButtonElement} */ (authButton);
 
-        this.currentUser = this.getCurrentUser();
+        this.currentUser = null;
 
         this.authButton.addEventListener("click", async () => {
             if (this.currentUser) {
@@ -26,6 +26,7 @@ export class AuthController {
             this.handleLogin(credentials);
         });
 
+        this.restoreSession();
         this.updateAuthButtonText();
     }
 
@@ -83,8 +84,13 @@ export class AuthController {
         }
     }
 
-    getCurrentUser() {
-        return null;
+    async restoreSession() {
+        try {
+            this.currentUser = await getCurrentUser();
+            this.updateAuthButtonText();
+        } catch (error) {
+            console.error("Could not restore session:", error);
+        }
     }
 
     updateAuthButtonText() {
