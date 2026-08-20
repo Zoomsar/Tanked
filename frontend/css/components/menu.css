@@ -27,7 +27,7 @@
     width: 200px;
 
     display: grid;
-    grid-template-columns:  1fr 48px;
+    grid-template-columns: 1fr 48px;
     gap: var(--spacing-md);
 }
 
@@ -52,7 +52,6 @@
     color: var(--color-title);
     margin-bottom: -10px;
 }
-
 
 .open-main-menu {
     position: fixed;

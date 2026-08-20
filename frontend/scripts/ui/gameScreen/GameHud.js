@@ -11,6 +11,8 @@ export class GameHud {
         this.bottomElement = bottomElement;
 
         this.timer = new Timer(this.topElement.querySelector(".game-timer"));
-        this.playersStats = new PlayersStats(this.bottomElement.querySelector(".game-player-stats"))
+        this.playersStats = new PlayersStats(
+            this.bottomElement.querySelector(".game-player-stats"),
+        );
     }
 }

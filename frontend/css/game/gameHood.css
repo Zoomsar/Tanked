@@ -43,7 +43,6 @@
     overflow: hidden;
 }
 
-
 /* ===== Game frame ===== */
 
 .game-frame {
@@ -54,10 +53,7 @@
      * 150px is reserved for:
      * timer + player stats + gaps/padding.
      */
-    width: min(
-        92vw,
-        calc((100vh - 150px) * 16 / 9)
-    );
+    width: min(92vw, calc((100vh - 150px) * 16 / 9));
 
     display: flex;
     flex-direction: column;
@@ -67,13 +63,11 @@
     margin: 0 auto;
 }
 
-
 /* ===== HUD ===== */
 
 .game-hud {
     width: 100%;
 }
-
 
 /* ===== Top HUD / Timer ===== */
 
@@ -95,7 +89,6 @@
     line-height: 1;
 }
 
-
 /* ===== Map ===== */
 
 .game-map {
@@ -112,24 +105,15 @@
     overflow: hidden;
 }
 
-
 /* Optional subtle grid */
 
 .game-map {
     background-image:
-        linear-gradient(
-            rgba(255, 255, 255, 0.015) 1px,
-            transparent 1px
-        ),
-        linear-gradient(
-            90deg,
-            rgba(255, 255, 255, 0.015) 1px,
-            transparent 1px
-        );
+        linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
 
     background-size: 32px 32px;
 }
-
 
 /* ===== Bottom HUD ===== */
 
@@ -139,7 +123,6 @@
     display: flex;
     align-items: center;
 }
-
 
 /* ===== Player stats container ===== */
 
@@ -183,9 +166,6 @@
     color: var(--color-text-secondary);
 }
 
-
-
-
 /* ===== Responsive ===== */
 
 @media (max-width: 900px) {
@@ -194,10 +174,7 @@
     }
 
     .game-frame {
-        width: min(
-            96vw,
-            calc((100vh - 130px) * 16 / 9)
-        );
+        width: min(96vw, calc((100vh - 130px) * 16 / 9));
     }
 
     .game-player-stats {
@@ -213,17 +190,13 @@
     }
 }
 
-
 @media (max-width: 600px) {
     #game {
         padding: var(--spacing-sm);
     }
 
     .game-frame {
-        width: min(
-            98vw,
-            calc((100vh - 110px) * 16 / 9)
-        );
+        width: min(98vw, calc((100vh - 110px) * 16 / 9));
 
         gap: 6px;
     }

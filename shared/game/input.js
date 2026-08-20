@@ -1,5 +1,5 @@
-const tank = document.getElementById("tank")
-const gameMap = document.querySelector(".game-map")
+const tank = document.getElementById("tank");
+const gameMap = document.querySelector(".game-map");
 
 let tankX = 0;
 let tankY = 0;
@@ -45,6 +45,6 @@ document.addEventListener("keydown", (event) => {
     tankY = Math.max(0, Math.min(tankY, maximumY));
 
     tank.style.transform = `translate(${tankX}px, ${tankY}px)`;
-})
+});
 
-export { tank }
+export { tank };
