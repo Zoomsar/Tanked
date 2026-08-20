@@ -18,7 +18,9 @@ const io = new Server(server, {
 
 app.use(express.json());
 app.use(cookieParser());
+
 app.use(express.static("frontend"));
+app.use("/shared", express.static("shared"));
 
 app.use("/auth", authRoutes);
 
