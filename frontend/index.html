@@ -175,6 +175,17 @@
             <button id="chat-toggle" type="button" data-action="open-chat">
                 —
             </button>
+            <dialog id="pause-menu">
+                <button type="button" class="pause-resume-button" data-action="resume">
+                    Resume
+                </button>
+                <button type="button" class="pause-open-settings" data-action="open-settings">
+                    Settings
+                </button>
+                <button type="button" class="pause-leave-game" data-action="leave-game">
+                    Leave Game
+                </button>
+            </dialog>
         </main>
         <script src="/socket.io/socket.io.js"></script>
         <script type="module" src="./scripts/main.js"></script>
