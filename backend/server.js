@@ -58,7 +58,7 @@ io.on("connection", (socket) => {
         player.y = y;
 
         broadcastPlayers();
-    })
+    });
 
     socket.on("disconnect", () => {
         players.delete(socket.id);
