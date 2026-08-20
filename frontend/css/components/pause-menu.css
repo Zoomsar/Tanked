@@ -31,6 +31,14 @@
     cursor: pointer;
 }
 
+.pause-title {
+    margin: -20px 0 0 0;
+
+    color: var(--color-text);
+    font-size: var(--font-size-xl);
+    text-align: center;
+}
+
 .pause-resume-button {
     background-color: var(--color-success);
     color: var(--color-button-text);
