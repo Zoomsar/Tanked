@@ -20,6 +20,15 @@ export class PauseMenuModal {
         ) {
             throw new Error("Pause menu elements not found");
         }
+
+        this.resumeButton.addEventListener("click", () => {
+            this.hide();
+        });
+
+        this.element.addEventListener("cancel", (event) => {
+            event.preventDefault();
+            this.hide();
+        });
     }
 
     show() {
@@ -28,10 +37,6 @@ export class PauseMenuModal {
 
     hide() {
         this.element.close();
-    }
-
-    onResume(callback) {
-        this.resumeButton.addEventListener("click", callback);
     }
 
     onOpenSettings(callback) {
