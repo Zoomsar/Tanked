@@ -18,10 +18,6 @@ export class GameMap {
 
             tank.style.transform = `translate(${player.x}px, ${player.y}px)`;
 
-            if (player.id === localPlayerId) {
-                tank.classList.add("local-player");
-            }
-
             this.element.append(tank);
         }
     }

@@ -1,50 +1,47 @@
-const tank = document.getElementById("tank");
-const gameMap = document.querySelector(".game-map");
-
-let tankX = 0;
-let tankY = 0;
-
-// Tank Movement
-document.addEventListener("keydown", (event) => {
+export function setupInput(socketClient) {
     const game = document.getElementById("game");
+    const gameMap = document.querySelector(".game-map");
 
-    if (game.hidden) {
-        return;
-    }
+    let tankX = 0;
+    let tankY = 0;
 
-    switch (event.key.toLowerCase()) {
-        case "d":
-        case "arrowright":
-            tankX += 10;
-            break;
-
-        case "a":
-        case "arrowleft":
-            tankX -= 10;
-            break;
-
-        case "w":
-        case "arrowup":
-            tankY -= 10;
-            break;
-
-        case "s":
-        case "arrowdown":
-            tankY += 10;
-            break;
-
-        default:
+    document.addEventListener("keydown", (event) => {
+        if (game.hidden) {
             return;
-    }
+        }
 
-    // maps inner width - tanks outer width
-    const maximumX = gameMap.clientWidth - tank.offsetWidth;
-    const maximumY = gameMap.clientHeight - tank.offsetHeight;
+        switch (event.key.toLowerCase()) {
+            case "d":
+            case "arrowright":
+                tankX += 10;
+                break;
 
-    tankX = Math.max(0, Math.min(tankX, maximumX));
-    tankY = Math.max(0, Math.min(tankY, maximumY));
+            case "a":
+            case "arrowleft":
+                tankX -= 10;
+                break;
 
-    tank.style.transform = `translate(${tankX}px, ${tankY}px)`;
-});
+            case "w":
+            case "arrowup":
+                tankY -= 10;
+                break;
 
-export { tank };
+            case "s":
+            case "arrowdown":
+                tankY += 10;
+                break;
+
+            default:
+                return;
+        }
+
+        const tankWidth = 50 //px
+        const maximumX = gameMap.clientWidth - tankWidth;
+        const maximumY = gameMap.clientHeight - tankWidth;
+
+        tankX = Math.max(0, Math.min(tankX, maximumX));
+        tankY = Math.max(0, Math.min(tankY, maximumY));
+
+        socketClient.movePlayer(tankX, tankY);
+    });
+}
