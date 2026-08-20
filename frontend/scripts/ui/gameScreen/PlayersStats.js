@@ -11,9 +11,9 @@ export class PlayersStats {
 
         // Placeholder
         this.players = [
-            { id: 1, position: 1, lives: 5 },
-            { id: 2, position: 2, lives: 5 },
-            { id: 3, position: 3, lives: 5 },
+            { id: 1, position: 1, lives: 3 },
+            { id: 2, position: 2, lives: 4 },
+            { id: 3, position: 3, lives: 1 },
             { id: 4, position: 4, lives: 5 },
         ];
 
@@ -31,6 +31,8 @@ export class PlayersStats {
                 element.querySelector('[data-player-position="4"]'),
             ),
         ];
+
+        this.render();
     }
 
     setPlayers(players) {
@@ -39,6 +41,14 @@ export class PlayersStats {
     }
 
     render() {
-        // Implementation for rendering player stats
+        this.positions.forEach((position, index) => {
+            const player = this.players[index];
+
+            if (player) {
+                position.setPlayer(player);
+            } else {
+                position.clear();
+            }
+        });
     }
 }

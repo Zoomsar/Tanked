@@ -28,3 +28,228 @@
 
     transform: none;
 }
+/* ===== Game screen ===== */
+
+#game {
+    width: 100%;
+    height: 100vh;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: var(--spacing-lg);
+
+    overflow: hidden;
+}
+
+
+/* ===== Game frame ===== */
+
+.game-frame {
+    /*
+     * Width is limited both by viewport width
+     * and by available viewport height.
+     *
+     * 150px is reserved for:
+     * timer + player stats + gaps/padding.
+     */
+    width: min(
+        92vw,
+        calc((100vh - 150px) * 16 / 9)
+    );
+
+    display: flex;
+    flex-direction: column;
+
+    gap: var(--spacing-sm);
+
+    margin: 0 auto;
+}
+
+
+/* ===== HUD ===== */
+
+.game-hud {
+    width: 100%;
+}
+
+
+/* ===== Top HUD / Timer ===== */
+
+.game-hud-top {
+    min-height: 32px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.game-timer {
+    color: var(--color-text);
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+
+    font-variant-numeric: tabular-nums;
+
+    line-height: 1;
+}
+
+
+/* ===== Map ===== */
+
+.game-map {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+
+    position: relative;
+
+    background-color: var(--color-surface-secondary);
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+
+    overflow: hidden;
+}
+
+
+/* Optional subtle grid */
+
+.game-map {
+    background-image:
+        linear-gradient(
+            rgba(255, 255, 255, 0.015) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0.015) 1px,
+            transparent 1px
+        );
+
+    background-size: 32px 32px;
+}
+
+
+/* ===== Bottom HUD ===== */
+
+.game-hud-bottom {
+    min-height: 36px;
+
+    display: flex;
+    align-items: center;
+}
+
+
+/* ===== Player stats container ===== */
+
+.game-player-stats {
+    width: 100%;
+
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+
+    padding-inline: var(--spacing-xl);
+}
+
+/* ===== Individual player position ===== */
+
+.player-stats {
+    display: flex;
+    align-items: center;
+    justify-self: center;
+
+    gap: var(--spacing-sm);
+
+    color: var(--color-text-secondary);
+
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Hearts */
+
+.hearts-wrapper {
+    display: flex;
+    gap: 0;
+    white-space: nowrap;
+}
+
+.hearts-full {
+    color: var(--color-success);
+}
+
+.hearts-empty {
+    color: var(--color-text-secondary);
+}
+
+
+
+
+/* ===== Responsive ===== */
+
+@media (max-width: 900px) {
+    #game {
+        padding: var(--spacing-md);
+    }
+
+    .game-frame {
+        width: min(
+            96vw,
+            calc((100vh - 130px) * 16 / 9)
+        );
+    }
+
+    .game-player-stats {
+        gap: var(--spacing-sm);
+    }
+
+    .player-stats {
+        font-size: 12px;
+    }
+
+    .game-timer {
+        font-size: 16px;
+    }
+}
+
+
+@media (max-width: 600px) {
+    #game {
+        padding: var(--spacing-sm);
+    }
+
+    .game-frame {
+        width: min(
+            98vw,
+            calc((100vh - 110px) * 16 / 9)
+        );
+
+        gap: 6px;
+    }
+
+    .game-hud-top {
+        min-height: 26px;
+    }
+
+    .game-hud-bottom {
+        min-height: 34px;
+    }
+
+    .game-player-stats {
+        gap: 4px;
+    }
+
+    .player-stats {
+        font-size: 10px;
+        gap: 4px;
+    }
+
+    .game-timer {
+        font-size: 14px;
+    }
+
+    .game-map {
+        border-radius: 6px;
+    }
+}
