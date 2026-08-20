@@ -1,3 +1,5 @@
+import { PlayerStats } from "./PlayerStats.js";
+
 export class PlayersStats {
     /**
      * @param {HTMLDivElement} element
@@ -6,6 +8,21 @@ export class PlayersStats {
         this.element = element;
 
         this.players = []
+
+        this.positions = [
+            new PlayerStats(
+                element.querySelector('[data-player-position="1"]'),
+            ),
+            new PlayerStats(
+                element.querySelector('[data-player-position="2"]'),
+            ),
+            new PlayerStats(
+                element.querySelector('[data-player-position="3"]'),
+            ),
+            new PlayerStats(
+                element.querySelector('[data-player-position="4"]'),
+            ),
+        ];
     }
 
     setPlayers(players) {
@@ -15,15 +32,5 @@ export class PlayersStats {
 
     render() {
         // Implementation for rendering player stats
-    }
-
-    addPlayer(player) {
-        this.players.push(player);
-        this.render();
-    }
-
-    removePlayer(playerId) {
-        this.players = this.players.filter(player => player.id !== playerId);
-        this.render();
     }
 }
