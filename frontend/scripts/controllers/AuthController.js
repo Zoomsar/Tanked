@@ -44,7 +44,7 @@ export class AuthController {
             const result = await register(userData);
 
             console.log("Registered user:", result.user);
-            this.authModal.close();
+            this.authModal.hide();
         } catch (error) {
             this.authModal.showError(error.message);
             console.error("Registration failed:", error);
@@ -66,7 +66,7 @@ export class AuthController {
 
             this.currentUser = result.user;
             this.updateAuthButtonText();
-            this.authModal.close();
+            this.authModal.hide();
         } catch (error) {
             this.authModal.showError(error.message);
             console.error("Login failed:", error);

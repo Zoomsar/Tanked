@@ -9,6 +9,42 @@
     </head>
     <body>
         <main id="app">
+            <button class="game-open" data-action="open-game">game</button>
+            <section id="game" hidden>
+                <div class="game-frame">
+                    <div class="game-hud game-hud-top">
+                        <div class="game-timer"></div>
+                    </div>
+
+                    <div class="game-map"></div>
+
+                    <div class="game-hud game-hud-bottom">
+                        <div class="game-player-stats">
+                            <div
+                                class="player-stats player-stats-1"
+                                data-player-position="1"
+                                hidden
+                            ></div>
+                            <div
+                                class="player-stats player-stats-2"
+                                data-player-position="2"
+                                hidden
+                            ></div>
+                            <div
+                                class="player-stats player-stats-3"
+                                data-player-position="3"
+                                hidden
+                            ></div>
+                            <div
+                                class="player-stats player-stats-4"
+                                data-player-position="4"
+                                hidden
+                            ></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <button class="open-main-menu" hidden>main</button>
             <section id="main-menu" hidden>
                 <h1>Tanked!</h1>
 

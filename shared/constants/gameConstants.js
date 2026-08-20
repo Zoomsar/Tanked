@@ -5,5 +5,6 @@ export const GAME_CONSTANTS = Object.freeze({
     },
     PLAYERS: {
         MAX_PLAYERS: 4,
+        MAX_LIVES: 5,
     },
 });
