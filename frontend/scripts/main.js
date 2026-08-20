@@ -73,6 +73,14 @@ mainMenu.onJoinLobby(() => {
     joinLobbyMenu.show();
 });
 
+mainMenu.onStats(() => {
+    console.log("Stats opened");
+});
+
+mainMenu.onSettings(() => {
+    console.log("Settings opened");
+});
+
 // ===== Create lobby menu events =====
 
 createLobbyMenu.onCreate(() => {
