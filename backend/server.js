@@ -15,28 +15,56 @@ const io = new Server(server, {
     },
     transports: ["websocket", "polling"],
 });
+const players = new Map();
 
 app.use(express.json());
 app.use(cookieParser());
-
 app.use(express.static("frontend"));
 app.use("/shared", express.static("shared"));
-
 app.use("/auth", authRoutes);
 
+// Helper funcs
 function broadcastConnectedCount() {
     io.emit("connected-count", io.sockets.sockets.size);
 }
 
+function broadcastPlayers() {
+    io.emit("players-updated", Array.from(players.values()));
+}
+
+// Socket
 io.on("connection", (socket) => {
+    players.set(socket.id, {
+        id: socket.id,
+        x: 0,
+        y: 0,
+    });
+
     broadcastConnectedCount();
+    broadcastPlayers();
 
     socket.on("send-message", (message) => {
         socket.broadcast.emit("receive-message", message);
     });
 
+    socket.on("move-player", ({ x, y }) => {
+        const player = players.get(socket.id);
+
+        if (!player) {
+            return;
+        }
+
+        player.x = x;
+        player.y = y;
+
+        broadcastPlayers();
+    })
+
     socket.on("disconnect", () => {
+        players.delete(socket.id);
+
         broadcastConnectedCount();
+        broadcastPlayers();
     });
 });
 

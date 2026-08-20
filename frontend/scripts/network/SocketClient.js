@@ -22,4 +22,12 @@ export class SocketClient {
     onUsersUpdated(callback) {
         this.socket.on("users-updated", callback);
     }
+
+    onPlayersUpdated(callback) {
+        this.socket.on("players-updated", callback);
+    }
+
+    movePlayer(x, y) {
+        this.socket.emit("move-player", { x, y });
+    }
 }
