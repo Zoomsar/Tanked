@@ -43,6 +43,18 @@ export class PauseMenuModal {
         return this.element.open;
     }
 
+    toggle() {
+        this.isOpen() ? this.hide() : this.show();
+    }
+
+    enableEscapeToggle() {
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape") {
+                this.toggle();
+            }
+        });
+    }
+
     onOpenSettings(callback) {
         this.settingsButton.addEventListener("click", callback);
     }

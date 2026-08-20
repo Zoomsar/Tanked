@@ -5,6 +5,7 @@ import { JoinLobbyMenu } from "./ui/JoinLobbyMenu.js";
 import { MainMenu } from "./ui/MainMenu.js";
 import { ChatBox } from "./ui/ChatBox.js";
 import { SocketClient } from "./network/SocketClient.js";
+import { PauseMenuModal } from "./ui/PauseMenuModal.js";
 
 // ===== UI initialization =====
 
@@ -32,6 +33,10 @@ const authButton = document.querySelector(`[data-action="show-auth-modal"]`);
 if (!(authButton instanceof HTMLButtonElement)) {
     throw new Error("Auth button not found");
 }
+
+const pauseMenuModal = new PauseMenuModal(
+    document.querySelector("#pause-menu"),
+);
 
 // ===== Controller initialization =====
 
@@ -107,9 +112,21 @@ chatToggle.addEventListener("click", () => {
     chatToggle.hidden = true;
 });
 
+// ===== Pause menu events =====
+
+pauseMenuModal.onLeaveGame(() => {
+    pauseMenuModal.hide();
+    console.log("leave game event");
+});
+
+pauseMenuModal.onOpenSettings(() => {
+    console.log("open settings");
+});
+
 // ===== App start =====
 
 mainMenu.show();
+pauseMenuModal.enableEscapeToggle();
 chatBox.hide();
 chatToggle.hidden = false;
 
