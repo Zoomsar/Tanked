@@ -104,6 +104,14 @@ mainMenuOpener.addEventListener("click", () => {
     mainMenuOpener.hidden = true;
 });
 
+mainMenu.onStats(() => {
+    console.log("Stats opened");
+});
+
+mainMenu.onSettings(() => {
+    console.log("Settings opened");
+});
+
 // ===== Create lobby menu events =====
 
 createLobbyMenu.onCreate(() => {

@@ -11,6 +11,12 @@ export class MainMenu extends Menu {
         this.joinLobbyButton = element.querySelector(
             `[data-action="join-lobby"]`,
         );
+
+        this.statsButton = element.querySelector(`[data-action="open-stats"]`);
+
+        this.settingsButton = element.querySelector(
+            `[data-action="open-settings"]`,
+        );
     }
 
     onCreateLobby(callback) {
@@ -19,5 +25,13 @@ export class MainMenu extends Menu {
 
     onJoinLobby(callback) {
         this.joinLobbyButton.addEventListener("click", callback);
+    }
+
+    onStats(callback) {
+        this.statsButton.addEventListener("click", callback);
+    }
+
+    onSettings(callback) {
+        this.settingsButton.addEventListener("click", callback);
     }
 }

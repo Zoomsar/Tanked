@@ -23,6 +23,28 @@
     gap: var(--spacing-md);
 }
 
+.game-menu-actions {
+    width: 200px;
+
+    display: grid;
+    grid-template-columns:  1fr 48px;
+    gap: var(--spacing-md);
+}
+
+.game-menu-actions button {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+}
+
+.settings-button {
+    padding: 0;
+}
+
+.statistic-button {
+    padding-inline: 16px;
+}
+
 #main-menu h1 {
     font-family: "Arial Black", "Segoe UI", sans-serif;
     font-size: var(--font-size-title);
