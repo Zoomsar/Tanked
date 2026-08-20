@@ -7,7 +7,8 @@ export class PlayerStats {
     }
 
     setPlayer(player) {
-        this.player = player;
+        this.element.textContent = `P${player.position} - ${player.lives}`;
+        this.element.hidden = false;
     }
 
     clear() {

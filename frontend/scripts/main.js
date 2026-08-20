@@ -41,7 +41,7 @@ if (!(authButton instanceof HTMLButtonElement)) {
     throw new Error("Auth button not found");
 }
 
-const gameScreen = new GameScreen(document.querySelector(".game-frame"));
+const gameScreen = new GameScreen(document.querySelector("#game"));
 
 const gameOpener = document.querySelector(`[data-action="open-game"]`);
 

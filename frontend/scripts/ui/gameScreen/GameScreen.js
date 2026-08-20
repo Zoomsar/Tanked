@@ -17,10 +17,10 @@ export class GameScreen {
     }
 
     show() {
-        this.element.hidden = true;
+        this.element.hidden = false;
     }
 
     hide() {
-        this.element.hidden = false;
+        this.element.hidden = true;
     }
 }
