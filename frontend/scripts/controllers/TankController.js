@@ -16,10 +16,6 @@ export class TankController {
 
     update() {
         const direction = this.inputHandler.getDirection();
-
-        this.tank.move(direction);
-
-        // Need to clarify, send either coords or direction
-        this.socketClient.movePlayer(this.tank.position);
+        this.socketClient.movePlayer(direction);
     }
 }
