@@ -7,6 +7,7 @@ import { ChatBox } from "./ui/ChatBox.js";
 import { SocketClient } from "./network/SocketClient.js";
 import { GameScreen } from "./ui/gameScreen/GameScreen.js";
 import { GameController } from "./controllers/GameController.js";
+import { tank } from "../../shared/game/input.js"; // needed for event listeners, don't remove
 
 // ===== UI initialization =====
 
