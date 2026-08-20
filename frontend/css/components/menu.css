@@ -23,10 +23,63 @@
     gap: var(--spacing-md);
 }
 
+.game-menu-actions {
+    width: 200px;
+
+    display: grid;
+    grid-template-columns: 1fr 48px;
+    gap: var(--spacing-md);
+}
+
+.game-menu-actions button {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+}
+
+.settings-button {
+    padding: 0;
+}
+
+.statistic-button {
+    padding-inline: 16px;
+}
+
 #main-menu h1 {
     font-family: "Arial Black", "Segoe UI", sans-serif;
     font-size: var(--font-size-title);
     font-weight: var(--font-weight-extrabold);
     color: var(--color-title);
     margin-bottom: -10px;
+}
+
+.open-main-menu {
+    position: fixed;
+    right: var(--spacing-md);
+    top: var(--spacing-md);
+
+    min-width: 70px;
+
+    padding: 6px 10px;
+
+    background-color: var(--color-surface);
+    color: var(--color-success);
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    z-index: 999;
+}
+
+.open-main-menu:hover,
+.open-main-menu:active {
+    background-color: var(--color-surface-hover);
+    border-color: var(--color-divider);
+
+    transform: none;
 }

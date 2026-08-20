@@ -6,5 +6,6 @@
 @import "./components/auth.css";
 @import "./components/chat-box.css";
 @import "./components/pause-menu.css";
+@import "./game/gameHood.css";
 
 @import "./components/menu.css";

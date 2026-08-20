@@ -6,10 +6,19 @@ import { MainMenu } from "./ui/MainMenu.js";
 import { ChatBox } from "./ui/ChatBox.js";
 import { SocketClient } from "./network/SocketClient.js";
 import { PauseMenuModal } from "./ui/PauseMenuModal.js";
+import { GameScreen } from "./ui/gameScreen/GameScreen.js";
+import { GameController } from "./controllers/GameController.js";
+import { tank } from "../../shared/game/input.js"; // needed for event listeners, don't remove
 
 // ===== UI initialization =====
 
 const mainMenu = new MainMenu(document.querySelector("#main-menu"));
+
+const mainMenuOpener = document.querySelector(".open-main-menu");
+
+if (!(mainMenuOpener instanceof HTMLButtonElement)) {
+    throw new Error("Main menu button not found");
+}
 
 const createLobbyMenu = new CreateLobbyMenu(
     document.querySelector("#create-lobby-menu"),
@@ -38,9 +47,28 @@ const pauseMenuModal = new PauseMenuModal(
     document.querySelector("#pause-menu"),
 );
 
+const gameScreen = new GameScreen(document.querySelector("#game"));
+
+const gameOpener = document.querySelector(`[data-action="open-game"]`);
+
+if (!(gameOpener instanceof HTMLButtonElement)) {
+    throw new Error("Game button not found");
+}
+
+const screens = [mainMenu, joinLobbyMenu, createLobbyMenu, gameScreen];
+
+function showScreen(screen) {
+    screens.forEach((screen) => {
+        screen.hide();
+    });
+    screen.show();
+}
+
 // ===== Controller initialization =====
 
 const authController = new AuthController(authModal, authButton);
+
+const gameController = new GameController(gameScreen, gameOpener);
 
 // Network <-> UI bindings
 
@@ -69,13 +97,25 @@ socketClient.onUsersUpdated((users) => {
 // ===== Main menu events =====
 
 mainMenu.onCreateLobby(() => {
-    mainMenu.hide();
-    createLobbyMenu.show();
+    showScreen(createLobbyMenu);
 });
 
 mainMenu.onJoinLobby(() => {
-    mainMenu.hide();
-    joinLobbyMenu.show();
+    showScreen(joinLobbyMenu);
+});
+
+mainMenuOpener.addEventListener("click", () => {
+    showScreen(mainMenu);
+    gameOpener.hidden = false;
+    mainMenuOpener.hidden = true;
+});
+
+mainMenu.onStats(() => {
+    console.log("Stats opened");
+});
+
+mainMenu.onSettings(() => {
+    console.log("Settings opened");
 });
 
 // ===== Create lobby menu events =====
@@ -85,8 +125,7 @@ createLobbyMenu.onCreate(() => {
 });
 
 createLobbyMenu.onBack(() => {
-    createLobbyMenu.hide();
-    mainMenu.show();
+    showScreen(mainMenu);
 });
 
 // ===== Join lobby menu events =====
@@ -96,8 +135,15 @@ joinLobbyMenu.onJoin(() => {
 });
 
 joinLobbyMenu.onBack(() => {
-    joinLobbyMenu.hide();
-    mainMenu.show();
+    showScreen(mainMenu);
+});
+
+// ===== Game events =====
+
+gameOpener.addEventListener("click", () => {
+    showScreen(gameScreen);
+    mainMenuOpener.hidden = false;
+    gameOpener.hidden = true;
 });
 
 // ===== Chat box events =====
@@ -128,6 +174,7 @@ pauseMenuModal.onOpenSettings(() => {
 mainMenu.show();
 pauseMenuModal.enableEscapeToggle();
 chatBox.hide();
+showScreen(mainMenu);
 chatToggle.hidden = false;
 
 // == Placeholders ==
