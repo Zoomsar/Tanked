@@ -35,9 +35,9 @@ export function setupInput(socketClient) {
                 return;
         }
 
-        const tankWidth = 50 //px
-        const maximumX = gameMap.clientWidth - tankWidth;
-        const maximumY = gameMap.clientHeight - tankWidth;
+        const tankSize = 50 //px
+        const maximumX = gameMap.clientWidth - tankSize;
+        const maximumY = gameMap.clientHeight - tankSize;
 
         tankX = Math.max(0, Math.min(tankX, maximumX));
         tankY = Math.max(0, Math.min(tankY, maximumY));
