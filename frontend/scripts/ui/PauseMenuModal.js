@@ -39,6 +39,10 @@ export class PauseMenuModal {
         this.element.close();
     }
 
+    isOpen() {
+        return this.element.open;
+    }
+
     onOpenSettings(callback) {
         this.settingsButton.addEventListener("click", callback);
     }
