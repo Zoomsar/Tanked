@@ -1,5 +1,5 @@
-import { GAME_CONSTANTS } from "../constants/gameConstants";
-import { moveTank } from "./movement";
+import { GAME_CONSTANTS } from "../constants/gameConstants.js";
+import { moveTank } from "./movement.js";
 
 export class Tank {
     constructor(id, position) {
@@ -9,6 +9,6 @@ export class Tank {
     }
 
     move(direction) {
-        this.position = moveTank(this.position, direction)
+        this.position = moveTank(this.position, direction);
     }
 }
