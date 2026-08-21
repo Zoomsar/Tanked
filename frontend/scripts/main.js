@@ -11,6 +11,7 @@ import { GameController } from "./controllers/GameController.js";
 import { TankController } from "./controllers/TankController.js";
 import { InputHandler } from "./inputs/InputHandler.js";
 import { Tank } from "../../shared/game/Tank.js";
+import { GameLoop } from "../core/GameLoop.js";
 
 // ===== UI initialization =====
 
@@ -193,14 +194,10 @@ chatBox.hide();
 showScreen(mainMenu);
 chatToggle.hidden = false;
 
-function gameLoop() {
-    // Update
-    tankController.update();
+const game = new GameLoop();
 
-    requestAnimationFrame(gameLoop);
-}
-
-requestAnimationFrame(gameLoop);
+game.add(tankController);
+game.start();
 
 // == Placeholders ==
 
