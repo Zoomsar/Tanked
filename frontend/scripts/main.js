@@ -94,7 +94,6 @@ socketClient.onPlayersUpdated((players) => {
     gameScreen.gameMap.renderPlayers(players, socketClient.getId());
 });
 
-
 // ===== Controller initialization =====
 
 const inputHandler = new InputHandler();
@@ -193,6 +192,15 @@ pauseMenuModal.enableEscapeToggle();
 chatBox.hide();
 showScreen(mainMenu);
 chatToggle.hidden = false;
+
+function gameLoop() {
+    // Update
+    tankController.update();
+
+    requestAnimationFrame(gameLoop);
+}
+
+requestAnimationFrame(gameLoop);
 
 // == Placeholders ==
 
