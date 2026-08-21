@@ -17,6 +17,7 @@ const io = new Server(server, {
     transports: ["websocket", "polling"],
 });
 const players = new Map();
+const TICK_RATE_MS = 1000 / 60;
 
 app.use(express.json());
 app.use(cookieParser());
@@ -39,6 +40,7 @@ io.on("connection", (socket) => {
         id: socket.id,
         x: 0,
         y: 0,
+        direction: { x: 0, y: 0 },
     });
 
     broadcastConnectedCount();
@@ -55,18 +57,10 @@ io.on("connection", (socket) => {
             return;
         }
 
-        const nextPosition = moveTank(
-            { x: player.x, y: player.y },
-            {
-                x: direction.x ?? 0,
-                y: direction.y ?? 0,
-            },
-        );
-
-        player.x = nextPosition.x;
-        player.y = nextPosition.y;
-
-        broadcastPlayers();
+        player.direction = {
+            x: Number.isFinite(direction?.x) ? direction.x : 0,
+            y: Number.isFinite(direction?.y) ? direction.y : 0,
+        };
     });
 
     socket.on("disconnect", () => {
@@ -76,6 +70,21 @@ io.on("connection", (socket) => {
         broadcastPlayers();
     });
 });
+
+// Movement
+setInterval(() => {
+    for (const player of players.values()) {
+        const nextPosition = moveTank(
+            { x: player.x, y: player.y },
+            player.direction,
+        );
+
+        player.x = nextPosition.x;
+        player.y = nextPosition.y;
+    }
+
+    broadcastPlayers();
+}, TICK_RATE_MS);
 
 instrument(io, { auth: false });
 
