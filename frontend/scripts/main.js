@@ -7,7 +7,6 @@ import { ChatBox } from "./ui/ChatBox.js";
 import { SocketClient } from "./network/SocketClient.js";
 import { GameScreen } from "./ui/gameScreen/GameScreen.js";
 import { GameController } from "./controllers/GameController.js";
-import { setupInput } from "../../shared/game/input.js";
 import { TankController } from "./controllers/TankController.js";
 import { InputHandler } from "./inputs/InputHandler.js";
 import { Tank } from "../../shared/game/Tank.js";
@@ -90,7 +89,6 @@ socketClient.onPlayersUpdated((players) => {
     gameScreen.gameMap.renderPlayers(players, socketClient.getId());
 });
 
-setupInput(socketClient);
 
 // ===== Controller initialization =====
 

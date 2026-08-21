@@ -4,6 +4,7 @@ import http from "node:http";
 import cookieParser from "cookie-parser";
 import { Server } from "socket.io";
 import { instrument } from "@socket.io/admin-ui";
+import { moveTank } from "../shared/game/movement.js";
 
 const app = express();
 const server = http.createServer(app);
@@ -47,15 +48,23 @@ io.on("connection", (socket) => {
         socket.broadcast.emit("receive-message", message);
     });
 
-    socket.on("move-player", ({ x, y }) => {
+    socket.on("move-player", (direction) => {
         const player = players.get(socket.id);
 
         if (!player) {
             return;
         }
 
-        player.x = x;
-        player.y = y;
+        const nextPosition = moveTank(
+            { x: player.x, y: player.y },
+            {
+                x: direction.x ?? 0,
+                y: direction.y ?? 0,
+            },
+        );
+
+        player.x = nextPosition.x;
+        player.y = nextPosition.y;
 
         broadcastPlayers();
     });

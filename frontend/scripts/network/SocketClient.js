@@ -27,7 +27,7 @@ export class SocketClient {
         this.socket.on("players-updated", callback);
     }
 
-    movePlayer(x, y) {
-        this.socket.emit("move-player", { x, y });
+    movePlayer(direction) {
+        this.socket.emit("move-player", direction);
     }
 }
