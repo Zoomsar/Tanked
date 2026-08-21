@@ -5,6 +5,7 @@ import cookieParser from "cookie-parser";
 import { Server } from "socket.io";
 import { instrument } from "@socket.io/admin-ui";
 import { moveTank } from "../shared/game/movement.js";
+import { GAME_CONSTANTS } from "../shared/constants/gameConstants.js";
 
 const app = express();
 const server = http.createServer(app);
@@ -17,7 +18,8 @@ const io = new Server(server, {
     transports: ["websocket", "polling"],
 });
 const players = new Map();
-const TICK_RATE_MS = 1000 / 60;
+const TICK_RATE = GAME_CONSTANTS.SERVER.TICK_RATE
+const TICK_RATE_MS = GAME_CONSTANTS.SERVER.TICK_INTERVAL_MS
 
 app.use(express.json());
 app.use(cookieParser());
@@ -77,6 +79,7 @@ setInterval(() => {
         const nextPosition = moveTank(
             { x: player.x, y: player.y },
             player.direction,
+            GAME_CONSTANTS.SERVER.DELTA_TIME,
         );
 
         player.x = nextPosition.x;

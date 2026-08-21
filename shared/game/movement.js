@@ -1,6 +1,6 @@
 import { GAME_CONSTANTS } from "../constants/gameConstants.js";
 
-export function moveTank(currentPosition, direction) {
+export function moveTank(currentPosition, direction, deltaTime) {
     const worldWidth = GAME_CONSTANTS.WORLD.WIDTH;
     const worldHeight = GAME_CONSTANTS.WORLD.HEIGHT;
 
@@ -17,9 +17,9 @@ export function moveTank(currentPosition, direction) {
     const normalizedX = direction.x / length;
     const normalizedY = direction.y / length;
 
-    const newXCoord = currentPosition.x + normalizedX * tankSpeed;
+    const newXCoord = currentPosition.x + normalizedX * tankSpeed * deltaTime;
 
-    const newYCoord = currentPosition.y + normalizedY * tankSpeed;
+    const newYCoord = currentPosition.y + normalizedY * tankSpeed * deltaTime;
 
     // Clamp tank position within world boundaries
     const actualXCoord = clamp(newXCoord, 0, worldWidth - tankWidth);
