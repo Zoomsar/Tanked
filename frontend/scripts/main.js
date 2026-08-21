@@ -11,6 +11,7 @@ import { GameController } from "./controllers/GameController.js";
 import { TankController } from "./controllers/TankController.js";
 import { InputHandler } from "./inputs/InputHandler.js";
 import { Tank } from "../../shared/game/Tank.js";
+import { GameLoop } from "../core/GameLoop.js";
 
 // ===== UI initialization =====
 
@@ -93,7 +94,6 @@ socketClient.onUsersUpdated((users) => {
 socketClient.onPlayersUpdated((players) => {
     gameScreen.gameMap.renderPlayers(players, socketClient.getId());
 });
-
 
 // ===== Controller initialization =====
 
@@ -193,6 +193,11 @@ pauseMenuModal.enableEscapeToggle();
 chatBox.hide();
 showScreen(mainMenu);
 chatToggle.hidden = false;
+
+const game = new GameLoop();
+
+game.add(tankController);
+game.start();
 
 // == Placeholders ==
 
