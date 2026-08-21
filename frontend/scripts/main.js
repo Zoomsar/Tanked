@@ -8,7 +8,9 @@ import { SocketClient } from "./network/SocketClient.js";
 import { PauseMenuModal } from "./ui/PauseMenuModal.js";
 import { GameScreen } from "./ui/gameScreen/GameScreen.js";
 import { GameController } from "./controllers/GameController.js";
-import { tank } from "../../shared/game/input.js"; // needed for event listeners, don't remove
+import { TankController } from "./controllers/TankController.js";
+import { InputHandler } from "./inputs/InputHandler.js";
+import { Tank } from "../../shared/game/Tank.js";
 
 // ===== UI initialization =====
 
@@ -64,12 +66,6 @@ function showScreen(screen) {
     screen.show();
 }
 
-// ===== Controller initialization =====
-
-const authController = new AuthController(authModal, authButton);
-
-const gameController = new GameController(gameScreen, gameOpener);
-
 // Network <-> UI bindings
 
 const socketClient = new SocketClient();
@@ -93,6 +89,27 @@ socketClient.onMessage((message) => {
 socketClient.onUsersUpdated((users) => {
     chatBox.renderUsers(users);
 });
+
+socketClient.onPlayersUpdated((players) => {
+    gameScreen.gameMap.renderPlayers(players, socketClient.getId());
+});
+
+
+// ===== Controller initialization =====
+
+const inputHandler = new InputHandler();
+
+const playerTank = new Tank("local-player", { x: 100, y: 100 });
+
+const authController = new AuthController(authModal, authButton);
+
+const gameController = new GameController(gameScreen, gameOpener);
+
+const tankController = new TankController(
+    playerTank,
+    inputHandler,
+    socketClient,
+);
 
 // ===== Main menu events =====
 
