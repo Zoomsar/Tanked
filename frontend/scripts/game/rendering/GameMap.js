@@ -62,6 +62,8 @@ export class GameMap {
             tankView.setColor(
                 player.id === localPlayerId ? "#63A889" : "#e05252",
             );
+
+            tankView.setBodyAngle(player.bodyAngle);
         }
 
         for (const [playerId, tankView] of this.tanks) {
