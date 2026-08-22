@@ -43,22 +43,18 @@
     z-index: 1;
     object-fit: contain;
 
-     filter: brightness(1.2) contrast(1.1);
+    filter: brightness(1.2) contrast(1.1);
 }
-
 
 .tank-body-color {
     z-index: 2;
 
     background: var(--tank-color);
 
-    -webkit-mask:
-        url("/assets/tank/tank-body-mask.png")
-        center / contain no-repeat;
+    -webkit-mask: url("/assets/tank/tank-body-mask.png") center / contain
+        no-repeat;
 
-    mask:
-        url("/assets/tank/tank-body-mask.png")
-        center / contain no-repeat;
+    mask: url("/assets/tank/tank-body-mask.png") center / contain no-repeat;
 
     mix-blend-mode: color;
 }
@@ -75,9 +71,7 @@
     left: 50%;
     top: 58%;
 
-    transform:
-        translate(-50%,-50%)
-        rotate(var(--turret-angle))
+    transform: translate(-50%, -50%) rotate(var(--turret-angle))
         scale(var(--turret-scale-x), var(--turret-scale-y));
 
     transform-origin: 50% 38.5%;
@@ -95,13 +89,10 @@
 
     background: var(--tank-color);
 
-    -webkit-mask:
-        url("/assets/tank/tank-turret-mask.png")
-        center / contain no-repeat;
+    -webkit-mask: url("/assets/tank/tank-turret-mask.png") center / contain
+        no-repeat;
 
-    mask:
-        url("/assets/tank/tank-turret-mask.png")
-        center / contain no-repeat;
+    mask: url("/assets/tank/tank-turret-mask.png") center / contain no-repeat;
 
     mix-blend-mode: color;
 }
