@@ -1,0 +1,101 @@
+.tank {
+    --tank-color: #35c759;
+    --turret-angle: 0deg;
+
+    position: absolute;
+    background: none;
+    overflow: visible;
+}
+
+.tank-visual {
+    position: relative;
+
+    width: 120%;
+    height: 120%;
+
+    left: 50%;
+    top: 50%;
+
+    transform: translate(-50%, -50%);
+
+    overflow: visible;
+}
+
+/* BODY */
+
+.tank-body,
+.tank-body-color {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    pointer-events: none;
+}
+
+.tank-body {
+    z-index: 1;
+    object-fit: contain;
+
+     filter: brightness(1.2) contrast(1.1);
+}
+
+
+.tank-body-color {
+    z-index: 2;
+
+    background: var(--tank-color);
+
+    -webkit-mask:
+        url("/assets/tank/tank-body-mask.png")
+        center / contain no-repeat;
+
+    mask:
+        url("/assets/tank/tank-body-mask.png")
+        center / contain no-repeat;
+
+    mix-blend-mode: color;
+}
+
+/* TURRET — ровно значения из рабочего тестового HTML */
+
+.tank-turret,
+.tank-turret-color {
+    position: absolute;
+
+    width: 74%;
+    height: 74%;
+
+    left: 50%;
+    top: 58%;
+
+    transform:
+        translate(-50%, -50%)
+        rotate(var(--turret-angle));
+
+    transform-origin: 50% 38.5%;
+
+    pointer-events: none;
+}
+
+.tank-turret {
+    z-index: 3;
+    object-fit: contain;
+}
+
+.tank-turret-color {
+    z-index: 4;
+
+    background: var(--tank-color);
+
+    -webkit-mask:
+        url("/assets/tank/tank-turret-mask.png")
+        center / contain no-repeat;
+
+    mask:
+        url("/assets/tank/tank-turret-mask.png")
+        center / contain no-repeat;
+
+    mix-blend-mode: color;
+}
