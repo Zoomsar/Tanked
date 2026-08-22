@@ -12,6 +12,27 @@ import { TankController } from "./controllers/TankController.js";
 import { InputHandler } from "./inputs/InputHandler.js";
 import { Tank } from "../../shared/game/Tank.js";
 import { GameLoop } from "../core/GameLoop.js";
+import { loadHtml } from "../html/loadHtml.js";
+
+// ===== APP initialization =====
+
+const app = document.querySelector("#app");
+
+if (!(app instanceof HTMLElement)) {
+    throw new Error("App element not found");
+}
+
+const parts = await Promise.all([
+    loadHtml("/html/game.html"),
+    loadHtml("/html/main-menu.html"),
+    loadHtml("/html/create-lobby-menu.html"),
+    loadHtml("/html/join-lobby-menu.html"),
+    loadHtml("/html/auth-modal.html"),
+    loadHtml("/html/pause-menu.html"),
+    loadHtml("/html/chat-box.html"),
+]);
+
+app.innerHTML = parts.join("");
 
 // ===== UI initialization =====
 
@@ -188,7 +209,6 @@ pauseMenuModal.onOpenSettings(() => {
 
 // ===== App start =====
 
-mainMenu.show();
 pauseMenuModal.enableEscapeToggle();
 chatBox.hide();
 showScreen(mainMenu);

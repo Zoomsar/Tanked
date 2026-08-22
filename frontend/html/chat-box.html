@@ -1,0 +1,48 @@
+<section id="chat-box" hidden>
+    <div class="chat-box-header">
+        <h1>Dev Chatbox</h1>
+
+        <button
+            type="button"
+            data-action="minimize"
+        >
+            —
+        </button>
+    </div>
+
+    <div class="chat-box-content">
+        <div class="connected with-divider"></div>
+
+        <div class="chat-history"></div>
+
+        <div class="chat-input">
+            <input
+                type="text"
+                placeholder="Type a message"
+            />
+
+            <button
+                type="button"
+                data-action="send"
+            >
+                Send
+            </button>
+        </div>
+    </div>
+
+    <div class="chat-box-content">
+        <div class="user-title with-divider">
+            Users
+        </div>
+
+        <div class="users"></div>
+    </div>
+</section>
+
+<button
+    id="chat-toggle"
+    type="button"
+    data-action="open-chat"
+>
+    —
+</button>
