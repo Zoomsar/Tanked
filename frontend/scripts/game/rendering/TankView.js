@@ -4,6 +4,9 @@ export class TankView {
         this.element.className = "tank";
         this.element.dataset.playerId = playerId;
 
+        this.visual = document.createElement("div");
+        this.visual.className = "tank-visual";
+
         this.body = document.createElement("img");
         this.body.className = "tank-body";
         this.body.src = "/assets/tank/tank-body.png";
@@ -18,12 +21,14 @@ export class TankView {
         this.turretColor = document.createElement("div");
         this.turretColor.className = "tank-turret-color";
 
-        this.element.append(
+        this.visual.append(
             this.body,
             this.bodyColor,
             this.turret,
             this.turretColor,
         );
+
+        this.element.append(this.visual);
     }
 
     setPosition(x, y) {
