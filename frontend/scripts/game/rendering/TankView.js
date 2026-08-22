@@ -1,0 +1,44 @@
+export class TankView {
+    constructor(playerId) {
+        this.element = document.createElement("div");
+        this.element.className = "tank";
+        this.element.dataset.playerId = playerId;
+
+        this.body = document.createElement("img");
+        this.body.className = "tank-body";
+        this.body.src = "/assets/tank/tank-body.png";
+
+        this.bodyColor = document.createElement("div");
+        this.bodyColor.className = "tank-body-color";
+
+        this.turret = document.createElement("img");
+        this.turret.className = "tank-turret";
+        this.turret.src = "/assets/tank/tank-turret.png";
+
+        this.turretColor = document.createElement("div");
+        this.turretColor.className = "tank-turret-color";
+
+        this.element.append(
+            this.body,
+            this.bodyColor,
+            this.turret,
+            this.turretColor,
+        );
+    }
+
+    setPosition(x, y) {
+        this.element.style.transform = `translate(${x}px, ${y}px)`;
+    }
+
+    setColor(color) {
+        this.element.style.setProperty("--tank-color", color);
+    }
+
+    setTurretAngle(angle) {
+        this.element.style.setProperty("--turret-angle", `${angle}deg`);
+    }
+
+    remove() {
+        this.element.remove();
+    }
+}
