@@ -1,5 +1,5 @@
 export class Setting {
-    constructor(name, { ...props }) {
+    constructor(name, props) {
         this.element = document.createElement("div");
         this.element.classList.add("setting");
 
