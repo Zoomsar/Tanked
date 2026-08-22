@@ -43,6 +43,10 @@ export class TankView {
         this.element.style.setProperty("--turret-angle", `${angle}deg`);
     }
 
+    setBodyAngle(angle) {
+        this.element.style.setProperty("--body-angle", `${angle}deg`);
+    }
+
     remove() {
         this.element.remove();
     }

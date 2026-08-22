@@ -63,6 +63,12 @@ io.on("connection", (socket) => {
             x: Number.isFinite(direction?.x) ? direction.x : 0,
             y: Number.isFinite(direction?.y) ? direction.y : 0,
         };
+
+        const isHorizontal = Math.abs(direction.x) > Math.abs(direction.y);
+        
+        if (direction.x !== 0 || direction.y !== 0) {
+            player.bodyAngle = isHorizontal ? 90 : 0;
+        }
     });
 
     socket.on("disconnect", () => {
