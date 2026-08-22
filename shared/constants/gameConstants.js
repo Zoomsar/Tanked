@@ -7,8 +7,8 @@ export const GAME_CONSTANTS = Object.freeze({
         HEIGHT: 900,
     },
     TANK: {
-        WIDTH: 75,
-        HEIGHT: 75,
+        WIDTH: 100,
+        HEIGHT: 100,
         SPEED: 200,
     },
     PLAYERS: {

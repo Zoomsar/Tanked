@@ -1,5 +1,5 @@
 import { GameHud } from "./GameHud.js";
-import { GameMap } from "./GameMap.js";
+import { GameMap } from "../../game/rendering/GameMap.js";
 import { Timer } from "./Timer.js";
 
 export class GameScreen {

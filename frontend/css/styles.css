@@ -7,5 +7,6 @@
 @import "./components/chat-box.css";
 @import "./components/pause-menu.css";
 @import "./game/gameHood.css";
+@import "./game/tank.css";
 
 @import "./components/menu.css";
