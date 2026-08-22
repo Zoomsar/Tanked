@@ -1,4 +1,5 @@
 import { GAME_CONSTANTS } from "../../../../shared/constants/gameConstants.js";
+import { TankView } from "./TankView.js";
 
 export class GameMap {
     /**
@@ -6,29 +7,42 @@ export class GameMap {
      */
     constructor(element) {
         this.element = element;
+        this.tanks = new Map();
     }
 
     renderPlayers(players, localPlayerId) {
-        this.element.replaceChildren();
-
         const scale = this.element.clientWidth / GAME_CONSTANTS.WORLD.WIDTH;
 
+        const activePlayerIds = new Set();
+
         for (const player of players) {
-            const tank = document.createElement("div");
+            activePlayerIds.add(player.id);
 
-            tank.className = "tank";
-            tank.dataset.playerId = player.id;
-            tank.textContent = player.id === localPlayerId ? "You" : "T";
+            let tankView = this.tanks.get(player.id);
 
-            tank.style.width = `${GAME_CONSTANTS.TANK.WIDTH * scale}px`;
+            if (!tankView) {
+                tankView = new TankView(player.id);
 
-            tank.style.height = `${GAME_CONSTANTS.TANK.HEIGHT * scale}px`;
+                this.tanks.set(player.id, tankView);
+                this.element.append(tankView.element);
+            }
 
-            tank.style.fontSize = `${GAME_CONSTANTS.TANK.WIDTH * scale * 0.3}px`;
+            tankView.element.style.width = `${GAME_CONSTANTS.TANK.WIDTH * scale}px`;
 
-            tank.style.transform = `translate(${player.x * scale}px, ${player.y * scale}px)`;
+            tankView.element.style.height = `${GAME_CONSTANTS.TANK.HEIGHT * scale}px`;
 
-            this.element.append(tank);
+            tankView.setPosition(player.x * scale, player.y * scale);
+
+            tankView.setColor(
+                player.id === localPlayerId ? "#63A889" : "#e05252",
+            );
+        }
+
+        for (const [playerId, tankView] of this.tanks) {
+            if (!activePlayerIds.has(playerId)) {
+                tankView.remove();
+                this.tanks.delete(playerId);
+            }
         }
     }
 }
