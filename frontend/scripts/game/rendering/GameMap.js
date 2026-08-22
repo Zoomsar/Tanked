@@ -8,9 +8,35 @@ export class GameMap {
     constructor(element) {
         this.element = element;
         this.tanks = new Map();
+        this.localPlayerId = null;
+
+        document.addEventListener("mousemove", (event) => {
+            this.rotateLocalTurret(event);
+        });
+    }
+
+    rotateLocalTurret(event) {
+        const tankView = this.tanks.get(this.localPlayerId);
+
+        if (!tankView) {
+            return;
+        }
+
+        const rect = tankView.element.getBoundingClientRect();
+
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+
+        const deltaX = event.clientX - centerX;
+        const deltaY = event.clientY - centerY;
+
+        const angle = Math.atan2(deltaY, deltaX) * (180 / Math.PI);
+
+        tankView.setTurretAngle(angle - 90);
     }
 
     renderPlayers(players, localPlayerId) {
+        this.localPlayerId = localPlayerId;
         const scale = this.element.clientWidth / GAME_CONSTANTS.WORLD.WIDTH;
 
         const activePlayerIds = new Set();
