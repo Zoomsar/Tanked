@@ -6,6 +6,7 @@ import { Server } from "socket.io";
 import { instrument } from "@socket.io/admin-ui";
 import { moveTank } from "../shared/game/movement.js";
 import { GAME_CONSTANTS } from "../shared/constants/gameConstants.js";
+import { tankOverlap } from "../shared/game/collision.js"
 
 const app = express();
 const server = http.createServer(app);
@@ -26,6 +27,10 @@ app.use(cookieParser());
 app.use(express.static("frontend"));
 app.use("/shared", express.static("shared"));
 app.use("/auth", authRoutes);
+
+app.get("/", (req, res) => {
+    res.sendFile("html/index.html", { root: "frontend" });
+});
 
 // Helper funcs
 function broadcastConnectedCount() {
@@ -88,8 +93,16 @@ setInterval(() => {
             GAME_CONSTANTS.SERVER.DELTA_TIME,
         );
 
-        player.x = nextPosition.x;
-        player.y = nextPosition.y;
+        const blocked = Array.from(players.values()).some(
+            (otherPlayer) =>
+                otherPlayer.id !== player.id &&
+                tankOverlap(nextPosition, otherPlayer, GAME_CONSTANTS.TANK.WIDTH, GAME_CONSTANTS.TANK.HEIGHT),
+        );
+
+        if (!blocked) {
+            player.x = nextPosition.x;
+            player.y = nextPosition.y;
+        }
     }
 
     broadcastPlayers();
