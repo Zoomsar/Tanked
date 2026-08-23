@@ -96,3 +96,12 @@
 
     mix-blend-mode: color;
 }
+
+.bullet {
+    position: absolute;
+    border-radius: 50%;
+    background: #f5f7fa;
+    box-shadow: 0 0 8px rgba(245, 247, 250, 0.9);
+    pointer-events: none;
+    z-index: 10;
+}
