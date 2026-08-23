@@ -22,6 +22,18 @@ const players = new Map();
 const bullets = new Map();
 const TICK_RATE = GAME_CONSTANTS.SERVER.TICK_RATE;
 const TICK_RATE_MS = GAME_CONSTANTS.SERVER.TICK_INTERVAL_MS;
+const spawnSlots = Array(GAME_CONSTANTS.PLAYERS.MAX_PLAYERS).fill(null);
+const socketToSlot = new Map();
+
+const SPAWN_POINTS = [
+    { x: 0, y: 0 },
+    { x: GAME_CONSTANTS.WORLD.WIDTH - GAME_CONSTANTS.TANK.WIDTH, y: 0 },
+    { x: 0, y: GAME_CONSTANTS.WORLD.HEIGHT - GAME_CONSTANTS.TANK.HEIGHT },
+    {
+        x: GAME_CONSTANTS.WORLD.WIDTH - GAME_CONSTANTS.TANK.WIDTH,
+        y: GAME_CONSTANTS.WORLD.HEIGHT - GAME_CONSTANTS.TANK.HEIGHT,
+    },
+];
 
 app.use(express.json());
 app.use(cookieParser());
@@ -63,12 +75,42 @@ function bulletHitsTank(bullet, tank) {
     );
 }
 
+function allocateSpawnSlot(socketId) {
+    const index = spawnSlots.findIndex((slot) => slot === null);
+    if (index === -1) return -1;
+    spawnSlots[index] = socketId;
+    socketToSlot.set(socketId, index);
+    return index;
+}
+
+function releaseSpawnSlot(socketId) {
+    const index = socketToSlot.get(socketId);
+    if (index === undefined) return;
+    spawnSlots[index] = null;
+    socketToSlot.delete(socketId);
+}
+
 // Socket
 io.on("connection", (socket) => {
+    const slot = allocateSpawnSlot(socket.id);
+
+    if (slot === -1) {
+        socket.emit("lobby-full", {
+            maxPlayers: GAME_CONSTANTS.PLAYERS.MAX_PLAYERS,
+        });
+        socket.disconnect(true);
+        return;
+    }
+
+    const spawn = SPAWN_POINTS[slot];
+
     players.set(socket.id, {
         id: socket.id,
-        x: 0,
-        y: 0,
+        slot,
+        spawnX: spawn.x,
+        spawnY: spawn.y,
+        x: spawn.x,
+        y: spawn.y,
         direction: { x: 0, y: 0 },
         bodyAngle: 0,
         turretAngleRad: -Math.PI / 2,
@@ -148,6 +190,7 @@ io.on("connection", (socket) => {
     socket.on("disconnect", () => {
         players.delete(socket.id);
 
+        releaseSpawnSlot(socket.id);
         broadcastConnectedCount();
         broadcastPlayers();
 
@@ -210,8 +253,8 @@ setInterval(() => {
             }
 
             if (bulletHitsTank(bullet, tank)) {
-                tank.x = 0;
-                tank.y = 0;
+                tank.x = tank.spawnX;
+                tank.y = tank.spawnY;
                 tank.direction = { x: 0, y: 0 };
                 tank.bodyAngle = 0;
                 tank.turretAngleRad = -Math.PI / 2;
