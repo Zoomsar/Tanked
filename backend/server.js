@@ -46,6 +46,23 @@ function broadcastBullets() {
     io.emit("bullets-updated", Array.from(bullets.values()));
 }
 
+function bulletHitsTank(bullet, tank) {
+    const tankLeft = tank.x;
+    const tankTop = tank.y;
+    const tankRight = tank.x + GAME_CONSTANTS.TANK.WIDTH;
+    const tankBottom = tank.y + GAME_CONSTANTS.TANK.HEIGHT;
+    const closestX = Math.max(tankLeft, Math.min(bullet.x, tankRight));
+    const closestY = Math.max(tankTop, Math.min(bullet.y, tankBottom));
+
+    const dx = bullet.x - closestX;
+    const dy = bullet.y - closestY;
+
+    return (
+        dx * dx + dy * dy <=
+        GAME_CONSTANTS.BULLET.RADIUS * GAME_CONSTANTS.BULLET.RADIUS
+    );
+}
+
 // Socket
 io.on("connection", (socket) => {
     players.set(socket.id, {
@@ -124,6 +141,7 @@ io.on("connection", (socket) => {
             vy: dy * GAME_CONSTANTS.BULLET.SPEED,
             bouncesLeft: GAME_CONSTANTS.BULLET.MAX_BOUNCES,
             lifespan: GAME_CONSTANTS.BULLET.LIFESPAN_SECONDS,
+            ownerArmTime: GAME_CONSTANTS.BULLET.OWNER_ARM_TIME_SECONDS,
         });
     });
 
@@ -168,14 +186,40 @@ setInterval(() => {
     }
 
     for (const [id, bullet] of bullets) {
-        bullet.ttl -= GAME_CONSTANTS.SERVER.DELTA_TIME;
-        if (bullet.ttl <= 0) {
+        bullet.lifespan -= GAME_CONSTANTS.SERVER.DELTA_TIME;
+        if (bullet.lifespan <= 0) {
             bullets.delete(id);
             continue;
         }
 
         bullet.x += bullet.vx * GAME_CONSTANTS.SERVER.DELTA_TIME;
         bullet.y += bullet.vy * GAME_CONSTANTS.SERVER.DELTA_TIME;
+
+        bullet.ownerArmTime = Math.max(
+            0,
+            bullet.ownerArmTime - GAME_CONSTANTS.SERVER.DELTA_TIME,
+        );
+        // bullet hit tank logic
+        let removedByHit = false;
+
+        for (const tank of players.values()) {
+            const isOwner = tank.id === bullet.ownerId;
+
+            if (isOwner && bullet.ownerArmTime > 0) {
+                continue;
+            }
+
+            if (bulletHitsTank(bullet, tank)) {
+                console.log("tank destroyed");
+                bullets.delete(id);
+                removedByHit = true;
+                break;
+            }
+        }
+
+        if (removedByHit) {
+            continue;
+        }
 
         const radius = GAME_CONSTANTS.BULLET.RADIUS;
         const minX = radius;
