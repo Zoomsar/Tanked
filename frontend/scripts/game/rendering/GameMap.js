@@ -60,7 +60,7 @@ export class GameMap {
 
             let tankView = this.tanks.get(player.id);
             const turretAngleDegree =
-                ((player.turretAngleRadius ?? -Math.PI / 2) * 180) / Math.PI -
+                ((player.turretAngleRad ?? -Math.PI / 2) * 180) / Math.PI -
                 90;
 
             if (!tankView) {

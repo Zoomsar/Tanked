@@ -92,6 +92,8 @@ function showScreen(screen) {
 
 const socketClient = new SocketClient();
 
+gameScreen.gameMap.bindSocket(socketClient);
+
 chatBox.onSend((text) => {
     const message = {
         time: new Date().toLocaleTimeString("en-GB"),
