@@ -18,6 +18,7 @@ export const GAME_CONSTANTS = Object.freeze({
         MAX_BOUNCES: 1,
         LIFESPAN_SECONDS: 5,
         MUZZLE_OFFSET: 42,
+        OWNER_ARM_TIME_SECONDS: 0.2,
     },
     PLAYERS: {
         MAX_PLAYERS: 4,
