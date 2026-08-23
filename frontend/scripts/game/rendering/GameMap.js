@@ -18,7 +18,10 @@ export class GameMap {
 
         document.addEventListener("mousedown", (event) => {
             if (event.button !== 0) return;
-            if (!this.element.contains(event.target)) return;
+            const target = event.target;
+            if (!(target instanceof Node)) return;
+
+            if (!this.element.contains(target)) return;
             this.socketClient?.shootPlayer();
         });
     }
@@ -42,11 +45,11 @@ export class GameMap {
         const deltaX = event.clientX - centerX;
         const deltaY = event.clientY - centerY;
 
-        const angleRadius = Math.atan2(deltaY, deltaX);
-        const angleDegree = angleRadius * (180 / Math.PI);
+        const angleRad = Math.atan2(deltaY, deltaX);
+        const angleDegree = angleRad * (180 / Math.PI);
 
         tankView.setTurretAngle(angleDegree - 90);
-        this.socketClient?.aimPlayer(angleRadius);
+        this.socketClient?.aimPlayer(angleRad);
     }
 
     renderPlayers(players, localPlayerId) {
@@ -60,8 +63,7 @@ export class GameMap {
 
             let tankView = this.tanks.get(player.id);
             const turretAngleDegree =
-                ((player.turretAngleRad ?? -Math.PI / 2) * 180) / Math.PI -
-                90;
+                ((player.turretAngleRad ?? -Math.PI / 2) * 180) / Math.PI - 90;
 
             if (!tankView) {
                 tankView = new TankView(player.id);
