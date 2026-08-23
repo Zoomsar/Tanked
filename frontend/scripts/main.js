@@ -25,7 +25,7 @@ if (!(app instanceof HTMLElement)) {
 const parts = await Promise.all([
     loadHtml("/html/game.html"),
     loadHtml("/html/main-menu.html"),
-    loadHtml("/html/create-lobby-menu.html"),
+    loadHtml("/html/lobby-menu.html"),
     loadHtml("/html/join-lobby-menu.html"),
     loadHtml("/html/auth-modal.html"),
     loadHtml("/html/pause-menu.html"),
