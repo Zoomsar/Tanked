@@ -1,6 +1,6 @@
 import { AuthController } from "./controllers/AuthController.js";
 import { AuthModal } from "./ui/AuthModal.js";
-import { CreateLobbyMenu } from "./ui/CreateLobbyMenu.js";
+import { LobbyMenu } from "./ui/LobbyMenu.js";
 import { JoinLobbyMenu } from "./ui/JoinLobbyMenu.js";
 import { MainMenu } from "./ui/MainMenu.js";
 import { ChatBox } from "./ui/ChatBox.js";
@@ -44,7 +44,7 @@ if (!(mainMenuOpener instanceof HTMLButtonElement)) {
     throw new Error("Main menu button not found");
 }
 
-const createLobbyMenu = new CreateLobbyMenu(
+const lobbyMenu = new LobbyMenu(
     document.querySelector("#create-lobby-menu"),
 );
 
@@ -79,7 +79,7 @@ if (!(gameOpener instanceof HTMLButtonElement)) {
     throw new Error("Game button not found");
 }
 
-const screens = [mainMenu, joinLobbyMenu, createLobbyMenu, gameScreen];
+const screens = [mainMenu, joinLobbyMenu, lobbyMenu, gameScreen];
 
 function showScreen(screen) {
     screens.forEach((screen) => {
@@ -141,7 +141,7 @@ const tankController = new TankController(
 // ===== Main menu events =====
 
 mainMenu.onCreateLobby(() => {
-    showScreen(createLobbyMenu);
+    showScreen(lobbyMenu);
 });
 
 mainMenu.onJoinLobby(() => {
@@ -162,15 +162,8 @@ mainMenu.onSettings(() => {
     console.log("Settings opened");
 });
 
-// ===== Create lobby menu events =====
+// ===== Lobby menu events =====
 
-createLobbyMenu.onCreate(() => {
-    console.log("Created");
-});
-
-createLobbyMenu.onBack(() => {
-    showScreen(mainMenu);
-});
 
 // ===== Join lobby menu events =====
 
