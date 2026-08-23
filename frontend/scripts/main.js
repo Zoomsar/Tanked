@@ -116,6 +116,10 @@ socketClient.onPlayersUpdated((players) => {
     gameScreen.gameMap.renderPlayers(players, socketClient.getId());
 });
 
+socketClient.onBulletsUpdated((bullets) => {
+    gameScreen.gameMap.renderBullets(bullets);
+});
+
 // ===== Controller initialization =====
 
 const inputHandler = new InputHandler();
