@@ -13,10 +13,13 @@ export class SettingToggle extends Setting {
         this.secondValue = props.secondValue;
 
         this.element.innerHTML = `
-            <label class="switch">
-                <input type="checkbox">
-                <span class="slider"></span>
-            </label>
+            <div class="setting-wrapper">
+                <h3 class="setting-name">${name}</h3>
+                <label class="switch">
+                    <input type="checkbox">
+                    <span class="slider"></span>
+                </label>
+            </div>
         `;
 
         this.input = this.element.querySelector("input");
