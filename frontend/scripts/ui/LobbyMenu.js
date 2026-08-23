@@ -21,6 +21,7 @@ export class LobbyMenu extends Menu {
         this.backButton = element.querySelector(`[data-action="back"]`);
         this.leaveButton = element.querySelector(`[data-action="leave"]`);
 
+        this.addControlsListeners();
         this.addCopyListener();
     }
 
@@ -40,6 +41,41 @@ export class LobbyMenu extends Menu {
         const playerSlot = this.element.querySelector(
             `[data-player-slot="${index + 1}"]`,
         );
+
+        playerSlot.style.setProperty("--player-color", player.color);
+
+        const playerNameElement =
+            playerSlot.querySelector(".lobby-player-name");
+        playerNameElement.textContent = player.name;
+
+        const playerRoleElement =
+            playerSlot.querySelector(".lobby-player-role");
+        playerRoleElement.textContent =
+            this.lobby.host === player ? "Host" : "Player";
+
+        const controls = playerSlot.querySelector("[data-player-controls]");
+
+        if (playerSlot.classList.contains("current-player")) {
+            controls.innerHTML = `
+            <label
+                class="lobby-player-color"
+                title="Change tank color"
+            >
+                <input
+                    type="color"
+                    value="#2ecc5f"
+                    data-action="change-color"
+                />
+            </label>
+            <button
+                type="button"
+                class="lobby-ready-button ready"
+                data-action="toggle-ready"
+            >
+                Ready
+            </button>
+            `;
+        } else if ()
     }
 
     resetPlayersSlots() {}
@@ -49,6 +85,51 @@ export class LobbyMenu extends Menu {
         this.resetPlayersSlots();
         players.forEach((player, index) => {
             this.fillPlayerInfo(player, index);
+        });
+    }
+
+    addControlsListeners() {
+        this.element.addEventListener("click", (event) => {
+            const readyButton = event.target.closest(
+                `[data-action="toggle-ready"]`,
+            );
+
+            if (readyButton) {
+                const isReady = readyButton.classList.toggle("ready");
+
+                readyButton.textContent = isReady ? "Ready" : "Not ready";
+                // todo: Add send Ready from controls
+            }
+        });
+
+        this.element.addEventListener("input", (event) => {
+            const colorInput = event.target.closest(
+                `[data-action="change-color"]`,
+            );
+
+            if (!colorInput) {
+                return;
+            }
+
+            const playerSlot = colorInput.closest("[data-player-slot]");
+
+            if (!playerSlot) {
+                return;
+            }
+
+            playerSlot.style.setProperty("--player-color", colorInput.value);
+        });
+
+        this.element.addEventListener("change", (event) => {
+            const colorInput = event.target.closest(
+                `[data-action="change-color"]`,
+            );
+
+            if (!colorInput) {
+                return;
+            }
+
+            // todo: add send ChangeColor
         });
     }
 
