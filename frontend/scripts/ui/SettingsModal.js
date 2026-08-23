@@ -5,7 +5,7 @@ export class SettingsModal {
     constructor(element) {
         this.element = element;
 
-        this.content = element.querySelector(".settings-content")
+        this.content = element.querySelector(".settings-content");
 
         this.saveButton = element.querySelector(
             `[data-action="save-settings"]`,
