@@ -1,14 +1,9 @@
 <section id="create-lobby-menu" class="menu lobby-menu" hidden>
     <div class="lobby-layout">
-
         <!-- ===== Top bar ===== -->
 
         <header class="lobby-header">
-            <button
-                type="button"
-                class="lobby-back"
-                data-action="back"
-            >
+            <button type="button" class="lobby-back" data-action="back">
                 ← Back to menu
             </button>
 
@@ -30,110 +25,165 @@
             </div>
 
             <div class="lobby-host-status">
-                <span class="lobby-host-label">You are the host</span>
+                <span class="lobby-host-label"> You are the host </span>
 
-                <button
-                    type="button"
-                    class="lobby-leave"
-                    data-action="leave"
-                >
+                <button type="button" class="lobby-leave" data-action="leave">
                     Leave lobby
                 </button>
             </div>
         </header>
 
-
         <!-- ===== Main content ===== -->
 
         <div class="lobby-content">
-
             <!-- ===== Left side ===== -->
 
             <div class="lobby-left">
-
-                <!-- Players -->
+                <!-- ===== Players ===== -->
 
                 <section class="lobby-panel lobby-players-panel">
                     <header class="lobby-panel-header">
                         <h2>
                             Players
-                            <span class="lobby-player-count">1/4</span>
+                            <span class="lobby-player-count"> 1/4 </span>
                         </h2>
                     </header>
 
                     <div class="lobby-player-list">
+                        <!-- ===== Player 1 ===== -->
 
-                        <div class="lobby-player-slot occupied" data-player-slot="1">
-                            <span class="lobby-player-number">1</span>
+                        <div
+                            class="lobby-player-slot occupied current-player"
+                            data-player-slot="1"
+                            style="--player-color: #2ecc5f"
+                        >
+                            <span class="lobby-player-number"> 1 </span>
 
-                            <div class="lobby-player-info">
-                                <span class="lobby-player-name">
-                                    Ilja
-                                </span>
-
-                                <span class="lobby-player-role">
-                                    Host
-                                </span>
+                            <div class="lobby-player-tank" aria-hidden="true">
+                                <div class="lobby-player-tank-image"></div>
                             </div>
 
-                            <span class="lobby-player-status ready">
-                                Ready
-                            </span>
+                            <div class="lobby-player-info">
+                                <span class="lobby-player-name"> Ilja </span>
+
+                                <span class="lobby-player-role"> Host </span>
+                            </div>
+
+                            <div
+                                data-player-controls
+                                class="lobby-player-controls"
+                            >
+                                <label
+                                    class="lobby-player-color"
+                                    title="Change tank color"
+                                >
+                                    <input
+                                        type="color"
+                                        value="#2ecc5f"
+                                        data-action="change-color"
+                                    />
+                                </label>
+
+                                <button
+                                    type="button"
+                                    class="lobby-ready-button ready"
+                                    data-action="toggle-ready"
+                                >
+                                    Ready
+                                </button>
+                            </div>
                         </div>
 
-                        <div class="lobby-player-slot" data-player-slot="2">
-                            <span class="lobby-player-number">2</span>
+                        <!-- ===== Player 2 ===== -->
 
-                            <span class="lobby-player-empty">
-                                Waiting for player...
-                            </span>
+                        <div
+                            class="lobby-player-slot occupied"
+                            data-player-slot="2"
+                            style="--player-color: #e05252"
+                        >
+                            <span class="lobby-player-number"> 2 </span>
 
-                            <span class="lobby-player-status">
-                            </span>
+                            <div class="lobby-player-tank" aria-hidden="true">
+                                <div class="lobby-player-tank-image"></div>
+                            </div>
+
+                            <div class="lobby-player-info">
+                                <span class="lobby-player-name"> Ramses </span>
+
+                                <span class="lobby-player-role"> Player </span>
+                            </div>
+                            <div
+                                data-player-controls
+                                class="lobby-player-controls"
+                            >
+                                <span class="lobby-player-status ready">
+                                    Ready
+                                </span>
+                            </div>
                         </div>
+
+                        <!-- ===== Player 3 ===== -->
 
                         <div class="lobby-player-slot" data-player-slot="3">
-                            <span class="lobby-player-number">3</span>
+                            <span class="lobby-player-number"> 3 </span>
+
+                            <div
+                                class="lobby-player-tank empty"
+                                aria-hidden="true"
+                            >
+                                <div class="lobby-player-tank-image"></div>
+                            </div>
 
                             <span class="lobby-player-empty">
                                 Waiting for player...
                             </span>
-
-                            <span class="lobby-player-status">
-                            </span>
+                            <div
+                                data-player-controls
+                                class="lobby-player-controls"
+                            >
+                                <span class="lobby-player-status"></span>
+                            </div>
                         </div>
 
+                        <!-- ===== Player 4 ===== -->
+
                         <div class="lobby-player-slot" data-player-slot="4">
-                            <span class="lobby-player-number">4</span>
+                            <span class="lobby-player-number"> 4 </span>
+
+                            <div
+                                class="lobby-player-tank empty"
+                                aria-hidden="true"
+                            >
+                                <div class="lobby-player-tank-image"></div>
+                            </div>
 
                             <span class="lobby-player-empty">
                                 Waiting for player...
                             </span>
 
-                            <span class="lobby-player-status">
-                            </span>
+                            <div
+                                data-player-controls
+                                class="lobby-player-controls"
+                            >
+                                <span class="lobby-player-status"></span>
+                            </div>
                         </div>
                     </div>
 
+                    <!-- ===== Player actions ===== -->
+
                     <div class="lobby-player-actions">
-                        <button
-                            type="button"
-                            data-action="invite"
-                        >
+                        <button type="button" data-action="invite">
                             Invite friend
                         </button>
 
-                        <button
-                            type="button"
-                            data-action="copy-code"
-                        >
+                        <button type="button" data-action="copy-code">
                             Copy lobby code
                         </button>
                     </div>
                 </section>
 
-
-                <!-- Chat -->
+                <!-- ===== Chat ===== -->
 
                 <section class="lobby-panel lobby-chat-panel">
                     <header class="lobby-panel-header">
@@ -152,102 +202,101 @@
                             class="lobby-chat-input"
                             placeholder="Type a message..."
                             autocomplete="off"
-                        >
+                        />
 
-                        <button
-                            type="submit"
-                            class="lobby-chat-send"
-                        >
+                        <button type="submit" class="lobby-chat-send">
                             Send
                         </button>
                     </form>
                 </section>
-
             </div>
-
 
             <!-- ===== Right side ===== -->
 
             <aside class="lobby-panel lobby-settings-panel">
-
                 <header class="lobby-panel-header">
                     <h2>Game settings</h2>
                 </header>
 
                 <div class="lobby-settings">
-
                     <label class="lobby-setting">
-                        <span>Game mode</span>
+                        <span> Game mode </span>
 
                         <select data-setting="game-mode">
                             <option value="ffa">Free for all</option>
+
                             <option value="teams">Teams</option>
                         </select>
                     </label>
 
                     <label class="lobby-setting">
-                        <span>Map</span>
+                        <span> Map </span>
 
                         <select data-setting="map">
                             <option value="random">Random</option>
+
                             <option value="map-1">Map 1</option>
+
                             <option value="map-2">Map 2</option>
+
                             <option value="map-3">Map 3</option>
                         </select>
                     </label>
 
                     <label class="lobby-setting">
-                        <span>Max players</span>
+                        <span> Max players </span>
 
                         <select data-setting="max-players">
                             <option value="2">2</option>
+
                             <option value="3">3</option>
+
                             <option value="4" selected>4</option>
                         </select>
                     </label>
 
                     <label class="lobby-setting">
-                        <span>Game time</span>
+                        <span> Game time </span>
 
                         <select data-setting="game-time">
                             <option value="120">2:00</option>
+
                             <option value="180" selected>3:00</option>
+
                             <option value="300">5:00</option>
                         </select>
                     </label>
 
                     <label class="lobby-setting">
-                        <span>Lives</span>
+                        <span> Lives </span>
 
                         <select data-setting="lives">
                             <option value="3">3</option>
+
                             <option value="5" selected>5</option>
+
                             <option value="10">10</option>
                         </select>
                     </label>
 
-
                     <label class="lobby-setting lobby-toggle-setting">
-                        <span>Bullet bounces</span>
+                        <span> Bullet bounces </span>
 
                         <input
                             type="checkbox"
                             data-setting="bullet-bounces"
                             checked
-                        >
+                        />
                     </label>
 
                     <label class="lobby-setting lobby-toggle-setting">
-                        <span>Friendly fire</span>
+                        <span> Friendly fire </span>
 
-                        <input
-                            type="checkbox"
-                            data-setting="friendly-fire"
-                        >
+                        <input type="checkbox" data-setting="friendly-fire" />
                     </label>
-
                 </div>
 
+                <!-- ===== Start ===== -->
 
                 <div class="lobby-start-area">
                     <button
@@ -262,20 +311,16 @@
                         Only the host can start the game
                     </span>
                 </div>
-
             </aside>
-
         </div>
-
 
         <!-- ===== Bottom status ===== -->
 
         <footer class="lobby-footer">
             <span class="lobby-ping">
                 Ping:
-                <strong data-ping>32 ms</strong>
+                <strong data-ping> 32 ms </strong>
             </span>
         </footer>
-
     </div>
 </section>
