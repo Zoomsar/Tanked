@@ -19,6 +19,7 @@ const io = new Server(server, {
     transports: ["websocket", "polling"],
 });
 const players = new Map();
+const bullets = new Map();
 const TICK_RATE = GAME_CONSTANTS.SERVER.TICK_RATE;
 const TICK_RATE_MS = GAME_CONSTANTS.SERVER.TICK_INTERVAL_MS;
 
@@ -41,6 +42,10 @@ function broadcastPlayers() {
     io.emit("players-updated", Array.from(players.values()));
 }
 
+function broadcastBullets() {
+    io.emit("bullets-updated", Array.from(bullets.values()));
+}
+
 // Socket
 io.on("connection", (socket) => {
     players.set(socket.id, {
@@ -48,6 +53,9 @@ io.on("connection", (socket) => {
         x: 0,
         y: 0,
         direction: { x: 0, y: 0 },
+        bodyAngle: 0,
+        turretAngleRad: -Math.PI / 2,
+        lastShotAt: 0,
     });
 
     broadcastConnectedCount();
@@ -76,15 +84,64 @@ io.on("connection", (socket) => {
         }
     });
 
+    socket.on("aim-player", ({ angleRad }) => {
+        const player = players.get(socket.id);
+        if (!player) return;
+        if (!Number.isFinite(angleRad)) return;
+        player.turretAngleRad = angleRad;
+    });
+
+    socket.on("shoot-player", () => {
+        const player = players.get(socket.id);
+        if (!player) return;
+
+        const now = Date.now();
+        if (now - player.lastShotAt < GAME_CONSTANTS.BULLET.COOLDOWN_MS) return;
+        player.lastShotAt = now;
+
+        const angle = player.turretAngleRad ?? -Math.PI / 2;
+        const dx = Math.cos(angle);
+        const dy = Math.sin(angle);
+
+        const x =
+            player.x +
+            GAME_CONSTANTS.TANK.WIDTH / 2 +
+            dx * GAME_CONSTANTS.BULLET.MUZZLE_OFFSET;
+
+        const y =
+            player.y +
+            GAME_CONSTANTS.TANK.HEIGHT / 2 +
+            dy * GAME_CONSTANTS.BULLET.MUZZLE_OFFSET;
+
+        const bulletId = `${socket.id}-${now}-${Math.random().toString(36).slice(2, 7)}`;
+
+        bullets.set(bulletId, {
+            id: bulletId,
+            ownerId: socket.id,
+            x,
+            y,
+            vx: dx * GAME_CONSTANTS.BULLET.SPEED,
+            vy: dy * GAME_CONSTANTS.BULLET.SPEED,
+            bouncesLeft: GAME_CONSTANTS.BULLET.MAX_BOUNCES,
+            lifespan: GAME_CONSTANTS.BULLET.LIFESPAN_SECONDS,
+        });
+    });
+
     socket.on("disconnect", () => {
         players.delete(socket.id);
 
         broadcastConnectedCount();
         broadcastPlayers();
+
+        for (const [id, bullet] of bullets) {
+            if (bullet.ownerId === socket.id) {
+                bullets.delete(id);
+            }
+        }
     });
 });
 
-// Movement
+// Server tick
 setInterval(() => {
     for (const player of players.values()) {
         const nextPosition = moveTank(
@@ -110,7 +167,53 @@ setInterval(() => {
         }
     }
 
+    for (const [id, bullet] of bullets) {
+        bullet.ttl -= GAME_CONSTANTS.SERVER.DELTA_TIME;
+        if (bullet.ttl <= 0) {
+            bullets.delete(id);
+            continue;
+        }
+
+        bullet.x += bullet.vx * GAME_CONSTANTS.SERVER.DELTA_TIME;
+        bullet.y += bullet.vy * GAME_CONSTANTS.SERVER.DELTA_TIME;
+
+        const radius = GAME_CONSTANTS.BULLET.RADIUS;
+        const minX = radius;
+        const maxX = GAME_CONSTANTS.WORLD.WIDTH - radius;
+        const minY = radius;
+        const maxY = GAME_CONSTANTS.WORLD.HEIGHT - radius;
+
+        let bounced = false;
+
+        if (bullet.x < minX || bullet.x > maxX) {
+            if (bullet.bouncesLeft > 0) {
+                bullet.vx *= -1;
+                bullet.x = Math.max(minX, Math.min(maxX, bullet.x));
+                bounced = true;
+            } else {
+                bullets.delete(id);
+                continue;
+            }
+        }
+
+        if (bullet.y < minY || bullet.y > maxY) {
+            if (bullet.bouncesLeft > 0) {
+                bullet.vy *= -1;
+                bullet.y = Math.max(minY, Math.min(maxY, bullet.y));
+                bounced = true;
+            } else {
+                bullets.delete(id);
+                continue;
+            }
+        }
+
+        if (bounced) {
+            bullet.bouncesLeft -= 1;
+        }
+    }
+
     broadcastPlayers();
+    broadcastBullets();
 }, TICK_RATE_MS);
 
 instrument(io, { auth: false });

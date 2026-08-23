@@ -30,4 +30,16 @@ export class SocketClient {
     movePlayer(direction) {
         this.socket.emit("move-player", direction);
     }
+
+    aimPlayer(angleRad) {
+        this.socket.emit("aim-player", { angleRad });
+    }
+
+    shootPlayer() {
+        this.socket.emit("shoot-player");
+    }
+
+    onBulletsUpdated(callback) {
+        this.socket.on("bullets-updated", callback);
+    }
 }
