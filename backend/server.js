@@ -210,7 +210,12 @@ setInterval(() => {
             }
 
             if (bulletHitsTank(bullet, tank)) {
-                console.log("tank destroyed");
+                tank.x = 0;
+                tank.y = 0;
+                tank.direction = { x: 0, y: 0 };
+                tank.bodyAngle = 0;
+                tank.turretAngleRad = -Math.PI / 2;
+
                 bullets.delete(id);
                 removedByHit = true;
                 break;
