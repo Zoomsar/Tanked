@@ -11,6 +11,15 @@ export const GAME_CONSTANTS = Object.freeze({
         HEIGHT: 100,
         SPEED: 200,
     },
+    BULLET: {
+        SPEED: 700,
+        RADIUS: 6,
+        COOLDOWN_MS: 3000,
+        MAX_BOUNCES: 1,
+        LIFESPAN_SECONDS: 5,
+        MUZZLE_OFFSET: 42,
+        OWNER_ARM_TIME_SECONDS: 0.2,
+    },
     PLAYERS: {
         MAX_PLAYERS: 4,
         MAX_LIVES: 5,

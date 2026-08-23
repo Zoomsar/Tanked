@@ -99,6 +99,8 @@ function showScreen(screen) {
 
 const socketClient = new SocketClient();
 
+gameScreen.gameMap.bindSocket(socketClient);
+
 chatBox.onSend((text) => {
     const message = {
         time: new Date().toLocaleTimeString("en-GB"),
@@ -121,6 +123,10 @@ socketClient.onUsersUpdated((users) => {
 
 socketClient.onPlayersUpdated((players) => {
     gameScreen.gameMap.renderPlayers(players, socketClient.getId());
+});
+
+socketClient.onBulletsUpdated((bullets) => {
+    gameScreen.gameMap.renderBullets(bullets);
 });
 
 // ===== Controller initialization =====

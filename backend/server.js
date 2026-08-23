@@ -6,6 +6,7 @@ import { Server } from "socket.io";
 import { instrument } from "@socket.io/admin-ui";
 import { moveTank } from "../shared/game/movement.js";
 import { GAME_CONSTANTS } from "../shared/constants/gameConstants.js";
+import { tankOverlap } from "../shared/game/collision.js";
 
 const app = express();
 const server = http.createServer(app);
@@ -18,14 +19,31 @@ const io = new Server(server, {
     transports: ["websocket", "polling"],
 });
 const players = new Map();
-const TICK_RATE = GAME_CONSTANTS.SERVER.TICK_RATE
-const TICK_RATE_MS = GAME_CONSTANTS.SERVER.TICK_INTERVAL_MS
+const bullets = new Map();
+const TICK_RATE = GAME_CONSTANTS.SERVER.TICK_RATE;
+const TICK_RATE_MS = GAME_CONSTANTS.SERVER.TICK_INTERVAL_MS;
+const spawnSlots = Array(GAME_CONSTANTS.PLAYERS.MAX_PLAYERS).fill(null);
+const socketToSlot = new Map();
+
+const SPAWN_POINTS = [
+    { x: 0, y: 0 },
+    { x: GAME_CONSTANTS.WORLD.WIDTH - GAME_CONSTANTS.TANK.WIDTH, y: 0 },
+    { x: 0, y: GAME_CONSTANTS.WORLD.HEIGHT - GAME_CONSTANTS.TANK.HEIGHT },
+    {
+        x: GAME_CONSTANTS.WORLD.WIDTH - GAME_CONSTANTS.TANK.WIDTH,
+        y: GAME_CONSTANTS.WORLD.HEIGHT - GAME_CONSTANTS.TANK.HEIGHT,
+    },
+];
 
 app.use(express.json());
 app.use(cookieParser());
 app.use(express.static("frontend"));
 app.use("/shared", express.static("shared"));
 app.use("/auth", authRoutes);
+
+app.get("/", (req, res) => {
+    res.sendFile("html/index.html", { root: "frontend" });
+});
 
 // Helper funcs
 function broadcastConnectedCount() {
@@ -36,13 +54,67 @@ function broadcastPlayers() {
     io.emit("players-updated", Array.from(players.values()));
 }
 
+function broadcastBullets() {
+    io.emit("bullets-updated", Array.from(bullets.values()));
+}
+
+function bulletHitsTank(bullet, tank) {
+    const tankLeft = tank.x;
+    const tankTop = tank.y;
+    const tankRight = tank.x + GAME_CONSTANTS.TANK.WIDTH;
+    const tankBottom = tank.y + GAME_CONSTANTS.TANK.HEIGHT;
+    const closestX = Math.max(tankLeft, Math.min(bullet.x, tankRight));
+    const closestY = Math.max(tankTop, Math.min(bullet.y, tankBottom));
+
+    const dx = bullet.x - closestX;
+    const dy = bullet.y - closestY;
+
+    return (
+        dx * dx + dy * dy <=
+        GAME_CONSTANTS.BULLET.RADIUS * GAME_CONSTANTS.BULLET.RADIUS
+    );
+}
+
+function allocateSpawnSlot(socketId) {
+    const index = spawnSlots.findIndex((slot) => slot === null);
+    if (index === -1) return -1;
+    spawnSlots[index] = socketId;
+    socketToSlot.set(socketId, index);
+    return index;
+}
+
+function releaseSpawnSlot(socketId) {
+    const index = socketToSlot.get(socketId);
+    if (index === undefined) return;
+    spawnSlots[index] = null;
+    socketToSlot.delete(socketId);
+}
+
 // Socket
 io.on("connection", (socket) => {
+    const slot = allocateSpawnSlot(socket.id);
+
+    if (slot === -1) {
+        socket.emit("lobby-full", {
+            maxPlayers: GAME_CONSTANTS.PLAYERS.MAX_PLAYERS,
+        });
+        socket.disconnect(true);
+        return;
+    }
+
+    const spawn = SPAWN_POINTS[slot];
+
     players.set(socket.id, {
         id: socket.id,
-        x: 0,
-        y: 0,
+        slot,
+        spawnX: spawn.x,
+        spawnY: spawn.y,
+        x: spawn.x,
+        y: spawn.y,
         direction: { x: 0, y: 0 },
+        bodyAngle: 0,
+        turretAngleRad: -Math.PI / 2,
+        lastShotAt: 0,
     });
 
     broadcastConnectedCount();
@@ -63,17 +135,74 @@ io.on("connection", (socket) => {
             x: Number.isFinite(direction?.x) ? direction.x : 0,
             y: Number.isFinite(direction?.y) ? direction.y : 0,
         };
+
+        const isHorizontal = Math.abs(direction.x) > Math.abs(direction.y);
+
+        if (direction.x !== 0 || direction.y !== 0) {
+            player.bodyAngle = isHorizontal ? 90 : 0;
+        }
+    });
+
+    socket.on("aim-player", ({ angleRad }) => {
+        const player = players.get(socket.id);
+        if (!player) return;
+        if (!Number.isFinite(angleRad)) return;
+        player.turretAngleRad = angleRad;
+    });
+
+    socket.on("shoot-player", () => {
+        const player = players.get(socket.id);
+        if (!player) return;
+
+        const now = Date.now();
+        if (now - player.lastShotAt < GAME_CONSTANTS.BULLET.COOLDOWN_MS) return;
+        player.lastShotAt = now;
+
+        const angle = player.turretAngleRad ?? -Math.PI / 2;
+        const dx = Math.cos(angle);
+        const dy = Math.sin(angle);
+
+        const x =
+            player.x +
+            GAME_CONSTANTS.TANK.WIDTH / 2 +
+            dx * GAME_CONSTANTS.BULLET.MUZZLE_OFFSET;
+
+        const y =
+            player.y +
+            GAME_CONSTANTS.TANK.HEIGHT / 2 +
+            dy * GAME_CONSTANTS.BULLET.MUZZLE_OFFSET;
+
+        const bulletId = `${socket.id}-${now}-${Math.random().toString(36).slice(2, 7)}`;
+
+        bullets.set(bulletId, {
+            id: bulletId,
+            ownerId: socket.id,
+            x,
+            y,
+            vx: dx * GAME_CONSTANTS.BULLET.SPEED,
+            vy: dy * GAME_CONSTANTS.BULLET.SPEED,
+            bouncesLeft: GAME_CONSTANTS.BULLET.MAX_BOUNCES,
+            lifespan: GAME_CONSTANTS.BULLET.LIFESPAN_SECONDS,
+            ownerArmTime: GAME_CONSTANTS.BULLET.OWNER_ARM_TIME_SECONDS,
+        });
     });
 
     socket.on("disconnect", () => {
         players.delete(socket.id);
 
+        releaseSpawnSlot(socket.id);
         broadcastConnectedCount();
         broadcastPlayers();
+
+        for (const [id, bullet] of bullets) {
+            if (bullet.ownerId === socket.id) {
+                bullets.delete(id);
+            }
+        }
     });
 });
 
-// Movement
+// Server tick
 setInterval(() => {
     for (const player of players.values()) {
         const nextPosition = moveTank(
@@ -82,11 +211,102 @@ setInterval(() => {
             GAME_CONSTANTS.SERVER.DELTA_TIME,
         );
 
-        player.x = nextPosition.x;
-        player.y = nextPosition.y;
+        const blocked = Array.from(players.values()).some(
+            (otherPlayer) =>
+                otherPlayer.id !== player.id &&
+                tankOverlap(
+                    nextPosition,
+                    otherPlayer,
+                    GAME_CONSTANTS.TANK.WIDTH,
+                    GAME_CONSTANTS.TANK.HEIGHT,
+                ),
+        );
+
+        if (!blocked) {
+            player.x = nextPosition.x;
+            player.y = nextPosition.y;
+        }
+    }
+
+    for (const [id, bullet] of bullets) {
+        bullet.lifespan -= GAME_CONSTANTS.SERVER.DELTA_TIME;
+        if (bullet.lifespan <= 0) {
+            bullets.delete(id);
+            continue;
+        }
+
+        bullet.x += bullet.vx * GAME_CONSTANTS.SERVER.DELTA_TIME;
+        bullet.y += bullet.vy * GAME_CONSTANTS.SERVER.DELTA_TIME;
+
+        bullet.ownerArmTime = Math.max(
+            0,
+            bullet.ownerArmTime - GAME_CONSTANTS.SERVER.DELTA_TIME,
+        );
+        
+        // bullet hit tank logic
+        let removedByHit = false;
+
+        for (const tank of players.values()) {
+            const isOwner = tank.id === bullet.ownerId;
+
+            if (isOwner && bullet.ownerArmTime > 0) {
+                continue;
+            }
+
+            if (bulletHitsTank(bullet, tank)) {
+                tank.x = tank.spawnX;
+                tank.y = tank.spawnY;
+                tank.direction = { x: 0, y: 0 };
+                tank.bodyAngle = 0;
+                tank.turretAngleRad = -Math.PI / 2;
+
+                bullets.delete(id);
+                removedByHit = true;
+                break;
+            }
+        }
+
+        if (removedByHit) {
+            continue;
+        }
+
+        const radius = GAME_CONSTANTS.BULLET.RADIUS;
+        const minX = radius;
+        const maxX = GAME_CONSTANTS.WORLD.WIDTH - radius;
+        const minY = radius;
+        const maxY = GAME_CONSTANTS.WORLD.HEIGHT - radius;
+
+        let bounced = false;
+
+        if (bullet.x < minX || bullet.x > maxX) {
+            if (bullet.bouncesLeft > 0) {
+                bullet.vx *= -1;
+                bullet.x = Math.max(minX, Math.min(maxX, bullet.x));
+                bounced = true;
+            } else {
+                bullets.delete(id);
+                continue;
+            }
+        }
+
+        if (bullet.y < minY || bullet.y > maxY) {
+            if (bullet.bouncesLeft > 0) {
+                bullet.vy *= -1;
+                bullet.y = Math.max(minY, Math.min(maxY, bullet.y));
+                bounced = true;
+            } else {
+                bullets.delete(id);
+                continue;
+            }
+        }
+
+        if (bounced) {
+            bullet.bouncesLeft -= 1;
+        }
     }
 
     broadcastPlayers();
+    broadcastBullets();
 }, TICK_RATE_MS);
 
 instrument(io, { auth: false });

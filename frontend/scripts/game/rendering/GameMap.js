@@ -9,10 +9,25 @@ export class GameMap {
         this.element = element;
         this.tanks = new Map();
         this.localPlayerId = null;
+        this.socketClient = null;
+        this.bullets = new Map();
 
         document.addEventListener("mousemove", (event) => {
             this.rotateLocalTurret(event);
         });
+
+        document.addEventListener("mousedown", (event) => {
+            if (event.button !== 0) return;
+            const target = event.target;
+            if (!(target instanceof Node)) return;
+
+            if (!this.element.contains(target)) return;
+            this.socketClient?.shootPlayer();
+        });
+    }
+
+    bindSocket(socketClient) {
+        this.socketClient = socketClient;
     }
 
     rotateLocalTurret(event) {
@@ -30,9 +45,11 @@ export class GameMap {
         const deltaX = event.clientX - centerX;
         const deltaY = event.clientY - centerY;
 
-        const angle = Math.atan2(deltaY, deltaX) * (180 / Math.PI);
+        const angleRad = Math.atan2(deltaY, deltaX);
+        const angleDegree = angleRad * (180 / Math.PI);
 
-        tankView.setTurretAngle(angle - 90);
+        tankView.setTurretAngle(angleDegree - 90);
+        this.socketClient?.aimPlayer(angleRad);
     }
 
     renderPlayers(players, localPlayerId) {
@@ -45,6 +62,8 @@ export class GameMap {
             activePlayerIds.add(player.id);
 
             let tankView = this.tanks.get(player.id);
+            const turretAngleDegree =
+                ((player.turretAngleRad ?? -Math.PI / 2) * 180) / Math.PI - 90;
 
             if (!tankView) {
                 tankView = new TankView(player.id);
@@ -62,12 +81,45 @@ export class GameMap {
             tankView.setColor(
                 player.id === localPlayerId ? "#63A889" : "#e05252",
             );
+
+            tankView.setBodyAngle(player.bodyAngle);
+
+            tankView.setTurretAngle(turretAngleDegree);
         }
 
         for (const [playerId, tankView] of this.tanks) {
             if (!activePlayerIds.has(playerId)) {
                 tankView.remove();
                 this.tanks.delete(playerId);
+            }
+        }
+    }
+
+    renderBullets(bullets) {
+        const scale = this.element.clientWidth / GAME_CONSTANTS.WORLD.WIDTH;
+        const activeBulletIds = new Set();
+
+        for (const bullet of bullets) {
+            activeBulletIds.add(bullet.id);
+
+            let bulletElement = this.bullets.get(bullet.id);
+            if (!bulletElement) {
+                bulletElement = document.createElement("div");
+                bulletElement.className = "bullet";
+                this.element.append(bulletElement);
+                this.bullets.set(bullet.id, bulletElement);
+            }
+
+            const size = GAME_CONSTANTS.BULLET.RADIUS * 2 * scale;
+            bulletElement.style.width = `${size}px`;
+            bulletElement.style.height = `${size}px`;
+            bulletElement.style.transform = `translate(${bullet.x * scale}px, ${bullet.y * scale}px) translate(-50%, -50%)`;
+        }
+
+        for (const [id, bulletElement] of this.bullets) {
+            if (!activeBulletIds.has(id)) {
+                bulletElement.remove();
+                this.bullets.delete(id);
             }
         }
     }
