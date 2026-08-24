@@ -86,7 +86,9 @@ export class JoinLobbyMenu extends Menu {
             const joinButton =
                 lobbyElement.querySelector(`[data-action="join"]`);
 
-            lobbyPlayers.classList.add(".players-full");
+            lobbyElement.classList.add("lobby-full");
+
+            lobbyPlayers.classList.add("players-full");
             lobbyPlayers.textContent = `${lobbyPlayers.textContent} • full`;
 
             joinButton.disabled = true;
