@@ -43,6 +43,18 @@ export class LobbyMenu extends Menu {
         );
 
         playerSlot.style.setProperty("--player-color", player.color);
+        playerSlot.classList.add("occupied");
+
+        const lobbyPlayerInfo = playerSlot.querySelector(".lobby-player-info");
+        lobbyPlayerInfo.hidden = false;
+
+        const lobbyPlayerEmpty = playerSlot.querySelector(
+            ".lobby-player-empty",
+        );
+        lobbyPlayerEmpty.hidden = true;
+
+        const lobbyPlayerTank = playerSlot.querySelector(".lobby-player-tank");
+        lobbyPlayerTank.classList.remove("empty");
 
         const playerNameElement =
             playerSlot.querySelector(".lobby-player-name");
@@ -63,7 +75,7 @@ export class LobbyMenu extends Menu {
             >
                 <input
                     type="color"
-                    value="#2ecc5f"
+                    value=${player.color}
                     data-action="change-color"
                 />
             </label>
@@ -72,7 +84,7 @@ export class LobbyMenu extends Menu {
                 class="lobby-ready-button ready"
                 data-action="toggle-ready"
             >
-                Ready
+                ${player.isReady ? "Ready" : "Not ready"}
             </button>
             `;
         } else {
@@ -82,7 +94,44 @@ export class LobbyMenu extends Menu {
         }
     }
 
-    resetPlayersSlots() {}
+    resetPlayersSlots() {
+        for (
+            let slotIndex = 0;
+            slotIndex < this.lobby.maxPlayers;
+            slotIndex++
+        ) {
+            const playerSlot = this.element.querySelector(
+                `[data-player-slot="${slotIndex + 1}"]`,
+            );
+            playerSlot.innerHTML = `
+                <span class="lobby-player-number"> ${slotIndex + 1} </span>
+
+                <div
+                    class="lobby-player-tank empty"
+                    aria-hidden="true"
+                >
+                    <div class="lobby-player-tank-image"></div>
+                </div>
+
+                <div class="lobby-player-info" hidden>
+                   <span class="lobby-player-name"></span>
+
+                   <span class="lobby-player-role"></span>
+                </div>
+
+                <span class="lobby-player-empty">
+                    Waiting for player...
+                </span>
+
+                <div
+                    data-player-controls
+                    class="lobby-player-controls"
+                >
+                    <span class="lobby-player-status"></span>
+                </div>
+            `;
+        }
+    }
 
     applyPlayers(players, maxPlayers) {
         this.playersCountElement.textContent = `${players.length}/${maxPlayers}`;
