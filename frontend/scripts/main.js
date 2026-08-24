@@ -206,6 +206,10 @@ lobbyMenu.onStartGame(() => {
     console.log("Game started");
 });
 
+lobbyMenu.onBackToMain(() => {
+    showScreen(mainMenu);
+});
+
 // ===== Join lobby menu events =====
 
 joinLobbyMenu.onJoin(() => {

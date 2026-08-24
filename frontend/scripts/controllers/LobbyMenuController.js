@@ -16,4 +16,6 @@ export class LobbyMenuController {
             this.lobbyMenu.applyLobby(lobby, this.socketClient.getId());
         });
     }
+
+    
 }
