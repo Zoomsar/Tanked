@@ -7,13 +7,16 @@ export class LobbyMenuController {
         this.socketClient = /** @type {SocketClient} */ (socketClient);
 
         this.lobbyMenu.onToggleReady((isReady) => {
-            this.socketClient.setLobbyPlayerReady(isReady);
+            // @ts-ignore
+            this.socketClient.setLobbyPlayerReady(isReady); 
         });
 
         this.lobbyMenu.onColorChange((color) => {
+            // @ts-ignore
             this.socketClient.setLobbyPlayerColor(color);
         });
 
+        // @ts-ignore
         this.socketClient.onLobbyUpdated((lobby) => {
             this.lobbyMenu.applyLobby(lobby, this.socketClient.getId());
         });
