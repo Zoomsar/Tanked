@@ -1,0 +1,490 @@
+/* ===== Dialog ===== */
+
+#settings-modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+
+    width: 580px;
+    margin: 0;
+    padding: 0;
+
+    transform: translate(-50%, -50%);
+
+    background: transparent;
+    color: var(--color-text);
+
+    border: none;
+    border-radius: var(--radius-lg);
+
+    overflow: hidden;
+}
+
+#settings-modal::backdrop {
+    background-color: rgba(0, 0, 0, 0.6);
+}
+
+
+/* ===== Main layout ===== */
+
+.settings-layout {
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+
+    background-color: var(--color-surface);
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+
+    overflow: hidden;
+}
+
+
+/* ===== Header ===== */
+
+.settings-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 20px 24px 16px;
+
+    border-bottom: 1px solid var(--color-divider);
+}
+
+.settings-header h2 {
+    margin: 0;
+
+    color: var(--color-text);
+
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-bold);
+}
+
+
+/* ===== Close button ===== */
+
+.settings-close {
+    width: 30px;
+    min-width: 30px;
+    height: 30px;
+
+    margin: 0;
+    padding: 0 0 3px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background-color: transparent;
+    color: var(--color-text-muted);
+
+    border: none;
+    border-radius: 50%;
+
+    font-size: 20px;
+    font-weight: 300;
+    line-height: 1;
+
+    cursor: pointer;
+
+    transition:
+        background-color 180ms ease,
+        color 180ms ease;
+}
+
+.settings-close:hover,
+.settings-close:active {
+    background-color: var(--color-surface-hover);
+    color: var(--color-text);
+
+    transform: none;
+}
+
+
+/* ===== Settings content ===== */
+
+.settings-content {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    padding: 20px 24px;
+}
+
+
+/* ===== Generic setting ===== */
+
+.setting {
+    width: 100%;
+
+    padding: 14px 16px;
+
+    background-color: var(--color-background-secondary);
+
+    border: 1px solid var(--color-divider);
+    border-radius: var(--radius-md);
+
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease;
+}
+
+.setting:hover {
+    background-color: var(--color-surface-secondary);
+    border-color: var(--color-border);
+}
+
+.setting-wrapper {
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.setting-name {
+    margin: 0;
+
+    color: var(--color-text-secondary);
+
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+
+/* ===== Toggle ===== */
+
+.switch {
+    position: relative;
+
+    width: 44px;
+    height: 24px;
+
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.switch input {
+    width: 0;
+    height: 0;
+
+    opacity: 0;
+}
+
+.switch .slider {
+    position: absolute;
+    inset: 0;
+
+    background-color: var(--color-input-background);
+
+    border: 1px solid var(--color-input-border);
+    border-radius: 999px;
+
+    cursor: pointer;
+
+    transition:
+        background-color 160ms ease,
+        border-color 160ms ease;
+}
+
+.switch .slider::before {
+    content: "";
+
+    position: absolute;
+
+    width: 16px;
+    height: 16px;
+
+    left: 3.5px;
+    top: 3.5px;
+
+    background-color: var(--color-text-muted);
+
+    border-radius: 50%;
+
+    transition:
+        transform 160ms ease,
+        background-color 160ms ease;
+}
+
+.switch input:checked + .slider {
+    background-color: var(--color-success-dim);
+    border-color: var(--color-success);
+}
+
+.switch input:checked + .slider::before {
+    transform: translateX(20px);
+
+    background-color: var(--color-success);
+}
+
+.switch input:focus-visible + .slider {
+    outline: 2px solid var(--color-success);
+    outline-offset: 3px;
+}
+
+
+/* ===== Range slider ===== */
+
+.slider-container {
+    min-width: 250px;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.slider-container input[type="range"] {
+    width: 190px;
+    height: 4px;
+
+    appearance: none;
+    -webkit-appearance: none;
+
+    background-color: var(--color-input-background);
+
+    border-radius: 999px;
+
+    outline: none;
+
+    cursor: pointer;
+}
+
+.slider-container input[type="range"]::-webkit-slider-thumb {
+    width: 16px;
+    height: 16px;
+
+    appearance: none;
+    -webkit-appearance: none;
+
+    background-color: var(--color-success);
+
+    border: none;
+    border-radius: 50%;
+
+    cursor: pointer;
+
+    transition:
+        transform 120ms ease,
+        box-shadow 120ms ease;
+}
+
+.slider-container input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.1);
+
+    box-shadow: 0 0 0 4px var(--color-success-dim);
+}
+
+.slider-container input[type="range"]::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+
+    background-color: var(--color-success);
+
+    border: none;
+    border-radius: 50%;
+
+    cursor: pointer;
+}
+
+.slider-container input[type="range"]:focus-visible {
+    outline: 2px solid var(--color-success);
+    outline-offset: 4px;
+}
+
+.slider-value {
+    width: 42px;
+
+    color: var(--color-success);
+
+    font-size: 12px;
+    font-weight: 600;
+
+    text-align: right;
+
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* ===== Select ===== */
+
+.select {
+    min-width: 190px;
+    height: 38px;
+
+    padding: 0 12px;
+
+    background-color: var(--color-input-background);
+    color: var(--color-input-text);
+
+    border: 1px solid var(--color-input-border);
+    border-radius: var(--radius-md);
+
+    outline: none;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+
+    cursor: pointer;
+
+    transition:
+        border-color 120ms ease,
+        box-shadow 120ms ease,
+        background-color 180ms ease;
+}
+
+.select:hover {
+    border-color: var(--color-border);
+}
+
+.select:focus {
+    border-color: var(--color-input-border-focus);
+
+    box-shadow: 0 0 0 2px var(--color-success-dim);
+}
+
+.select option {
+    background-color: var(--color-input-background);
+    color: var(--color-input-text);
+}
+
+
+/* ===== Actions ===== */
+
+.settings-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 16px 24px 20px;
+
+    border-top: 1px solid var(--color-divider);
+}
+
+.settings-actions button {
+    min-width: 110px;
+    height: 40px;
+
+    padding: 0 16px;
+
+    background-color: var(--color-surface-hover);
+    color: var(--color-text-secondary);
+
+    border: 1px solid var(--color-divider);
+    border-radius: var(--radius-md);
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background-color 180ms ease,
+        color 180ms ease,
+        border-color 180ms ease;
+}
+
+.settings-actions button:hover {
+    background-color: var(--color-background-secondary);
+    color: var(--color-text);
+
+    border-color: var(--color-border);
+}
+
+.settings-actions button:active {
+    transform: none;
+}
+
+
+/* ===== Reset ===== */
+
+.settings-default {
+    margin-right: auto;
+}
+
+
+/* ===== Discard ===== */
+
+.settings-discard {
+    color: var(--color-text-secondary);
+}
+
+
+/* ===== Save ===== */
+
+.settings-save {
+    background-color: var(--color-success) !important;
+    color: #101510 !important;
+
+    border-color: var(--color-success) !important;
+
+    font-weight: 700 !important;
+}
+
+.settings-save:hover {
+    background-color: var(--color-title) !important;
+    color: #101510 !important;
+}
+
+
+/* ===== Responsive ===== */
+
+@media (max-width: 650px) {
+    #settings-modal {
+        width: min(420px, calc(100vw - 24px));
+    }
+
+    .settings-header {
+        padding: 18px;
+    }
+
+    .settings-content {
+        padding: 18px;
+    }
+
+    .setting-wrapper {
+        flex-direction: row;
+        align-items: center;
+
+        gap: 12px;
+    }
+
+    .slider-container {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .slider-container input[type="range"] {
+        flex: 1;
+        width: auto;
+    }
+
+    .select {
+        width: 100%;
+    }
+
+    .settings-actions {
+        padding: 16px 18px 18px;
+
+        flex-wrap: wrap;
+    }
+
+    .settings-actions button {
+        flex: 1;
+    }
+
+    .settings-default {
+        margin-right: 0;
+    }
+
+    .settings-save {
+        flex-basis: 100% !important;
+    }
+}
