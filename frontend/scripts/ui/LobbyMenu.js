@@ -224,7 +224,7 @@ export class LobbyMenu extends Menu {
             let duration;
             try {
                 await navigator.clipboard.writeText(this.lobbyCode);
-                text = "Copied";
+                text = "Copied!";
                 className = "copied";
                 duration = 1500;
             } catch (error) {
@@ -237,13 +237,20 @@ export class LobbyMenu extends Menu {
         });
     }
 
-    async showCopyStatus(text, className, duration) {
+    showCopyStatus(text, className, duration) {
+        this.copyCodeButton.classList.remove("copied");
+        this.copyCodeButton.classList.remove("copy-error");
+
         this.copyCodeButton.textContent = text;
         this.copyCodeButton.classList.add(className);
-        setTimeout(() => {
+        if (this.copyStatusTimer) {
+            clearTimeout(this.copyStatusTimer);
+        }
+        this.copyStatusTimer = setTimeout(() => {
             this.copyCodeButton.textContent = "Copy";
             this.copyCodeButton.classList.remove(className);
         }, duration);
+        this.copyStatusTimer = null;
     }
 
     onBackToMain(callback) {
