@@ -73,7 +73,30 @@ export class JoinLobbyMenu extends Menu {
         const lobbyPlayers = lobbyElement.querySelector(".join-lobby-players");
         lobbyPlayers.textContent = this.formatPlayers(lobby);
 
+        this.applyFullLobby(lobby, lobbyElement);
+
         return lobbyElement;
+    }
+
+    applyFullLobby(lobby, lobbyElement) {
+        if (this.isFull(lobby)) {
+            const lobbyPlayers = lobbyElement.querySelector(
+                ".join-lobby-players",
+            );
+            const joinButton =
+                lobbyElement.querySelector(`[data-action="join"]`);
+
+            lobbyPlayers.classList.add(".players-full");
+            lobbyPlayers.textContent = `${lobbyPlayers.textContent} • full`;
+
+            joinButton.disabled = true;
+            joinButton.textContent = "Full";
+            joinButton.classList.add("join-button-full");
+        }
+    }
+
+    isFull(lobby) {
+        return lobby.players.length >= lobby.maxPlayers;
     }
 
     formatPlayers(lobby) {
