@@ -1,11 +1,89 @@
-<section id="join-lobby-menu" class="menu" hidden>
-    <div class="menu-content">
-        <input type="text" placeholder="Lobby code" />
-    </div>
+<section id="join-lobby-menu" class="menu join-lobby-menu" hidden>
+    <div class="join-lobby-layout">
+        <header class="join-lobby-header">
+            <button type="button" data-action="back">
+                ← Back to main menu
+            </button>
 
-    <div class="menu-actions">
-        <button type="button" data-action="join">Join</button>
+            <div class="join-lobby-title">
+                <h1>Browse lobbies</h1>
 
-        <button type="button" data-action="back">Back</button>
+                <span data-lobby-count>0 lobbies</span>
+            </div>
+
+            <button type="button" data-action="refresh">Refresh</button>
+        </header>
+
+        <section class="join-lobby-code">
+            <div>
+                <h2>Have a lobby code?</h2>
+
+                <span>Enter it to join directly</span>
+            </div>
+
+            <form data-lobby-code-form>
+                <input
+                    type="text"
+                    placeholder="ABC123"
+                    maxlength="6"
+                    autocomplete="off"
+                    data-lobby-code
+                />
+
+                <button type="submit" data-action="join-by-code">Join by code</button>
+            </form>
+        </section>
+
+        <section class="join-lobby-browser">
+            <header class="join-lobby-controls">
+                <label>
+                    <span>Find a lobby</span>
+
+                    <input
+                        type="search"
+                        placeholder="Lobby or host name"
+                        data-lobby-search
+                    />
+                </label>
+
+                <label>
+                    <span>Game mode</span>
+
+                    <select data-lobby-mode-filter>
+                        <option value="all">All modes</option>
+                        <option value="ffa">Free for all</option>
+                        <option value="teams">Teams</option>
+                    </select>
+                </label>
+
+                <label>
+                    <span>Sort by</span>
+
+                    <select data-lobby-sort>
+                        <option value="available-slots">Available slots</option>
+
+                        <option value="players">Most players</option>
+                        <option value="ping">Lowest ping</option>
+                        <option value="newest">Newest</option>
+                    </select>
+                </label>
+            </header>
+
+            <div class="join-lobby-list-header">
+                <span>Lobby</span>
+                <span>Game mode</span>
+                <span>Map</span>
+                <span>Players</span>
+                <span>Action</span>
+            </div>
+
+            <ul class="join-lobby-list" data-lobby-list>
+                <!-- Lobby rows will be rendered here -->
+            </ul>
+
+            <div class="join-lobby-empty" data-lobby-empty hidden>
+                No available lobbies
+            </div>
+        </section>
     </div>
 </section>
