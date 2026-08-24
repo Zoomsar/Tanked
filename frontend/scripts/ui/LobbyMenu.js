@@ -200,10 +200,9 @@ export class LobbyMenu extends Menu {
             );
 
             if (readyButton) {
-                const isReady = readyButton.classList.toggle("ready");
+                const nextReadyState = !readyButton.classList.contains("ready");
 
-                readyButton.textContent = isReady ? "Ready" : "Not ready";
-                this.toggleReadyCallback?.(isReady);
+                this.toggleReadyCallback?.(nextReadyState);
             }
         });
 
