@@ -181,13 +181,6 @@ createLobbyMenu.onBack(() => {
 
 // ===== Join lobby menu events =====
 
-joinLobbyMenu.onJoin(() => {
-    console.log("Created");
-});
-
-joinLobbyMenu.onBack(() => {
-    showScreen(mainMenu);
-});
 
 // ===== Game events =====
 

@@ -4,16 +4,78 @@ export class JoinLobbyMenu extends Menu {
     constructor(element) {
         super(element);
 
-        this.joinButton = element.querySelector(`[data-action="join"]`);
+        // Buttons
+        this.backToMenuButton = /** @type {HTMLButtonElement} */ (
+            this.element.querySelector(`[data-action="back"]`)
+        );
+        this.refreshButton = /** @type {HTMLButtonElement} */ (
+            this.element.querySelector(`[data-action="refresh"]`)
+        );
+        this.joinByCodeButton = /** @type {HTMLButtonElement} */ (
+            this.element.querySelector(`[data-action="join-by-code"]`)
+        );
 
-        this.backButton = element.querySelector(`[data-action="back"]`);
+        this.lobbiesElement = /** @type {HTMLUListElement} */ (
+            this.element.querySelector("[data-lobby-list]")
+        );
+        this.lobbies = [];
     }
 
-    onJoin(callback) {
-        this.joinButton.addEventListener("click", callback);
+    /**
+     * @param {Array} lobbies
+     */
+    applyLobbies(lobbies) {
+        this.lobbiesCount = lobbies.length;
+        const fragment = document.createDocumentFragment();
+        lobbies.forEach((lobby) => {
+            const lobbyElement = this.createLobbyItem(lobby);
+            fragment.appendChild(lobbyElement);
+        });
+
+        this.lobbiesElement.appendChild(fragment);
     }
 
-    onBack(callback) {
-        this.backButton.addEventListener("click", callback);
+    createLobbyItem(lobby) {
+        const lobbyElement = document.createElement("li");
+        lobbyElement.classList.add("join-lobby-item");
+        lobbyElement.dataset.lobbyId = lobby.id;
+        lobbyElement.innerHTML = `
+                <div class="join-lobby-info">
+                    <span class="join-lobby-name"></span>
+                    <span class="join-lobby-host"></span>
+                </div>
+
+                <span class="join-lobby-mode"></span>
+                <span class="join-lobby-map"></span>
+                <span class="join-lobby-players"></span>
+
+                <button type="button" data-action="join">
+                    Join
+                </button>
+        `;
+        const lobbyName = lobbyElement.querySelector(".join-lobby-name");
+        lobbyName.textContent = lobby.name;
+
+        const lobbyHost = lobbyElement.querySelector(".join-lobby-host");
+        lobbyHost.textContent = lobby.host;
+
+        const lobbyMode = lobbyElement.querySelector(".join-lobby-mode");
+        lobbyMode.textContent = lobby.mode;
+
+        const lobbyMap = lobbyElement.querySelector(".join-lobby-map");
+        lobbyMap.textContent = lobby.map;
+
+        const lobbyPlayers = lobbyElement.querySelector(".join-lobby-players");
+        lobbyPlayers.textContent = this.formatPlayers(lobby);
+
+        const joinButton = lobbyElement.querySelector(`[data-action="join"]`);
+
+        return lobbyElement;
+    }
+
+    formatPlayers(lobby) {
+        const maxPlayers = lobby.maxPlayers;
+        const playersIn = lobby.players.length;
+        return `${playersIn}/${maxPlayers}`;
     }
 }
