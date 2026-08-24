@@ -36,7 +36,10 @@ export class JoinLobbyMenu extends Menu {
             fragment.appendChild(lobbyElement);
         });
 
-        this.lobbiesElement.appendChild(fragment);
+        this.lobbiesElement.replaceChild(
+            fragment,
+            this.lobbiesElement.children[0],
+        );
     }
 
     createLobbyItem(lobby) {
@@ -71,8 +74,6 @@ export class JoinLobbyMenu extends Menu {
 
         const lobbyPlayers = lobbyElement.querySelector(".join-lobby-players");
         lobbyPlayers.textContent = this.formatPlayers(lobby);
-
-        const joinButton = lobbyElement.querySelector(`[data-action="join"]`);
 
         return lobbyElement;
     }
