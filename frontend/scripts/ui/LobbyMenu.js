@@ -81,7 +81,7 @@ export class LobbyMenu extends Menu {
             </label>
             <button
                 type="button"
-                class="lobby-ready-button ready"
+                class="lobby-ready-button ${player.isReady ? "ready" : ""}"
                 data-action="toggle-ready"
             >
                 ${player.isReady ? "Ready" : "Not ready"}
@@ -151,6 +151,9 @@ export class LobbyMenu extends Menu {
                 const isReady = readyButton.classList.toggle("ready");
 
                 readyButton.textContent = isReady ? "Ready" : "Not ready";
+                readyButton.classList.contains("ready")
+                    ? readyButton.classList.remove("ready")
+                    : readyButton.classList.add("ready");
                 // todo: Add send Ready from controls
             }
         });
