@@ -49,7 +49,7 @@ export class LobbyMenu extends Menu {
 
         this.applyLobbyCode(lobby.code);
         this.applyHostState(isHost);
-        this.applyStartState();
+        this.applyStartState(isHost);
         this.applyPlayers(lobby.players ?? [], lobby.maxPlayers);
     }
 
@@ -68,30 +68,37 @@ export class LobbyMenu extends Menu {
 
         if (isHost) {
             this.hostLabel.textContent = "You are the host";
-            this.startGameButton.disabled = false;
-            this.startHint.hidden = true;
         } else {
             this.hostLabel.textContent = "Waiting for host";
-            this.startGameButton.disabled = true;
-            this.startHint.hidden = false;
         }
-        this.startHint.textContent = "Only the host can start the game";
     }
 
-    applyStartState() {
-        this.playersCount = this.lobby.players.length;
-        this.maxPlayers = this.lobby.maxPlayers;
+    isLobbyReadyToStart() {
+        const playersCount = this.lobby.players.length;
+        const maxPlayers = this.lobby.maxPlayers;
+
+        const areSlotsFilled = playersCount === maxPlayers;
+
         const arePlayersReady =
             this.lobby.players.length >= 2 &&
             this.lobby.players.every((player) => player.isReady);
 
-        if (this.playersCount === this.maxPlayers && arePlayersReady) {
-            this.startGameButton.disabled = false;
-            this.startHint.hidden = true;
-        } else {
+        return arePlayersReady && areSlotsFilled;
+    }
+
+    applyStartState(isHost) {
+        const canStart = this.isLobbyReadyToStart();
+        if (!isHost) {
             this.startGameButton.disabled = true;
             this.startHint.hidden = false;
-            this.startHint.textContent = "All players has to be ready";
+            this.startHint.textContent = "Only the host can start the game";
+        } else if (!canStart) {
+            this.startGameButton.disabled = true;
+            this.startHint.hidden = false;
+            this.startHint.textContent = "All players have to be ready";
+        } else {
+            this.startGameButton.disabled = false;
+            this.startHint.hidden = true;
         }
     }
 
