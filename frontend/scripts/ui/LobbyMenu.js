@@ -49,6 +49,7 @@ export class LobbyMenu extends Menu {
 
         this.applyLobbyCode(lobby.code);
         this.applyHostState(isHost);
+        this.applyStartState();
         this.applyPlayers(lobby.players ?? [], lobby.maxPlayers);
     }
 
@@ -73,6 +74,24 @@ export class LobbyMenu extends Menu {
             this.hostLabel.textContent = "Waiting for host";
             this.startGameButton.disabled = true;
             this.startHint.hidden = false;
+        }
+        this.startHint.textContent = "Only the host can start the game";
+    }
+
+    applyStartState() {
+        this.playersCount = this.lobby.players.length;
+        this.maxPlayers = this.lobby.maxPlayers;
+        const arePlayersReady =
+            this.lobby.players.length >= 2 &&
+            this.lobby.players.every((player) => player.isReady);
+
+        if (this.playersCount === this.maxPlayers && arePlayersReady) {
+            this.startGameButton.disabled = false;
+            this.startHint.hidden = true;
+        } else {
+            this.startGameButton.disabled = true;
+            this.startHint.hidden = false;
+            this.startHint.textContent = "All players has to be ready";
         }
     }
 
