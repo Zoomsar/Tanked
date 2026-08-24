@@ -75,7 +75,11 @@ export class LobbyMenu extends Menu {
                 Ready
             </button>
             `;
-        } else if ()
+        } else {
+            controls.innerHTML = `
+            <span class="lobby-player-ready">${player.isReady ? "Ready" : "Not ready"}</span>
+            `;
+        }
     }
 
     resetPlayersSlots() {}
