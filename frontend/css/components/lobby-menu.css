@@ -97,6 +97,10 @@
     padding: var(--spacing-md);
 }
 
+.lobby-players-panel {
+    min-height: 350px;
+}
+
 .lobby-panel-header {
     padding-bottom: var(--spacing-sm);
     margin-bottom: 12px;
