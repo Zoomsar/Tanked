@@ -20,6 +20,7 @@ export class JoinLobbyMenu extends Menu {
         );
         this.lobbies = [];
 
+        /** @type {((lobbyId: string) => void) | null} */
         this.joinLobbyCallback = null;
 
         this.addJoinLobbyListener();
@@ -104,6 +105,9 @@ export class JoinLobbyMenu extends Menu {
         });
     }
 
+    /**
+     * @param {(lobbyId: string) => void} callback
+     */
     onJoinLobby(callback) {
         this.joinLobbyCallback = callback;
     }
