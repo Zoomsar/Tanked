@@ -20,11 +20,16 @@ export class LobbyMenu extends Menu {
             ...element.querySelectorAll(`[data-action="copy-code"]`),
         ];
 
+        this.hostLabel = this.element.querySelector(".lobby-host-label");
+        this.startGameButton = this.element.querySelector(
+            `[data-action="start-game"]`,
+        );
+        this.startHint = this.element.querySelector(".lobby-start-hint");
+
         this.backButton = element.querySelector(`[data-action="back"]`);
         this.leaveButton = element.querySelector(`[data-action="leave"]`);
 
         this.toggleReadyCallback = null;
-        this.colorChangeCallback = null;
 
         this.addControlsListeners();
         this.addCopyListener();
@@ -33,14 +38,28 @@ export class LobbyMenu extends Menu {
     applyLobby(lobby, currentPlayerId) {
         this.lobby = lobby;
         this.currentPlayerId = currentPlayerId;
+        const isHost = lobby.hostId === currentPlayerId;
 
         this.applyLobbyCode(lobby.code);
+        this.applyHostState(isHost);
         this.applyPlayers(lobby.players ?? [], lobby.maxPlayers);
     }
 
     applyLobbyCode(code) {
         this.lobbyCode = String(code);
         this.lobbyCodeElement.textContent = this.lobbyCode;
+    }
+
+    applyHostState(isHost) {
+        if (isHost) {
+            this.hostLabel.textContent = "You are the host";
+            this.startGameButton.disabled = false;
+            this.startHint.hidden = true;
+        } else {
+            this.hostLabel.textContent = "Waiting for host";
+            this.startGameButton.disabled = true;
+            this.startHint.hidden = false;
+        }
     }
 
     fillPlayerInfo(player, index) {
@@ -78,16 +97,6 @@ export class LobbyMenu extends Menu {
 
         if (playerSlot.classList.contains("current-player")) {
             controls.innerHTML = `
-            <label
-                class="lobby-player-color"
-                title="Change tank color"
-            >
-                <input
-                    type="color"
-                    value="${player.color}"
-                    data-action="change-color"
-                />
-            </label>
             <button
                 type="button"
                 class="lobby-ready-button ${player.isReady ? "ready" : ""}"
@@ -171,36 +180,6 @@ export class LobbyMenu extends Menu {
                 this.toggleReadyCallback?.(isReady);
             }
         });
-
-        this.element.addEventListener("input", (event) => {
-            const colorInput = event.target.closest(
-                `[data-action="change-color"]`,
-            );
-
-            if (!colorInput) {
-                return;
-            }
-
-            const playerSlot = colorInput.closest("[data-player-slot]");
-
-            if (!playerSlot) {
-                return;
-            }
-
-            playerSlot.style.setProperty("--player-color", colorInput.value);
-        });
-
-        this.element.addEventListener("change", (event) => {
-            const colorInput = event.target.closest(
-                `[data-action="change-color"]`,
-            );
-
-            if (!colorInput) {
-                return;
-            }
-
-            this.colorChangeCallback?.(colorInput.value);
-        });
     }
 
     addCopyListener() {
@@ -223,9 +202,6 @@ export class LobbyMenu extends Menu {
         this.toggleReadyCallback = callback;
     }
 
-    onColorChange(callback) {
-        this.colorChangeCallback = callback;
-    }
     // todo: Add in memory which menu was previous
     onLeave(callback) {
         this.leaveButton.addEventListener("click", callback);
