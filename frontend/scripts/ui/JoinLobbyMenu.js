@@ -36,10 +36,7 @@ export class JoinLobbyMenu extends Menu {
             fragment.appendChild(lobbyElement);
         });
 
-        this.lobbiesElement.replaceChild(
-            fragment,
-            this.lobbiesElement.children[0],
-        );
+        this.lobbiesElement.replaceChildren(fragment);
     }
 
     createLobbyItem(lobby) {
