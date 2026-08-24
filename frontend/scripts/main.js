@@ -147,19 +147,25 @@ const mockLobby = {
             id: "player-1",
             name: "Ilja",
             color: "#2ecc5f",
-            isReady: true,
+            isReady: false,
         },
         {
             id: "player-2",
             name: "Ramses",
             color: "#e05252",
-            isReady: false,
+            isReady: true,
+        },
+        {
+            id: "player-3",
+            name: "Rasmus",
+            color: "#6c52e0",
+            isReady: true,
         },
     ],
 };
 
 mainMenu.onCreateLobby(() => {
-    lobbyMenu.applyLobby(mockLobby, "player-2");
+    lobbyMenu.applyLobby(mockLobby, "player-1");
     showScreen(lobbyMenu);
 });
 
@@ -182,6 +188,23 @@ mainMenu.onSettings(() => {
 });
 
 // ===== Lobby menu events =====
+
+const mockCurrentPlayerId = "player-1";
+lobbyMenu.onMaxPlayersChange((maxPlayers) => {
+    mockLobby.maxPlayers = maxPlayers;
+    lobbyMenu.applyLobby(mockLobby, mockCurrentPlayerId);
+});
+
+lobbyMenu.onToggleReady((isReady) => {
+    const currentPlayerId = lobbyMenu.currentPlayerId;
+    mockLobby.players.find((player) => player.id === currentPlayerId).isReady =
+        isReady;
+    lobbyMenu.applyLobby(mockLobby, currentPlayerId);
+});
+
+lobbyMenu.onStartGame(() => {
+    console.log("Game started");
+});
 
 // ===== Join lobby menu events =====
 
