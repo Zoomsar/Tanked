@@ -36,9 +36,11 @@ export class LobbyMenu extends Menu {
 
         this.toggleReadyCallback = null;
         this.maxPlayersCallback = null;
+        this.startGameCallback = null;
 
         this.addControlsListeners();
         this.addCopyListener();
+        this.addStartGameListener();
     }
 
     applyLobby(lobby, currentPlayerId) {
@@ -263,6 +265,18 @@ export class LobbyMenu extends Menu {
         });
     }
 
+    addStartGameListener() {
+        this.startGameButton.addEventListener("click", () => {
+            const isButtonActive = !this.startGameButton.disabled;
+
+            if (!isButtonActive) {
+                return;
+            }
+
+            this.startGameCallback?.();
+        });
+    }
+
     showCopyStatus(text, className, duration) {
         this.copyCodeButton.classList.remove("copied");
         this.copyCodeButton.classList.remove("copy-error");
@@ -289,6 +303,10 @@ export class LobbyMenu extends Menu {
 
     onMaxPlayersChange(callback) {
         this.maxPlayersCallback = callback;
+    }
+
+    onStartGame(callback) {
+        this.startGameCallback = callback;
     }
 
     // todo: Add in memory which menu was previous
