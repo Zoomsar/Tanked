@@ -26,10 +26,15 @@ export class LobbyMenu extends Menu {
         );
         this.startHint = this.element.querySelector(".lobby-start-hint");
 
+        this.maxPlayersSelect = /** @type {HTMLSelectElement} */ (
+            element.querySelector(`[data-setting="max-players"]`)
+        );
+
         this.backButton = element.querySelector(`[data-action="back"]`);
         this.leaveButton = element.querySelector(`[data-action="leave"]`);
 
         this.toggleReadyCallback = null;
+        this.maxPlayersCallback = null;
 
         this.addControlsListeners();
         this.addCopyListener();
@@ -38,6 +43,7 @@ export class LobbyMenu extends Menu {
     applyLobby(lobby, currentPlayerId) {
         this.lobby = lobby;
         this.currentPlayerId = currentPlayerId;
+        this.maxPlayersSelect.value = String(lobby.maxPlayers);
         const isHost = lobby.hostId === currentPlayerId;
 
         this.applyLobbyCode(lobby.code);
@@ -51,6 +57,13 @@ export class LobbyMenu extends Menu {
     }
 
     applyHostState(isHost) {
+        const settingsSelectors =
+            this.element.querySelectorAll("[data-setting]");
+
+        settingsSelectors.forEach((select) => {
+            select.disabled = !isHost;
+        });
+
         if (isHost) {
             this.hostLabel.textContent = "You are the host";
             this.startGameButton.disabled = false;
@@ -193,6 +206,15 @@ export class LobbyMenu extends Menu {
                 this.toggleReadyCallback?.(isReady);
             }
         });
+
+        this.maxPlayersSelect.addEventListener("change", (event) => {
+            const maxPlayers = Number(this.maxPlayersSelect.value);
+            if (maxPlayers > this.lobby.players.length) {
+                this.maxPlayersCallback.value = this.lobby.maxPlayers;
+                return;
+            }
+            this.maxPlayersCallback?.(maxPlayers);
+        });
     }
 
     addCopyListener() {
@@ -213,6 +235,10 @@ export class LobbyMenu extends Menu {
 
     onToggleReady(callback) {
         this.toggleReadyCallback = callback;
+    }
+
+    onMaxPlayersChange(callback) {
+        this.maxPlayersCallback = callback;
     }
 
     // todo: Add in memory which menu was previous
