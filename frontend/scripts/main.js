@@ -44,9 +44,7 @@ if (!(mainMenuOpener instanceof HTMLButtonElement)) {
     throw new Error("Main menu button not found");
 }
 
-const lobbyMenu = new LobbyMenu(
-    document.querySelector("#create-lobby-menu"),
-);
+const lobbyMenu = new LobbyMenu(document.querySelector("#create-lobby-menu"));
 
 const joinLobbyMenu = new JoinLobbyMenu(
     document.querySelector("#join-lobby-menu"),
@@ -140,7 +138,28 @@ const tankController = new TankController(
 
 // ===== Main menu events =====
 
+const mockLobby = {
+    code: "ABC123",
+    hostId: "player-1",
+    maxPlayers: 4,
+    players: [
+        {
+            id: "player-1",
+            name: "Ilja",
+            color: "#2ecc5f",
+            isReady: true,
+        },
+        {
+            id: "player-2",
+            name: "Ramses",
+            color: "#e05252",
+            isReady: false,
+        },
+    ],
+};
+
 mainMenu.onCreateLobby(() => {
+    lobbyMenu.applyLobby(mockLobby, "player-2");
     showScreen(lobbyMenu);
 });
 
@@ -163,7 +182,6 @@ mainMenu.onSettings(() => {
 });
 
 // ===== Lobby menu events =====
-
 
 // ===== Join lobby menu events =====
 
