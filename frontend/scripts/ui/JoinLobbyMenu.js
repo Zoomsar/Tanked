@@ -19,6 +19,10 @@ export class JoinLobbyMenu extends Menu {
             this.element.querySelector("[data-lobby-list]")
         );
         this.lobbies = [];
+
+        this.joinLobbyCallback = null;
+
+        this.addJoinLobbyListener();
     }
 
     /**
@@ -77,5 +81,32 @@ export class JoinLobbyMenu extends Menu {
         const maxPlayers = lobby.maxPlayers;
         const playersIn = lobby.players.length;
         return `${playersIn}/${maxPlayers}`;
+    }
+
+    addJoinLobbyListener() {
+        this.lobbiesElement.addEventListener("click", (event) => {
+            if (!(event.target instanceof Element)) {
+                return;
+            }
+            const joinButton = event.target.closest(`[data-action="join"]`);
+
+            if (!joinButton) {
+                return;
+            }
+
+            const lobbyElement = /** @type {HTMLElement|null} */ (
+                joinButton.closest("[data-lobby-id]")
+            );
+
+            if (!lobbyElement) {
+                return;
+            }
+
+            this.joinLobbyCallback?.(lobbyElement.dataset.lobbyId);
+        });
+    }
+
+    onJoinLobby(callback) {
+        this.joinLobbyCallback = callback;
     }
 }
