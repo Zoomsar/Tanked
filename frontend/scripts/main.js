@@ -181,6 +181,42 @@ createLobbyMenu.onBack(() => {
 
 // ===== Join lobby menu events =====
 
+const mockLobbies = [
+    {
+        id: 1,
+        name: "MyLobby",
+        host: "Ilja",
+        mode: "Teams",
+        map: "Random",
+        players: ["player1"],
+        maxPlayers: 4,
+    },
+    {
+        id: 2,
+        name: "Lobby",
+        host: "Ramses",
+        mode: "Teams",
+        map: "Random",
+        players: ["player1", "player3"],
+        maxPlayers: 6,
+    },
+    {
+        id: 3,
+        name: "No one",
+        host: "nobody",
+        mode: "Teams",
+        map: "Random",
+        players: ["player1", "player2", "player3"],
+        maxPlayers: 3,
+    },
+];
+
+joinLobbyMenu.applyLobbies(mockLobbies);
+
+joinLobbyMenu.onJoinLobby((lobbyId) => {
+    console.log(lobbyId);
+    joinLobbyMenu.applyLobbies([]);
+});
 
 // ===== Game events =====
 
