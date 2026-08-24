@@ -290,6 +290,14 @@
     accent-color: var(--color-success);
 }
 
+.lobby-setting select[disabled] {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    text-indent: 0.01px;
+    text-overflow: '';
+}
+
 .lobby-start-area {
     padding-top: var(--spacing-lg);
     margin-top: auto;
