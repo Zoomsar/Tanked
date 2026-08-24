@@ -62,40 +62,8 @@ export class LobbyMenu extends Menu {
         }
     }
 
-    fillPlayerInfo(player, index) {
-        const playerSlot = this.element.querySelector(
-            `[data-player-slot="${index + 1}"]`,
-        );
-
-        playerSlot.style.setProperty("--player-color", player.color);
-        playerSlot.classList.add("occupied");
-
-        const lobbyPlayerInfo = playerSlot.querySelector(".lobby-player-info");
-        lobbyPlayerInfo.hidden = false;
-
-        const lobbyPlayerEmpty = playerSlot.querySelector(
-            ".lobby-player-empty",
-        );
-        lobbyPlayerEmpty.hidden = true;
-
-        const isCurrentPlayer = player.id === this.currentPlayerId;
-        playerSlot.classList.toggle("current-player", isCurrentPlayer);
-
-        const lobbyPlayerTank = playerSlot.querySelector(".lobby-player-tank");
-        lobbyPlayerTank.classList.remove("empty");
-
-        const playerNameElement =
-            playerSlot.querySelector(".lobby-player-name");
-        playerNameElement.textContent = player.name;
-
-        const playerRoleElement =
-            playerSlot.querySelector(".lobby-player-role");
-        playerRoleElement.textContent =
-            player.id === this.lobby.hostId ? "Host" : "Player";
-
-        const controls = playerSlot.querySelector("[data-player-controls]");
-
-        if (playerSlot.classList.contains("current-player")) {
+    renderPlayerControls(controls, player, isCurrentPlayer) {
+        if (isCurrentPlayer) {
             controls.innerHTML = `
             <button
                 type="button"
@@ -110,6 +78,51 @@ export class LobbyMenu extends Menu {
             <span class="lobby-player-ready">${player.isReady ? "Ready" : "Not ready"}</span>
             `;
         }
+    }
+
+    fillPlayerInfo(player, index) {
+        const playerSlot = this.element.querySelector(
+            `[data-player-slot="${index + 1}"]`,
+        );
+
+        if (!playerSlot) {
+            throw new Error(`Player slot ${index + 1} not found`);
+        }
+
+        const controls = playerSlot.querySelector("[data-player-controls]");
+
+        if (!controls) {
+            throw new Error("Controls section not found");
+        }
+
+        const isCurrentPlayer = player.id === this.currentPlayerId;
+
+        playerSlot.style.setProperty("--player-color", player.color);
+        playerSlot.classList.add("occupied");
+
+        const lobbyPlayerInfo = playerSlot.querySelector(".lobby-player-info");
+        lobbyPlayerInfo.hidden = false;
+
+        const lobbyPlayerEmpty = playerSlot.querySelector(
+            ".lobby-player-empty",
+        );
+        lobbyPlayerEmpty.hidden = true;
+
+        playerSlot.classList.toggle("current-player", isCurrentPlayer);
+
+        const lobbyPlayerTank = playerSlot.querySelector(".lobby-player-tank");
+        lobbyPlayerTank.classList.remove("empty");
+
+        const playerNameElement =
+            playerSlot.querySelector(".lobby-player-name");
+        playerNameElement.textContent = player.name;
+
+        const playerRoleElement =
+            playerSlot.querySelector(".lobby-player-role");
+        playerRoleElement.textContent =
+            player.id === this.lobby.hostId ? "Host" : "Player";
+
+        this.renderPlayerControls(controls, player, isCurrentPlayer);
     }
 
     createPlayerSlot(slotNumber) {
@@ -145,7 +158,7 @@ export class LobbyMenu extends Menu {
         return playerSlot;
     }
 
-    renderPlayersSlots(maxPlayers) {
+    renderPlayerSlots(maxPlayers) {
         const playerList = this.element.querySelector(".lobby-player-list");
         const fragment = document.createDocumentFragment();
 
@@ -161,7 +174,7 @@ export class LobbyMenu extends Menu {
 
     applyPlayers(players, maxPlayers) {
         this.playersCountElement.textContent = `${players.length}/${maxPlayers}`;
-        this.renderPlayersSlots(maxPlayers);
+        this.renderPlayerSlots(maxPlayers);
         players.forEach((player, index) => {
             this.fillPlayerInfo(player, index);
         });
