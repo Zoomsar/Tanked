@@ -13,6 +13,8 @@ import { InputHandler } from "./inputs/InputHandler.js";
 import { Tank } from "../../shared/game/Tank.js";
 import { GameLoop } from "../core/GameLoop.js";
 import { loadHtml } from "../html/loadHtml.js";
+import { SettingsModal } from "./ui/SettingsModal.js";
+import { setupSettings } from "./ui/settings/setupSettings.js";
 
 // ===== APP initialization =====
 
@@ -30,6 +32,7 @@ const parts = await Promise.all([
     loadHtml("/html/auth-modal.html"),
     loadHtml("/html/pause-menu.html"),
     loadHtml("/html/chat-box.html"),
+    loadHtml("/html/settings-modal.html"),
 ]);
 
 app.innerHTML = parts.join("");
@@ -76,6 +79,10 @@ const gameOpener = document.querySelector(`[data-action="open-game"]`);
 if (!(gameOpener instanceof HTMLButtonElement)) {
     throw new Error("Game button not found");
 }
+
+const settingsModal = new SettingsModal(
+    document.querySelector("#settings-modal"),
+);
 
 const screens = [mainMenu, joinLobbyMenu, lobbyMenu, gameScreen];
 
@@ -157,7 +164,7 @@ const mockLobby = {
         },
         {
             id: "player-3",
-            name: "Rasmus",
+            name: "Ramses",
             color: "#6c52e0",
             isReady: true,
         },
@@ -184,7 +191,7 @@ mainMenu.onStats(() => {
 });
 
 mainMenu.onSettings(() => {
-    console.log("Settings opened");
+    settingsModal.show();
 });
 
 // ===== Lobby menu events =====
@@ -248,7 +255,7 @@ pauseMenuModal.onLeaveGame(() => {
 });
 
 pauseMenuModal.onOpenSettings(() => {
-    console.log("open settings");
+    settingsModal.show();
 });
 
 // ===== App start =====
@@ -257,6 +264,7 @@ pauseMenuModal.enableEscapeToggle();
 chatBox.hide();
 showScreen(mainMenu);
 chatToggle.hidden = false;
+setupSettings(settingsModal);
 
 const game = new GameLoop();
 
