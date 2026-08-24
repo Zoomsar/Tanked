@@ -210,7 +210,7 @@ export class LobbyMenu extends Menu {
         this.maxPlayersSelect.addEventListener("change", (event) => {
             const maxPlayers = Number(this.maxPlayersSelect.value);
             if (maxPlayers < this.lobby.players.length) {
-                this.maxPlayersCallback.value = this.lobby.maxPlayers;
+                this.maxPlayersSelect.value = this.lobby.maxPlayers;
                 return;
             }
             this.maxPlayersCallback?.(maxPlayers);
