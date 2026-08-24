@@ -188,7 +188,6 @@ export class LobbyMenu extends Menu {
             }
 
             playerSlot.style.setProperty("--player-color", colorInput.value);
-            this.colorChangeCallback?.(colorInput.value);
         });
 
         this.element.addEventListener("change", (event) => {
@@ -200,7 +199,7 @@ export class LobbyMenu extends Menu {
                 return;
             }
 
-            // todo: add send ChangeColor
+            this.colorChangeCallback?.(colorInput.value);
         });
     }
 
