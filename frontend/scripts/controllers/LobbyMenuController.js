@@ -8,12 +8,7 @@ export class LobbyMenuController {
 
         this.lobbyMenu.onToggleReady((isReady) => {
             // @ts-ignore
-            this.socketClient.setLobbyPlayerReady(isReady); 
-        });
-
-        this.lobbyMenu.onColorChange((color) => {
-            // @ts-ignore
-            this.socketClient.setLobbyPlayerColor(color);
+            this.socketClient.setLobbyPlayerReady(isReady);
         });
 
         // @ts-ignore
