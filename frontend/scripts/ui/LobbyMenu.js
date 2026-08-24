@@ -16,9 +16,10 @@ export class LobbyMenu extends Menu {
 
         this.playersCountElement = element.querySelector(".lobby-player-count");
 
-        this.copyCodeButtons = [
-            ...element.querySelectorAll(`[data-action="copy-code"]`),
-        ];
+        this.copyCodeButton = element.querySelector(
+            `[data-action="copy-code"]`,
+        );
+        this.copyStatusTimer = null;
 
         this.hostLabel = this.element.querySelector(".lobby-host-label");
         this.startGameButton = this.element.querySelector(
@@ -217,15 +218,32 @@ export class LobbyMenu extends Menu {
     }
 
     addCopyListener() {
-        this.copyCodeButtons.forEach((button) => {
-            button.addEventListener("click", async () => {
-                try {
-                    await navigator.clipboard.writeText(this.lobbyCode);
-                } catch (error) {
-                    console.error("Failed to copy lobby code:", error);
-                }
-            });
+        this.copyCodeButton.addEventListener("click", async () => {
+            let text;
+            let className;
+            let duration;
+            try {
+                await navigator.clipboard.writeText(this.lobbyCode);
+                text = "Copied";
+                className = "copied";
+                duration = 1500;
+            } catch (error) {
+                console.error("Failed to copy lobby code:", error);
+                text = "Copy failed";
+                className = "copy-error";
+                duration = 2000;
+            }
+            this.showCopyStatus(text, className, duration);
         });
+    }
+
+    async showCopyStatus(text, className, duration) {
+        this.copyCodeButton.textContent = text;
+        this.copyCodeButton.classList.add(className);
+        setTimeout(() => {
+            this.copyCodeButton.textContent = "Copy";
+            this.copyCodeButton.classList.remove(className);
+        }, duration);
     }
 
     onBackToMain(callback) {
