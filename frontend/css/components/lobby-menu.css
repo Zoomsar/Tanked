@@ -324,7 +324,7 @@
     -webkit-appearance: none;
     -moz-appearance: none;
     text-indent: 0.01px;
-    text-overflow: '';
+    text-overflow: "";
 }
 
 .lobby-start-area {
@@ -359,7 +359,7 @@
     position: absolute;
     top: 2px;
     left: 50%;
-    transform: translateX(-50%) ;
+    transform: translateX(-50%);
     color: var(--color-text-muted);
     font-size: 0.9rem;
 }

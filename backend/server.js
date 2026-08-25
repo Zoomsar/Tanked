@@ -242,7 +242,7 @@ setInterval(() => {
             0,
             bullet.ownerArmTime - GAME_CONSTANTS.SERVER.DELTA_TIME,
         );
-        
+
         // bullet hit tank logic
         let removedByHit = false;
 
