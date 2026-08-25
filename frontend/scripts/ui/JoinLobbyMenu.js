@@ -51,7 +51,7 @@ export class JoinLobbyMenu extends Menu {
         this.backCallback = null;
 
         this.addJoinLobbyListener();
-        this.addSubmitListener();
+        this.addCodeListeners();
         this.addBackListener();
         this.addRefreshListener();
         this.addDisplayLobbiesListeners();
@@ -265,7 +265,7 @@ export class JoinLobbyMenu extends Menu {
         });
     }
 
-    addSubmitListener() {
+    addCodeListeners() {
         this.joinByCodeForm.addEventListener("submit", (event) => {
             event.preventDefault();
 
@@ -280,6 +280,13 @@ export class JoinLobbyMenu extends Menu {
             this.applyCodeError("");
 
             this.joinByCodeCallback?.(code);
+        });
+
+        this.codeInput.addEventListener("input", () => {
+            const code = this.codeInput.value.trim().toUpperCase();
+            if (code === "") {
+                this.applyCodeError("");
+            }
         });
     }
 
