@@ -1,0 +1,316 @@
+import { Menu } from "./Menu.js";
+
+export class LobbyMenu extends Menu {
+    /**
+     * @param {HTMLElement} element
+     */
+    constructor(element) {
+        super(element);
+
+        this.lobbyCodeElement = element.querySelector(`[data-lobby-code]`);
+        this.lobbyCode = "";
+
+        this.lobby = null;
+
+        this.currentPlayerId = null;
+
+        this.playersCountElement = element.querySelector(".lobby-player-count");
+
+        this.copyCodeButton = element.querySelector(
+            `[data-action="copy-code"]`,
+        );
+        this.copyStatusTimer = null;
+
+        this.hostLabel = this.element.querySelector(".lobby-host-label");
+        this.startGameButton = this.element.querySelector(
+            `[data-action="start-game"]`,
+        );
+        this.startHint = this.element.querySelector(".lobby-start-hint");
+
+        this.maxPlayersSelect = /** @type {HTMLSelectElement} */ (
+            element.querySelector(`[data-setting="max-players"]`)
+        );
+
+        this.backButton = element.querySelector(`[data-action="back"]`);
+        this.leaveButton = element.querySelector(`[data-action="leave"]`);
+
+        this.toggleReadyCallback = null;
+        this.maxPlayersCallback = null;
+        this.startGameCallback = null;
+
+        this.addControlsListeners();
+        this.addCopyListener();
+        this.addStartGameListener();
+    }
+
+    applyLobby(lobby, currentPlayerId) {
+        this.lobby = lobby;
+        this.currentPlayerId = currentPlayerId;
+        this.maxPlayersSelect.value = String(lobby.maxPlayers);
+        const isHost = lobby.hostId === currentPlayerId;
+
+        this.applyLobbyCode(lobby.code);
+        this.applyHostState(isHost);
+        this.applyStartState(isHost);
+        this.applyPlayers(lobby.players ?? [], lobby.maxPlayers);
+    }
+
+    applyLobbyCode(code) {
+        this.lobbyCode = String(code);
+        this.lobbyCodeElement.textContent = this.lobbyCode;
+    }
+
+    applyHostState(isHost) {
+        const settingsSelectors =
+            this.element.querySelectorAll("[data-setting]");
+
+        settingsSelectors.forEach((select) => {
+            select.disabled = !isHost;
+        });
+
+        if (isHost) {
+            this.hostLabel.textContent = "You are the host";
+        } else {
+            this.hostLabel.textContent = "Waiting for host";
+        }
+    }
+
+    isLobbyReadyToStart() {
+        const playersCount = this.lobby.players.length;
+        const maxPlayers = this.lobby.maxPlayers;
+
+        const areSlotsFilled = playersCount === maxPlayers;
+
+        const arePlayersReady =
+            this.lobby.players.length >= 2 &&
+            this.lobby.players.every((player) => player.isReady);
+
+        return arePlayersReady && areSlotsFilled;
+    }
+
+    applyStartState(isHost) {
+        const canStart = this.isLobbyReadyToStart();
+        if (!isHost) {
+            this.startGameButton.disabled = true;
+            this.startHint.hidden = false;
+            this.startHint.textContent = "Only the host can start the game";
+        } else if (!canStart) {
+            this.startGameButton.disabled = true;
+            this.startHint.hidden = false;
+            this.startHint.textContent = "All players have to be ready";
+        } else {
+            this.startGameButton.disabled = false;
+            this.startHint.hidden = true;
+        }
+    }
+
+    renderPlayerControls(controls, player, isCurrentPlayer) {
+        if (isCurrentPlayer) {
+            controls.innerHTML = `
+            <button
+                type="button"
+                class="lobby-ready-button ${player.isReady ? "ready" : ""}"
+                data-action="toggle-ready"
+            >
+                ${player.isReady ? "Ready" : "Not ready"}
+            </button>
+            `;
+        } else {
+            controls.innerHTML = `
+            <span class="lobby-player-ready">${player.isReady ? "Ready" : "Not ready"}</span>
+            `;
+        }
+    }
+
+    fillPlayerInfo(player, index) {
+        const playerSlot = this.element.querySelector(
+            `[data-player-slot="${index + 1}"]`,
+        );
+
+        if (!playerSlot) {
+            throw new Error(`Player slot ${index + 1} not found`);
+        }
+
+        const controls = playerSlot.querySelector("[data-player-controls]");
+
+        if (!controls) {
+            throw new Error("Controls section not found");
+        }
+
+        const isCurrentPlayer = player.id === this.currentPlayerId;
+
+        playerSlot.style.setProperty("--player-color", player.color);
+        playerSlot.classList.add("occupied");
+
+        const lobbyPlayerInfo = playerSlot.querySelector(".lobby-player-info");
+        lobbyPlayerInfo.hidden = false;
+
+        const lobbyPlayerEmpty = playerSlot.querySelector(
+            ".lobby-player-empty",
+        );
+        lobbyPlayerEmpty.hidden = true;
+
+        playerSlot.classList.toggle("current-player", isCurrentPlayer);
+
+        const lobbyPlayerTank = playerSlot.querySelector(".lobby-player-tank");
+        lobbyPlayerTank.classList.remove("empty");
+
+        const playerNameElement =
+            playerSlot.querySelector(".lobby-player-name");
+        playerNameElement.textContent = player.name;
+
+        const playerRoleElement =
+            playerSlot.querySelector(".lobby-player-role");
+        playerRoleElement.textContent =
+            player.id === this.lobby.hostId ? "Host" : "Player";
+
+        this.renderPlayerControls(controls, player, isCurrentPlayer);
+    }
+
+    createPlayerSlot(slotNumber) {
+        const playerSlot = document.createElement("div");
+
+        playerSlot.className = "lobby-player-slot";
+        playerSlot.dataset.playerSlot = String(slotNumber);
+
+        playerSlot.innerHTML = `
+        <span class="lobby-player-number">${slotNumber}</span>
+
+        <div class="lobby-player-tank empty" aria-hidden="true">
+            <div class="lobby-player-tank-image"></div>
+        </div>
+
+        <div class="lobby-player-info" hidden>
+            <span class="lobby-player-name"></span>
+            <span class="lobby-player-role"></span>
+        </div>
+
+        <span class="lobby-player-empty">
+            Waiting for player...
+        </span>
+
+        <div
+            data-player-controls
+            class="lobby-player-controls"
+        >
+            <span class="lobby-player-status"></span>
+        </div>
+    `;
+
+        return playerSlot;
+    }
+
+    renderPlayerSlots(maxPlayers) {
+        const playerList = this.element.querySelector(".lobby-player-list");
+        const fragment = document.createDocumentFragment();
+
+        for (let slotIndex = 0; slotIndex < maxPlayers; slotIndex++) {
+            const slotNumber = slotIndex + 1;
+            const playerSlot = this.createPlayerSlot(slotNumber);
+
+            fragment.append(playerSlot);
+        }
+
+        playerList.replaceChildren(fragment);
+    }
+
+    applyPlayers(players, maxPlayers) {
+        this.playersCountElement.textContent = `${players.length}/${maxPlayers}`;
+        this.renderPlayerSlots(maxPlayers);
+        players.forEach((player, index) => {
+            this.fillPlayerInfo(player, index);
+        });
+    }
+
+    addControlsListeners() {
+        this.element.addEventListener("click", (event) => {
+            const readyButton = event.target.closest(
+                `[data-action="toggle-ready"]`,
+            );
+
+            if (readyButton) {
+                const nextReadyState = !readyButton.classList.contains("ready");
+
+                this.toggleReadyCallback?.(nextReadyState);
+            }
+        });
+
+        this.maxPlayersSelect.addEventListener("change", (event) => {
+            const maxPlayers = Number(this.maxPlayersSelect.value);
+            if (maxPlayers < this.lobby.players.length) {
+                this.maxPlayersSelect.value = this.lobby.maxPlayers;
+                return;
+            }
+            this.maxPlayersCallback?.(maxPlayers);
+        });
+    }
+
+    addCopyListener() {
+        this.copyCodeButton.addEventListener("click", async () => {
+            let text;
+            let className;
+            let duration;
+            try {
+                await navigator.clipboard.writeText(this.lobbyCode);
+                text = "Copied!";
+                className = "copied";
+                duration = 1500;
+            } catch (error) {
+                console.error("Failed to copy lobby code:", error);
+                text = "Copy failed";
+                className = "copy-error";
+                duration = 2000;
+            }
+            this.showCopyStatus(text, className, duration);
+        });
+    }
+
+    addStartGameListener() {
+        this.startGameButton.addEventListener("click", () => {
+            const isButtonActive = !this.startGameButton.disabled;
+
+            if (!isButtonActive) {
+                return;
+            }
+
+            this.startGameCallback?.();
+        });
+    }
+
+    showCopyStatus(text, className, duration) {
+        this.copyCodeButton.classList.remove("copied");
+        this.copyCodeButton.classList.remove("copy-error");
+
+        this.copyCodeButton.textContent = text;
+        this.copyCodeButton.classList.add(className);
+        if (this.copyStatusTimer) {
+            clearTimeout(this.copyStatusTimer);
+        }
+        this.copyStatusTimer = setTimeout(() => {
+            this.copyCodeButton.textContent = "Copy";
+            this.copyCodeButton.classList.remove(className);
+        }, duration);
+        this.copyStatusTimer = null;
+    }
+
+    onBackToMain(callback) {
+        this.backButton.addEventListener("click", callback);
+    }
+
+    onToggleReady(callback) {
+        this.toggleReadyCallback = callback;
+    }
+
+    onMaxPlayersChange(callback) {
+        this.maxPlayersCallback = callback;
+    }
+
+    onStartGame(callback) {
+        this.startGameCallback = callback;
+    }
+
+    // todo: Add in memory which menu was previous
+    onLeave(callback) {
+        this.leaveButton.addEventListener("click", callback);
+    }
+}

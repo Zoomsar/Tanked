@@ -1,6 +1,6 @@
 import { AuthController } from "./controllers/AuthController.js";
 import { AuthModal } from "./ui/AuthModal.js";
-import { CreateLobbyMenu } from "./ui/CreateLobbyMenu.js";
+import { LobbyMenu } from "./ui/LobbyMenu.js";
 import { JoinLobbyMenu } from "./ui/JoinLobbyMenu.js";
 import { MainMenu } from "./ui/MainMenu.js";
 import { ChatBox } from "./ui/ChatBox.js";
@@ -27,7 +27,7 @@ if (!(app instanceof HTMLElement)) {
 const parts = await Promise.all([
     loadHtml("/html/game.html"),
     loadHtml("/html/main-menu.html"),
-    loadHtml("/html/create-lobby-menu.html"),
+    loadHtml("/html/lobby-menu.html"),
     loadHtml("/html/join-lobby-menu.html"),
     loadHtml("/html/auth-modal.html"),
     loadHtml("/html/pause-menu.html"),
@@ -47,9 +47,7 @@ if (!(mainMenuOpener instanceof HTMLButtonElement)) {
     throw new Error("Main menu button not found");
 }
 
-const createLobbyMenu = new CreateLobbyMenu(
-    document.querySelector("#create-lobby-menu"),
-);
+const lobbyMenu = new LobbyMenu(document.querySelector("#create-lobby-menu"));
 
 const joinLobbyMenu = new JoinLobbyMenu(
     document.querySelector("#join-lobby-menu"),
@@ -86,7 +84,7 @@ const settingsModal = new SettingsModal(
     document.querySelector("#settings-modal"),
 );
 
-const screens = [mainMenu, joinLobbyMenu, createLobbyMenu, gameScreen];
+const screens = [mainMenu, joinLobbyMenu, lobbyMenu, gameScreen];
 
 function showScreen(screen) {
     screens.forEach((screen) => {
@@ -147,8 +145,35 @@ const tankController = new TankController(
 
 // ===== Main menu events =====
 
+const mockLobby = {
+    code: "ABC123",
+    hostId: "player-1",
+    maxPlayers: 4,
+    players: [
+        {
+            id: "player-1",
+            name: "Ilja",
+            color: "#2ecc5f",
+            isReady: false,
+        },
+        {
+            id: "player-2",
+            name: "Ramses",
+            color: "#e05252",
+            isReady: true,
+        },
+        {
+            id: "player-3",
+            name: "Ramses",
+            color: "#6c52e0",
+            isReady: true,
+        },
+    ],
+};
+
 mainMenu.onCreateLobby(() => {
-    showScreen(createLobbyMenu);
+    lobbyMenu.applyLobby(mockLobby, "player-1");
+    showScreen(lobbyMenu);
 });
 
 mainMenu.onJoinLobby(() => {
@@ -169,13 +194,26 @@ mainMenu.onSettings(() => {
     settingsModal.show();
 });
 
-// ===== Create lobby menu events =====
+// ===== Lobby menu events =====
 
-createLobbyMenu.onCreate(() => {
-    console.log("Created");
+const mockCurrentPlayerId = "player-1";
+lobbyMenu.onMaxPlayersChange((maxPlayers) => {
+    mockLobby.maxPlayers = maxPlayers;
+    lobbyMenu.applyLobby(mockLobby, mockCurrentPlayerId);
 });
 
-createLobbyMenu.onBack(() => {
+lobbyMenu.onToggleReady((isReady) => {
+    const currentPlayerId = lobbyMenu.currentPlayerId;
+    mockLobby.players.find((player) => player.id === currentPlayerId).isReady =
+        isReady;
+    lobbyMenu.applyLobby(mockLobby, currentPlayerId);
+});
+
+lobbyMenu.onStartGame(() => {
+    console.log("Game started");
+});
+
+lobbyMenu.onBackToMain(() => {
     showScreen(mainMenu);
 });
 
