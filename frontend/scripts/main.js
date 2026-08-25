@@ -9,6 +9,7 @@ import { PauseMenuModal } from "./ui/PauseMenuModal.js";
 import { GameScreen } from "./ui/gameScreen/GameScreen.js";
 import { GameController } from "./controllers/GameController.js";
 import { TankController } from "./controllers/TankController.js";
+import { LobbyMenuController } from "./controllers/LobbyMenuController.js";
 import { InputHandler } from "./inputs/InputHandler.js";
 import { Tank } from "../../shared/game/Tank.js";
 import { GameLoop } from "../core/GameLoop.js";
@@ -143,6 +144,12 @@ const tankController = new TankController(
     socketClient,
 );
 
+const lobbyMenuController = new LobbyMenuController(
+    lobbyMenu,
+    socketClient,
+    () => showScreen(mainMenu),
+);
+
 // ===== Main menu events =====
 
 const mockLobby = {
@@ -172,13 +179,11 @@ mainMenu.onCreateLobby(async () => {
     mockLobby.players[0].name =
         authController.currentUser?.username ?? mockLobby.players[0].name;
 
-    const { code } = await socketClient.createLobby({
-        hostName: mockLobby.players[0].name,
-        maxPlayers: mockLobby.maxPlayers,
-    });
-
-    mockLobby.code = code;
-    lobbyMenu.applyLobby(mockLobby, "player-1");
+    await lobbyMenuController.createLobby(
+        mockLobby,
+        mockLobby.players[0].name,
+        "player-1",
+    );
     showScreen(lobbyMenu);
 });
 
@@ -203,34 +208,6 @@ mainMenu.onStats(() => {
 
 mainMenu.onSettings(() => {
     settingsModal.show();
-});
-
-// ===== Lobby menu events =====
-
-const mockCurrentPlayerId = "player-1";
-lobbyMenu.onMaxPlayersChange((maxPlayers) => {
-    mockLobby.maxPlayers = maxPlayers;
-    lobbyMenu.applyLobby(mockLobby, mockCurrentPlayerId);
-});
-
-lobbyMenu.onToggleReady((isReady) => {
-    const currentPlayerId = lobbyMenu.currentPlayerId;
-    mockLobby.players.find((player) => player.id === currentPlayerId).isReady =
-        isReady;
-    lobbyMenu.applyLobby(mockLobby, currentPlayerId);
-});
-
-lobbyMenu.onStartGame(() => {
-    console.log("Game started");
-});
-
-lobbyMenu.onBackToMain(() => {
-    showScreen(mainMenu);
-});
-
-lobbyMenu.onLeave(() => {
-    socketClient.leaveLobby();
-    showScreen(mainMenu);
 });
 
 // ===== Join lobby menu events =====
