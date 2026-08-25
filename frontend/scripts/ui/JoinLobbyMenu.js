@@ -11,9 +11,6 @@ export class JoinLobbyMenu extends Menu {
         this.refreshButton = /** @type {HTMLButtonElement} */ (
             this.element.querySelector(`[data-action="refresh"]`)
         );
-        this.joinByCodeButton = /** @type {HTMLButtonElement} */ (
-            this.element.querySelector(`[data-action="join-by-code"]`)
-        );
 
         this.lobbiesElement = /** @type {HTMLUListElement} */ (
             this.element.querySelector("[data-lobby-list]")
@@ -24,10 +21,21 @@ export class JoinLobbyMenu extends Menu {
         this.dataLobbyEmpty = this.element.querySelector("[data-lobby-empty]");
         this.dataListHeader = this.element.querySelector("[data-list-header]");
 
+        this.joinByCodeForm = /** @type {HTMLFormElement} */ (
+            this.element.querySelector("[data-lobby-code-form]")
+        );
+        this.codeInput = /** @type {HTMLInputElement} */ (
+            this.element.querySelector("[data-lobby-code]")
+        );
+        
         /** @type {((lobbyId: string) => void) | null} */
         this.joinLobbyCallback = null;
-
+        
+        /** @type {((code: string) => void) | null} */
+        this.joinByCodeCallback = null;
+        
         this.addJoinLobbyListener();
+        this.addSubmitListener();
     }
 
     /**
@@ -150,10 +158,33 @@ export class JoinLobbyMenu extends Menu {
         });
     }
 
+    addSubmitListener() {
+        this.joinByCodeForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+
+            const code = this.codeInput.value.trim().toUpperCase();
+
+            const isCodeValid = code.length === 6;
+
+            if (!isCodeValid) {
+                return;
+            }
+
+            this.joinByCodeCallback?.(code);
+        });
+    }
+
     /**
      * @param {(lobbyId: string) => void} callback
      */
     onJoinLobby(callback) {
         this.joinLobbyCallback = callback;
+    }
+
+    /**
+     * @param {(code: string) => void} callback
+     */
+    onJoinByCode(callback) {
+        this.joinByCodeCallback = callback;
     }
 }
