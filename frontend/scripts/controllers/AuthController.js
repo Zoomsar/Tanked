@@ -96,4 +96,8 @@ export class AuthController {
     updateAuthButtonText() {
         this.authButton.textContent = this.currentUser ? "logout" : "login";
     }
+
+    isLoggedIn() {
+        return Boolean(this.currentUser);
+    }
 }
