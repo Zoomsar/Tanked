@@ -16,6 +16,7 @@ export class JoinLobbyMenu extends Menu {
             this.element.querySelector("[data-lobby-list]")
         );
         this.lobbies = [];
+        this.showedLobbies = [];
 
         this.dataLobbyCount = this.element.querySelector("[data-lobby-count]");
         this.dataLobbyEmpty = this.element.querySelector("[data-lobby-empty]");
@@ -26,6 +27,9 @@ export class JoinLobbyMenu extends Menu {
         );
         this.codeInput = /** @type {HTMLInputElement} */ (
             this.element.querySelector("[data-lobby-code]")
+        );
+        this.searchLobbyInput = /** @type {HTMLInputElement} */ (
+            this.element.querySelector("[data-lobby-search]")
         );
 
         /** @type {((lobbyId: string) => void) | null} */
@@ -44,17 +48,22 @@ export class JoinLobbyMenu extends Menu {
         this.addSubmitListener();
         this.addBackListener();
         this.addRefreshListener();
+        this.addSearchLobbyListener();
     }
 
     /**
      * @param {Array} lobbies
      */
     applyLobbies(lobbies) {
-        this.lobbiesCount = lobbies.length;
         this.lobbies = lobbies;
+        this.applySearchFilter();
+    }
+
+    renderLobbies() {
+        this.lobbiesCount = this.showedLobbies.length;
         this.updateLobbyCount();
         const fragment = document.createDocumentFragment();
-        lobbies.forEach((lobby) => {
+        this.showedLobbies.forEach((lobby) => {
             const lobbyElement = this.createLobbyItem(lobby);
             fragment.appendChild(lobbyElement);
         });
@@ -117,6 +126,19 @@ export class JoinLobbyMenu extends Menu {
             joinButton.textContent = "Full";
             joinButton.classList.add("join-button-full");
         }
+    }
+
+    applySearchFilter() {
+        const query = this.searchLobbyInput.value.trim().toLowerCase();
+
+        this.showedLobbies = this.lobbies.filter((lobby) => {
+            return (
+                lobby.name.toLowerCase().includes(query) ||
+                lobby.host.toLowerCase().includes(query)
+            );
+        });
+
+        this.renderLobbies();
     }
 
     updateLobbyCount() {
@@ -193,6 +215,12 @@ export class JoinLobbyMenu extends Menu {
     addRefreshListener() {
         this.refreshButton.addEventListener("click", () => {
             this.refreshCallback?.();
+        });
+    }
+
+    addSearchLobbyListener() {
+        this.searchLobbyInput.addEventListener("input", (event) => {
+            this.applySearchFilter();
         });
     }
 
