@@ -160,6 +160,11 @@ const mockLobby = {
 };
 
 mainMenu.onCreateLobby(() => {
+    if (!authController.isLoggedIn()) {
+        authModal.show();
+        return;
+    }
+
     mockLobby.players[0].name =
         authController.currentUser?.username ?? mockLobby.players[0].name;
     lobbyMenu.applyLobby(mockLobby, "player-1");
@@ -167,6 +172,11 @@ mainMenu.onCreateLobby(() => {
 });
 
 mainMenu.onJoinLobby(() => {
+    if (!authController.isLoggedIn()) {
+        authModal.show();
+        return;
+    }
+
     showScreen(joinLobbyMenu);
 });
 
