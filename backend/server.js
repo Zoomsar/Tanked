@@ -24,6 +24,8 @@ const TICK_RATE = GAME_CONSTANTS.SERVER.TICK_RATE;
 const TICK_RATE_MS = GAME_CONSTANTS.SERVER.TICK_INTERVAL_MS;
 const spawnSlots = Array(GAME_CONSTANTS.PLAYERS.MAX_PLAYERS).fill(null);
 const socketToSlot = new Map();
+const lobbies = new Map();
+const hostedLobbyBySocket = new Map();
 
 const SPAWN_POINTS = [
     { x: 0, y: 0 },
@@ -56,6 +58,10 @@ function broadcastPlayers() {
 
 function broadcastBullets() {
     io.emit("bullets-updated", Array.from(bullets.values()));
+}
+
+function broadcastLobbies() {
+    io.emit("lobbies-updated", Array.from(lobbies.values()));
 }
 
 function bulletHitsTank(bullet, tank) {
@@ -92,6 +98,27 @@ function releaseSpawnSlot(socketId) {
 
 // Socket
 io.on("connection", (socket) => {
+    function generateLobbyCode(length = 6) {
+        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        let code;
+        do {
+            code = Array.from(
+                { length },
+                () => chars[Math.floor(Math.random() * chars.length)],
+            ).join("");
+        } while (lobbies.has(code));
+        return code;
+    }
+
+    function removeHostedLobby(socketId) {
+        const hostedCode = hostedLobbyBySocket.get(socketId);
+        if (hostedCode) {
+            lobbies.delete(hostedCode);
+            hostedLobbyBySocket.delete(socketId);
+            broadcastLobbies();
+        }
+    }
+
     const slot = allocateSpawnSlot(socket.id);
 
     if (slot === -1) {
@@ -187,6 +214,39 @@ io.on("connection", (socket) => {
         });
     });
 
+    socket.on("create-lobby", ({ hostName, maxPlayers }, callback) => {
+        const existingCode = hostedLobbyBySocket.get(socket.id);
+
+        if (existingCode && lobbies.has(existingCode)) {
+            const existingLobby = lobbies.get(existingCode);
+            existingLobby.host = hostName;
+            existingLobby.name = `${hostName}'s Lobby`;
+            existingLobby.maxPlayers = maxPlayers;
+
+            broadcastLobbies();
+            callback({ code: existingCode });
+            return;
+        }
+
+        const code = generateLobbyCode();
+
+        lobbies.set(code, {
+            id: code,
+            name: `${hostName}'s Lobby`,
+            host: hostName,
+            mode: "Teams",
+            map: "Random",
+            players: [socket.id],
+            maxPlayers,
+        });
+        hostedLobbyBySocket.set(socket.id, code);
+
+        broadcastLobbies();
+        callback({ code });
+    });
+
+    socket.on("leave-lobby", () => removeHostedLobby(socket.id));
+
     socket.on("disconnect", () => {
         players.delete(socket.id);
 
@@ -199,6 +259,15 @@ io.on("connection", (socket) => {
                 bullets.delete(id);
             }
         }
+
+        const hostedCode = hostedLobbyBySocket.get(socket.id);
+        if (hostedCode) {
+            lobbies.delete(hostedCode);
+            hostedLobbyBySocket.delete(socket.id);
+            broadcastLobbies();
+        }
+
+        removeHostedLobby(socket.id);
     });
 });
 
