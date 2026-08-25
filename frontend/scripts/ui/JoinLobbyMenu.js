@@ -225,13 +225,20 @@ export class JoinLobbyMenu extends Menu {
     }
 
     applyCodeError(message) {
-        const codeErrorElement = this.joinByCodeForm.querySelector(
+        const errorElement = this.joinByCodeForm?.querySelector(
             ".join-lobby-code-error",
         );
-        if (!(codeErrorElement instanceof HTMLSpanElement)) {
-            throw new Error("error element not found");
+
+        if (!this.joinByCodeForm) {
+            console.warn("Join by code form not found");
+            return;
         }
-        codeErrorElement.hidden = message === "";
-        codeErrorElement.textContent = message;
+
+        if (!(errorElement instanceof HTMLSpanElement)) {
+            console.warn("Code error element not found");
+            return;
+        }
+        errorElement.hidden = message === "";
+        errorElement.textContent = message;
     }
 }
