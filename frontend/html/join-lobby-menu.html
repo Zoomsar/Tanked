@@ -29,8 +29,15 @@
                     autocomplete="off"
                     data-lobby-code
                 />
-
-                <button type="submit" data-action="join-by-code">Join by code</button>
+                <span
+                    class="join-lobby-code-error"
+                    aria-live="polite"
+                    data-lobby-code-error
+                    hidden
+                ></span>
+                <button type="submit" data-action="join-by-code">
+                    Join by code
+                </button>
             </form>
         </section>
 

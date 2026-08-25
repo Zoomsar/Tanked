@@ -27,13 +27,13 @@ export class JoinLobbyMenu extends Menu {
         this.codeInput = /** @type {HTMLInputElement} */ (
             this.element.querySelector("[data-lobby-code]")
         );
-        
+
         /** @type {((lobbyId: string) => void) | null} */
         this.joinLobbyCallback = null;
-        
+
         /** @type {((code: string) => void) | null} */
         this.joinByCodeCallback = null;
-        
+
         this.addJoinLobbyListener();
         this.addSubmitListener();
     }
@@ -167,8 +167,10 @@ export class JoinLobbyMenu extends Menu {
             const isCodeValid = code.length === 6;
 
             if (!isCodeValid) {
+                this.applyCodeError("Lobby code must be 6 characters");
                 return;
             }
+            this.applyCodeError("");
 
             this.joinByCodeCallback?.(code);
         });
@@ -186,5 +188,16 @@ export class JoinLobbyMenu extends Menu {
      */
     onJoinByCode(callback) {
         this.joinByCodeCallback = callback;
+    }
+
+    applyCodeError(message) {
+        const codeErrorElement = this.joinByCodeForm.querySelector(
+            ".join-lobby-code-error",
+        );
+        if (!(codeErrorElement instanceof HTMLSpanElement)) {
+            throw new Error("error element not found");
+        }
+        codeErrorElement.hidden = message === "";
+        codeErrorElement.textContent = message;
     }
 }
