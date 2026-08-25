@@ -31,6 +31,12 @@ export class JoinLobbyMenu extends Menu {
         this.searchLobbyInput = /** @type {HTMLInputElement} */ (
             this.element.querySelector("[data-lobby-search]")
         );
+        this.gameModeFilterSelect = /** @type {HTMLSelectElement} */ (
+            this.element.querySelector("[data-lobby-mode-filter]")
+        );
+        this.sortLobbySelect = /** @type {HTMLSelectElement} */ (
+            this.element.querySelector("[data-lobby-sort]")
+        );
 
         /** @type {((lobbyId: string) => void) | null} */
         this.joinLobbyCallback = null;
@@ -48,7 +54,7 @@ export class JoinLobbyMenu extends Menu {
         this.addSubmitListener();
         this.addBackListener();
         this.addRefreshListener();
-        this.addSearchLobbyListener();
+        this.addDisplayLobbiesListeners();
     }
 
     /**
@@ -56,7 +62,7 @@ export class JoinLobbyMenu extends Menu {
      */
     applyLobbies(lobbies) {
         this.lobbies = lobbies;
-        this.applySearchFilter();
+        this.updateDisplayedLobbies();
     }
 
     renderLobbies() {
@@ -128,16 +134,51 @@ export class JoinLobbyMenu extends Menu {
         }
     }
 
-    applySearchFilter() {
+    applySearchFilter(lobbies) {
         const query = this.searchLobbyInput.value.trim().toLowerCase();
 
-        this.showedLobbies = this.lobbies.filter((lobby) => {
+        return lobbies.filter((lobby) => {
             return (
                 lobby.name.toLowerCase().includes(query) ||
                 lobby.host.toLowerCase().includes(query)
             );
         });
+    }
 
+    applyGameModeFilter(lobbies) {
+        const query = this.gameModeFilterSelect.value;
+        switch (query) {
+            case "all":
+                return lobbies;
+            case "ffa":
+                return lobbies.filter((lobby) => {
+                    return lobby.mode === "ffa";
+                });
+            case "teams":
+                return lobbies.filter((lobby) => {
+                    return lobby.mode === "teams";
+                });
+            default:
+                return lobbies;
+        }
+    }
+
+    applySort(lobbies) {
+        const query = this.sortLobbySelect.value;
+        //todo: Which sort options?
+        return lobbies;
+    }
+
+    updateDisplayedLobbies() {
+        let result = this.lobbies;
+
+        result = this.applySearchFilter(result);
+
+        result = this.applyGameModeFilter(result);
+
+        result = this.applySort(result);
+
+        this.showedLobbies = result;
         this.renderLobbies();
     }
 
@@ -218,9 +259,15 @@ export class JoinLobbyMenu extends Menu {
         });
     }
 
-    addSearchLobbyListener() {
-        this.searchLobbyInput.addEventListener("input", (event) => {
-            this.applySearchFilter();
+    addDisplayLobbiesListeners() {
+        this.searchLobbyInput.addEventListener("input", () => {
+            this.updateDisplayedLobbies();
+        });
+        this.gameModeFilterSelect.addEventListener("change", () => {
+            this.updateDisplayedLobbies();
+        });
+        this.sortLobbySelect.addEventListener("change", () => {
+            this.updateDisplayedLobbies();
         });
     }
 
