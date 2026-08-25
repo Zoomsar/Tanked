@@ -22,23 +22,25 @@
             </div>
 
             <form data-lobby-code-form>
-                <input
-                    type="text"
-                    placeholder="ABC123"
-                    maxlength="6"
-                    autocomplete="off"
-                    spellcheck="false"
-                    aria-label="Lobby code"
-                    aria-describedby="join-lobby-code-error"
-                    data-lobby-code
-                />
-                <span
-                    id="join-lobby-code-error"
-                    class="join-lobby-code-error"
-                    aria-live="polite"
-                    data-lobby-code-error
-                    hidden
-                ></span>
+                <div class="join-lobby-code-field">
+                    <input
+                        type="text"
+                        placeholder="ABC123"
+                        maxlength="6"
+                        autocomplete="off"
+                        spellcheck="false"
+                        aria-label="Lobby code"
+                        aria-describedby="join-lobby-code-error"
+                        data-lobby-code
+                    />
+                    <span
+                        id="join-lobby-code-error"
+                        class="join-lobby-code-error"
+                        aria-live="polite"
+                        data-lobby-code-error
+                        hidden
+                    ></span>
+                </div>
                 <button type="submit" data-action="join-by-code">
                     Join by code
                 </button>

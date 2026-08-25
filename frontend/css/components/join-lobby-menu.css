@@ -87,6 +87,11 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--spacing-sm);
+    margin-bottom: 20px;
+}
+
+.join-lobby-code-field {
+    position: relative;
 }
 
 .join-lobby-code input,
@@ -102,6 +107,7 @@
 }
 
 .join-lobby-code input {
+    width: 100%;
     text-transform: uppercase;
     letter-spacing: 0.08em;
 }
@@ -124,7 +130,9 @@
 }
 
 .join-lobby-code-error {
-    grid-column: 1 / -1;
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
     color: var(--color-danger);
     font-size: 0.85rem;
 }
@@ -315,6 +323,8 @@
 
     .join-lobby-code form {
         grid-template-columns: 1fr;
+        row-gap: 28px;
+        margin-bottom: 0;
     }
 
     .join-lobby-code button {
