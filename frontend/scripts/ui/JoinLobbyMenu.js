@@ -34,8 +34,16 @@ export class JoinLobbyMenu extends Menu {
         /** @type {((code: string) => void) | null} */
         this.joinByCodeCallback = null;
 
+        /** @type {(() => void) | null} */
+        this.refreshCallback = null;
+
+        /** @type {(() => void) | null} */
+        this.backCallback = null;
+
         this.addJoinLobbyListener();
         this.addSubmitListener();
+        this.addBackListener();
+        this.addRefreshListener();
     }
 
     /**
@@ -176,6 +184,18 @@ export class JoinLobbyMenu extends Menu {
         });
     }
 
+    addBackListener() {
+        this.backToMenuButton.addEventListener("click", () => {
+            this.backCallback?.();
+        });
+    }
+
+    addRefreshListener() {
+        this.refreshButton.addEventListener("click", () => {
+            this.refreshCallback?.();
+        });
+    }
+
     /**
      * @param {(lobbyId: string) => void} callback
      */
@@ -188,6 +208,20 @@ export class JoinLobbyMenu extends Menu {
      */
     onJoinByCode(callback) {
         this.joinByCodeCallback = callback;
+    }
+
+    /**
+     * @param {() => void} callback
+     */
+    onBack(callback) {
+        this.backCallback = callback;
+    }
+
+    /**
+     * @param {() => void} callback
+     */
+    onRefresh(callback) {
+        this.refreshCallback = callback;
     }
 
     applyCodeError(message) {
