@@ -34,10 +34,10 @@ export class SettingsModal {
             this.hide();
         });
 
-        this.saveButton.addEventListener("click", () =>{
-            this.saveValues()
-            this.hide()
-        })
+        this.saveButton.addEventListener("click", () => {
+            this.saveValues();
+            this.hide();
+        });
 
         this.discardButton.addEventListener("click", () => {
             this.restoreSavedValues();
@@ -63,8 +63,8 @@ export class SettingsModal {
 
     saveValues() {
         this.settings.forEach((setting) => {
-            setting.saveValue()
-        })
+            setting.saveValue();
+        });
     }
 
     restoreSavedValues() {

@@ -42,4 +42,18 @@ export class SocketClient {
     onBulletsUpdated(callback) {
         this.socket.on("bullets-updated", callback);
     }
+
+    createLobby(lobbyData) {
+        return new Promise((resolve) => {
+            this.socket.emit("create-lobby", lobbyData, resolve);
+        });
+    }
+
+    onLobbiesUpdated(callback) {
+        this.socket.on("lobbies-updated", callback);
+    }
+
+    leaveLobby() {
+        this.socket.emit("leave-lobby");
+    }
 }

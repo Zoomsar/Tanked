@@ -24,7 +24,6 @@
     background-color: rgba(0, 0, 0, 0.6);
 }
 
-
 /* ===== Main layout ===== */
 
 .settings-layout {
@@ -40,7 +39,6 @@
 
     overflow: hidden;
 }
-
 
 /* ===== Header ===== */
 
@@ -62,7 +60,6 @@
     font-size: var(--font-size-2xl);
     font-weight: var(--font-weight-bold);
 }
-
 
 /* ===== Close button ===== */
 
@@ -103,7 +100,6 @@
     transform: none;
 }
 
-
 /* ===== Settings content ===== */
 
 .settings-content {
@@ -113,7 +109,6 @@
 
     padding: 20px 24px;
 }
-
 
 /* ===== Generic setting ===== */
 
@@ -155,7 +150,6 @@
     font-weight: 600;
     letter-spacing: 0.02em;
 }
-
 
 /* ===== Toggle ===== */
 
@@ -227,7 +221,6 @@
     outline: 2px solid var(--color-success);
     outline-offset: 3px;
 }
-
 
 /* ===== Range slider ===== */
 
@@ -310,7 +303,6 @@
     font-variant-numeric: tabular-nums;
 }
 
-
 /* ===== Select ===== */
 
 .select {
@@ -353,7 +345,6 @@
     background-color: var(--color-input-background);
     color: var(--color-input-text);
 }
-
 
 /* ===== Actions ===== */
 
@@ -402,20 +393,17 @@
     transform: none;
 }
 
-
 /* ===== Reset ===== */
 
 .settings-default {
     margin-right: auto;
 }
 
-
 /* ===== Discard ===== */
 
 .settings-discard {
     color: var(--color-text-secondary);
 }
-
 
 /* ===== Save ===== */
 
@@ -432,7 +420,6 @@
     background-color: var(--color-title) !important;
     color: #101510 !important;
 }
-
 
 /* ===== Responsive ===== */
 

@@ -152,31 +152,42 @@ const mockLobby = {
     players: [
         {
             id: "player-1",
-            name: "Ilja",
+            name: "Guest",
             color: "#2ecc5f",
             isReady: false,
-        },
-        {
-            id: "player-2",
-            name: "Ramses",
-            color: "#e05252",
-            isReady: true,
-        },
-        {
-            id: "player-3",
-            name: "Ramses",
-            color: "#6c52e0",
-            isReady: true,
         },
     ],
 };
 
-mainMenu.onCreateLobby(() => {
+socketClient.onLobbiesUpdated((lobbies) => {
+    joinLobbyMenu.applyLobbies(lobbies);
+});
+
+mainMenu.onCreateLobby(async () => {
+    if (!authController.isLoggedIn()) {
+        authModal.show();
+        return;
+    }
+
+    mockLobby.players[0].name =
+        authController.currentUser?.username ?? mockLobby.players[0].name;
+
+    const { code } = await socketClient.createLobby({
+        hostName: mockLobby.players[0].name,
+        maxPlayers: mockLobby.maxPlayers,
+    });
+
+    mockLobby.code = code;
     lobbyMenu.applyLobby(mockLobby, "player-1");
     showScreen(lobbyMenu);
 });
 
 mainMenu.onJoinLobby(() => {
+    if (!authController.isLoggedIn()) {
+        authModal.show();
+        return;
+    }
+
     showScreen(joinLobbyMenu);
 });
 
@@ -217,11 +228,16 @@ lobbyMenu.onBackToMain(() => {
     showScreen(mainMenu);
 });
 
+lobbyMenu.onLeave(() => {
+    socketClient.leaveLobby();
+    showScreen(mainMenu);
+});
+
 // ===== Join lobby menu events =====
 
 const mockLobbies = [
     {
-        id: 1,
+        id: "1",
         name: "MyLobby",
         host: "Ilja",
         mode: "Teams",
@@ -230,7 +246,7 @@ const mockLobbies = [
         maxPlayers: 4,
     },
     {
-        id: 2,
+        id: "2",
         name: "Lobby",
         host: "Ramses",
         mode: "Teams",
@@ -239,7 +255,7 @@ const mockLobbies = [
         maxPlayers: 6,
     },
     {
-        id: 3,
+        id: "3",
         name: "No one",
         host: "nobody",
         mode: "Teams",
