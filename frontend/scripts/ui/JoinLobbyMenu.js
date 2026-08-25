@@ -61,7 +61,7 @@ export class JoinLobbyMenu extends Menu {
      * @param {Array} lobbies
      */
     applyLobbies(lobbies) {
-        this.lobbies = lobbies;
+        this.lobbies = Array.isArray(lobbies) ? lobbies : [];
         this.updateDisplayedLobbies();
     }
 
@@ -87,9 +87,9 @@ export class JoinLobbyMenu extends Menu {
                     <span class="join-lobby-host"></span>
                 </div>
 
-                <span class="join-lobby-mode"></span>
-                <span class="join-lobby-map"></span>
-                <span class="join-lobby-players"></span>
+                <span class="join-lobby-mode" data-label="Game mode"></span>
+                <span class="join-lobby-map" data-label="Map"></span>
+                <span class="join-lobby-players" data-label="Players"></span>
 
                 <button type="button" data-action="join">
                     Join
@@ -109,6 +109,9 @@ export class JoinLobbyMenu extends Menu {
 
         const lobbyPlayers = lobbyElement.querySelector(".join-lobby-players");
         lobbyPlayers.textContent = this.formatPlayers(lobby);
+
+        const joinButton = lobbyElement.querySelector(`[data-action="join"]`);
+        joinButton.setAttribute("aria-label", `Join ${lobby.name}`);
 
         this.applyFullLobby(lobby, lobbyElement);
 
@@ -147,26 +150,50 @@ export class JoinLobbyMenu extends Menu {
 
     applyGameModeFilter(lobbies) {
         const query = this.gameModeFilterSelect.value;
-        switch (query) {
-            case "all":
-                return lobbies;
-            case "ffa":
-                return lobbies.filter((lobby) => {
-                    return lobby.mode === "ffa";
-                });
-            case "teams":
-                return lobbies.filter((lobby) => {
-                    return lobby.mode === "teams";
-                });
-            default:
-                return lobbies;
+
+        if (query === "all") {
+            return lobbies;
         }
+
+        return lobbies.filter((lobby) => {
+            return this.normalizeGameMode(lobby.mode) === query;
+        });
+    }
+
+    normalizeGameMode(mode) {
+        const normalizedMode = String(mode).trim().toLowerCase();
+
+        if (normalizedMode === "free for all") {
+            return "ffa";
+        }
+
+        return normalizedMode;
     }
 
     applySort(lobbies) {
         const query = this.sortLobbySelect.value;
-        //todo: Which sort options?
-        return lobbies;
+        const sortedLobbies = [...lobbies];
+
+        if (query === "players") {
+            return sortedLobbies.sort((firstLobby, secondLobby) => {
+                return (
+                    secondLobby.players.length - firstLobby.players.length ||
+                    firstLobby.name.localeCompare(secondLobby.name)
+                );
+            });
+        }
+
+        return sortedLobbies.sort((firstLobby, secondLobby) => {
+            const firstAvailableSlots =
+                firstLobby.maxPlayers - firstLobby.players.length;
+            const secondAvailableSlots =
+                secondLobby.maxPlayers - secondLobby.players.length;
+
+            return (
+                secondAvailableSlots - firstAvailableSlots ||
+                firstLobby.name.localeCompare(secondLobby.name)
+            );
+        });
     }
 
     updateDisplayedLobbies() {
@@ -183,17 +210,26 @@ export class JoinLobbyMenu extends Menu {
     }
 
     updateLobbyCount() {
+        const totalLobbyCount = this.lobbies.length;
+
         if (this.lobbiesCount === 0) {
             this.dataLobbyEmpty.hidden = false;
             this.dataListHeader.hidden = true;
+            this.dataLobbyEmpty.textContent =
+                totalLobbyCount === 0
+                    ? "No available lobbies"
+                    : "No lobbies match your filters";
         } else {
             this.dataLobbyEmpty.hidden = true;
             this.dataListHeader.hidden = false;
         }
-        this.dataLobbyCount.textContent =
-            this.lobbiesCount === 1
-                ? "1 open lobby"
-                : `${this.lobbiesCount} open lobbies`;
+
+        if (this.lobbiesCount !== totalLobbyCount) {
+            this.dataLobbyCount.textContent = `${this.lobbiesCount} of ${totalLobbyCount} open lobbies`;
+            return;
+        }
+
+        this.dataLobbyCount.textContent = `${this.lobbiesCount} open ${this.lobbiesCount === 1 ? "lobby" : "lobbies"}`;
     }
 
     isFull(lobby) {
@@ -313,6 +349,8 @@ export class JoinLobbyMenu extends Menu {
             console.warn("Code error element not found");
             return;
         }
+
+        this.codeInput.setAttribute("aria-invalid", String(message !== ""));
         errorElement.hidden = message === "";
         errorElement.textContent = message;
     }

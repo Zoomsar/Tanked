@@ -8,7 +8,7 @@
             <div class="join-lobby-title">
                 <h1>Browse lobbies</h1>
 
-                <span data-lobby-count>0 lobbies</span>
+                <span data-lobby-count aria-live="polite">0 open lobbies</span>
             </div>
 
             <button type="button" data-action="refresh">Refresh</button>
@@ -27,9 +27,13 @@
                     placeholder="ABC123"
                     maxlength="6"
                     autocomplete="off"
+                    spellcheck="false"
+                    aria-label="Lobby code"
+                    aria-describedby="join-lobby-code-error"
                     data-lobby-code
                 />
                 <span
+                    id="join-lobby-code-error"
                     class="join-lobby-code-error"
                     aria-live="polite"
                     data-lobby-code-error
@@ -86,7 +90,12 @@
                 <!-- Lobby rows will be rendered here -->
             </ul>
 
-            <div class="join-lobby-empty" data-lobby-empty hidden>
+            <div
+                class="join-lobby-empty"
+                data-lobby-empty
+                aria-live="polite"
+                hidden
+            >
                 No available lobbies
             </div>
         </section>
