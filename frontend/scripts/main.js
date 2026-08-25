@@ -152,26 +152,15 @@ const mockLobby = {
     players: [
         {
             id: "player-1",
-            name: "Ilja",
+            name: "Guest",
             color: "#2ecc5f",
             isReady: false,
-        },
-        {
-            id: "player-2",
-            name: "Ramses",
-            color: "#e05252",
-            isReady: true,
-        },
-        {
-            id: "player-3",
-            name: "Ramses",
-            color: "#6c52e0",
-            isReady: true,
-        },
+        }
     ],
 };
 
 mainMenu.onCreateLobby(() => {
+    mockLobby.players[0].name = authController.currentUser?.username ?? mockLobby.players[0].name
     lobbyMenu.applyLobby(mockLobby, "player-1");
     showScreen(lobbyMenu);
 });
