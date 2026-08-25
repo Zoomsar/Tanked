@@ -213,9 +213,16 @@ const mockLobbies = [
 
 joinLobbyMenu.applyLobbies(mockLobbies);
 
+// setTimeout(() => {
+//     joinLobbyMenu.applyLobbies([]);
+// }, 2000);
+
+// setTimeout(() => {
+//     joinLobbyMenu.applyLobbies(mockLobbies.slice(0, 2));
+// }, 4000);
+
 joinLobbyMenu.onJoinLobby((lobbyId) => {
     console.log(lobbyId);
-    joinLobbyMenu.applyLobbies([]);
 });
 
 // ===== Game events =====

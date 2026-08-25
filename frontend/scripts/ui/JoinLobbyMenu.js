@@ -20,6 +20,10 @@ export class JoinLobbyMenu extends Menu {
         );
         this.lobbies = [];
 
+        this.dataLobbyCount = this.element.querySelector("[data-lobby-count]");
+        this.dataLobbyEmpty = this.element.querySelector("[data-lobby-empty]");
+        this.dataListHeader = this.element.querySelector("[data-list-header]");
+
         /** @type {((lobbyId: string) => void) | null} */
         this.joinLobbyCallback = null;
 
@@ -31,6 +35,8 @@ export class JoinLobbyMenu extends Menu {
      */
     applyLobbies(lobbies) {
         this.lobbiesCount = lobbies.length;
+        this.lobbies = lobbies;
+        this.updateLobbyCount();
         const fragment = document.createDocumentFragment();
         lobbies.forEach((lobby) => {
             const lobbyElement = this.createLobbyItem(lobby);
@@ -95,6 +101,20 @@ export class JoinLobbyMenu extends Menu {
             joinButton.textContent = "Full";
             joinButton.classList.add("join-button-full");
         }
+    }
+
+    updateLobbyCount() {
+        if (this.lobbiesCount === 0) {
+            this.dataLobbyEmpty.hidden = false;
+            this.dataListHeader.hidden = true;
+        } else {
+            this.dataLobbyEmpty.hidden = true;
+            this.dataListHeader.hidden = false;
+        }
+        this.dataLobbyCount.textContent =
+            this.lobbiesCount === 1
+                ? "1 open lobby"
+                : `${this.lobbiesCount} open lobbies`;
     }
 
     isFull(lobby) {
