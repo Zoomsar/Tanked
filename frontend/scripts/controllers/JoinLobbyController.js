@@ -1,11 +1,20 @@
+import { SocketClient } from "../network/SocketClient.js";
 import { JoinLobbyMenu } from "../ui/JoinLobbyMenu.js";
 
 export class JoinLobbyController {
     /**
      * @param {JoinLobbyMenu} joinLobbyMenu
+     * @param {SocketClient} socketClient
+     * @param {() => void} showMainMenu
      */
-    constructor(joinLobbyMenu) {
+    constructor(joinLobbyMenu, socketClient, showMainMenu) {
         this.joinLobbyMenu = joinLobbyMenu;
+        this.socketClient = socketClient;
+        this.showMainMenu = showMainMenu;
+
+        this.socketClient.onLobbiesUpdated((lobbies) => {
+            this.joinLobbyMenu.applyLobbies(lobbies);
+        });
 
         this.joinLobbyMenu.onJoinLobby((lobbyId) => {
             console.log("Join lobby:", lobbyId);
@@ -16,11 +25,13 @@ export class JoinLobbyController {
         });
 
         this.joinLobbyMenu.onBack(() => {
-            console.log("Back to main menu");
+            this.showMainMenu();
         });
 
         this.joinLobbyMenu.onRefresh(() => {
             console.log("Refresh lobbies");
         });
+
+        this.joinLobbyMenu.applyLobbies([]);
     }
 }

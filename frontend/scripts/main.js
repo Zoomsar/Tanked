@@ -144,7 +144,11 @@ const tankController = new TankController(
     socketClient,
 );
 
-const joinLobbyController = new JoinLobbyController(joinLobbyMenu);
+const joinLobbyController = new JoinLobbyController(
+    joinLobbyMenu,
+    socketClient,
+    () => showScreen(mainMenu),
+);
 
 // ===== Main menu events =====
 
@@ -161,10 +165,6 @@ const mockLobby = {
         },
     ],
 };
-
-socketClient.onLobbiesUpdated((lobbies) => {
-    joinLobbyMenu.applyLobbies(lobbies);
-});
 
 mainMenu.onCreateLobby(async () => {
     if (!authController.isLoggedIn()) {
