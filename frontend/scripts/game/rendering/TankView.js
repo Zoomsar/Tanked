@@ -28,7 +28,10 @@ export class TankView {
             this.turretColor,
         );
 
-        this.element.append(this.visual);
+        this.explosion = document.createElement("div");
+        this.explosion.className = "tank-explosion";
+
+        this.element.append(this.visual, this.explosion);
     }
 
     setPosition(x, y) {
@@ -45,6 +48,14 @@ export class TankView {
 
     setBodyAngle(angle) {
         this.element.style.setProperty("--body-angle", `${angle}deg`);
+    }
+
+    setVisible(isVisible) {
+        this.element.hidden = !isVisible;
+    }
+
+    explode() {
+        // todo
     }
 
     remove() {

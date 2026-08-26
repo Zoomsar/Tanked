@@ -182,6 +182,8 @@ io.on("connection", (socket) => {
         bodyAngle: 0,
         turretAngleRad: -Math.PI / 2,
         lastShotAt: 0,
+        isAlive: true,
+        respawnAt: null,
     });
 
     broadcastConnectedCount();
@@ -194,9 +196,7 @@ io.on("connection", (socket) => {
     socket.on("move-player", (direction) => {
         const player = players.get(socket.id);
 
-        if (!player) {
-            return;
-        }
+        if (!player || !player.isAlive) return;
 
         player.direction = {
             x: Number.isFinite(direction?.x) ? direction.x : 0,
@@ -212,14 +212,14 @@ io.on("connection", (socket) => {
 
     socket.on("aim-player", ({ angleRad }) => {
         const player = players.get(socket.id);
-        if (!player) return;
+        if (!player || !player.isAlive) return;
         if (!Number.isFinite(angleRad)) return;
         player.turretAngleRad = angleRad;
     });
 
     socket.on("shoot-player", () => {
         const player = players.get(socket.id);
-        if (!player) return;
+        if (!player || !player.isAlive) return;
 
         const now = Date.now();
         if (now - player.lastShotAt < GAME_CONSTANTS.BULLET.COOLDOWN_MS) return;
@@ -425,6 +425,16 @@ io.on("connection", (socket) => {
 // Server tick
 setInterval(() => {
     for (const player of players.values()) {
+        if (!player.isAlive) {
+            if (player.respawnAt !== null && Date.now() >= player.respawnAt) {
+                player.x = player.spawnX;
+                player.y = player.spawnY;
+                player.isAlive = true;
+                player.respawnAt = null;
+            }
+            continue;
+        }
+
         const nextPosition = moveTank(
             { x: player.x, y: player.y },
             player.direction,
@@ -473,9 +483,13 @@ setInterval(() => {
                 continue;
             }
 
+            if (!tank.isAlive) {
+                continue;
+            }
+
             if (bulletHitsTank(bullet, tank)) {
-                tank.x = tank.spawnX;
-                tank.y = tank.spawnY;
+                tank.isAlive = false;
+                tank.respawnAt = Date.now() + 3000;
                 tank.direction = { x: 0, y: 0 };
                 tank.bodyAngle = 0;
                 tank.turretAngleRad = -Math.PI / 2;

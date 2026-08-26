@@ -64,6 +64,7 @@ export class GameMap {
             let tankView = this.tanks.get(player.id);
             const turretAngleDegree =
                 ((player.turretAngleRad ?? -Math.PI / 2) * 180) / Math.PI - 90;
+            const isAlive = player.isAlive ?? true;
 
             if (!tankView) {
                 tankView = new TankView(player.id);
@@ -72,18 +73,16 @@ export class GameMap {
                 this.element.append(tankView.element);
             }
 
-            tankView.element.style.width = `${GAME_CONSTANTS.TANK.WIDTH * scale}px`;
+            tankView.setVisible(isAlive);
 
+            tankView.element.style.width = `${GAME_CONSTANTS.TANK.WIDTH * scale}px`;
             tankView.element.style.height = `${GAME_CONSTANTS.TANK.HEIGHT * scale}px`;
 
             tankView.setPosition(player.x * scale, player.y * scale);
-
             tankView.setColor(
                 player.id === localPlayerId ? "#63A889" : "#e05252",
             );
-
             tankView.setBodyAngle(player.bodyAngle);
-
             tankView.setTurretAngle(turretAngleDegree);
         }
 
