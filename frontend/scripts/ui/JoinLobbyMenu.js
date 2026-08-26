@@ -11,34 +11,65 @@ export class JoinLobbyMenu extends Menu {
         this.refreshButton = /** @type {HTMLButtonElement} */ (
             this.element.querySelector(`[data-action="refresh"]`)
         );
-        this.joinByCodeButton = /** @type {HTMLButtonElement} */ (
-            this.element.querySelector(`[data-action="join-by-code"]`)
-        );
 
         this.lobbiesElement = /** @type {HTMLUListElement} */ (
             this.element.querySelector("[data-lobby-list]")
         );
         this.lobbies = [];
+        this.showedLobbies = [];
 
         this.dataLobbyCount = this.element.querySelector("[data-lobby-count]");
         this.dataLobbyEmpty = this.element.querySelector("[data-lobby-empty]");
         this.dataListHeader = this.element.querySelector("[data-list-header]");
 
+        this.joinByCodeForm = /** @type {HTMLFormElement} */ (
+            this.element.querySelector("[data-lobby-code-form]")
+        );
+        this.codeInput = /** @type {HTMLInputElement} */ (
+            this.element.querySelector("[data-lobby-code]")
+        );
+        this.searchLobbyInput = /** @type {HTMLInputElement} */ (
+            this.element.querySelector("[data-lobby-search]")
+        );
+        this.gameModeFilterSelect = /** @type {HTMLSelectElement} */ (
+            this.element.querySelector("[data-lobby-mode-filter]")
+        );
+        this.sortLobbySelect = /** @type {HTMLSelectElement} */ (
+            this.element.querySelector("[data-lobby-sort]")
+        );
+
         /** @type {((lobbyId: string) => void) | null} */
         this.joinLobbyCallback = null;
 
+        /** @type {((code: string) => void) | null} */
+        this.joinByCodeCallback = null;
+
+        /** @type {(() => void) | null} */
+        this.refreshCallback = null;
+
+        /** @type {(() => void) | null} */
+        this.backCallback = null;
+
         this.addJoinLobbyListener();
+        this.addCodeListeners();
+        this.addBackListener();
+        this.addRefreshListener();
+        this.addDisplayLobbiesListeners();
     }
 
     /**
      * @param {Array} lobbies
      */
     applyLobbies(lobbies) {
-        this.lobbiesCount = lobbies.length;
-        this.lobbies = lobbies;
+        this.lobbies = Array.isArray(lobbies) ? lobbies : [];
+        this.updateDisplayedLobbies();
+    }
+
+    renderLobbies() {
+        this.lobbiesCount = this.showedLobbies.length;
         this.updateLobbyCount();
         const fragment = document.createDocumentFragment();
-        lobbies.forEach((lobby) => {
+        this.showedLobbies.forEach((lobby) => {
             const lobbyElement = this.createLobbyItem(lobby);
             fragment.appendChild(lobbyElement);
         });
@@ -56,9 +87,9 @@ export class JoinLobbyMenu extends Menu {
                     <span class="join-lobby-host"></span>
                 </div>
 
-                <span class="join-lobby-mode"></span>
-                <span class="join-lobby-map"></span>
-                <span class="join-lobby-players"></span>
+                <span class="join-lobby-mode" data-label="Game mode"></span>
+                <span class="join-lobby-map" data-label="Map"></span>
+                <span class="join-lobby-players" data-label="Players"></span>
 
                 <button type="button" data-action="join">
                     Join
@@ -78,6 +109,9 @@ export class JoinLobbyMenu extends Menu {
 
         const lobbyPlayers = lobbyElement.querySelector(".join-lobby-players");
         lobbyPlayers.textContent = this.formatPlayers(lobby);
+
+        const joinButton = lobbyElement.querySelector(`[data-action="join"]`);
+        joinButton.setAttribute("aria-label", `Join ${lobby.name}`);
 
         this.applyFullLobby(lobby, lobbyElement);
 
@@ -103,18 +137,99 @@ export class JoinLobbyMenu extends Menu {
         }
     }
 
+    applySearchFilter(lobbies) {
+        const query = this.searchLobbyInput.value.trim().toLowerCase();
+
+        return lobbies.filter((lobby) => {
+            return (
+                lobby.name.toLowerCase().includes(query) ||
+                lobby.host.toLowerCase().includes(query)
+            );
+        });
+    }
+
+    applyGameModeFilter(lobbies) {
+        const query = this.gameModeFilterSelect.value;
+
+        if (query === "all") {
+            return lobbies;
+        }
+
+        return lobbies.filter((lobby) => {
+            return this.normalizeGameMode(lobby.mode) === query;
+        });
+    }
+
+    normalizeGameMode(mode) {
+        const normalizedMode = String(mode).trim().toLowerCase();
+
+        if (normalizedMode === "free for all") {
+            return "ffa";
+        }
+
+        return normalizedMode;
+    }
+
+    applySort(lobbies) {
+        const query = this.sortLobbySelect.value;
+        const sortedLobbies = [...lobbies];
+
+        if (query === "players") {
+            return sortedLobbies.sort((firstLobby, secondLobby) => {
+                return (
+                    secondLobby.players.length - firstLobby.players.length ||
+                    firstLobby.name.localeCompare(secondLobby.name)
+                );
+            });
+        }
+
+        return sortedLobbies.sort((firstLobby, secondLobby) => {
+            const firstAvailableSlots =
+                firstLobby.maxPlayers - firstLobby.players.length;
+            const secondAvailableSlots =
+                secondLobby.maxPlayers - secondLobby.players.length;
+
+            return (
+                secondAvailableSlots - firstAvailableSlots ||
+                firstLobby.name.localeCompare(secondLobby.name)
+            );
+        });
+    }
+
+    updateDisplayedLobbies() {
+        let result = this.lobbies;
+
+        result = this.applySearchFilter(result);
+
+        result = this.applyGameModeFilter(result);
+
+        result = this.applySort(result);
+
+        this.showedLobbies = result;
+        this.renderLobbies();
+    }
+
     updateLobbyCount() {
+        const totalLobbyCount = this.lobbies.length;
+
         if (this.lobbiesCount === 0) {
             this.dataLobbyEmpty.hidden = false;
             this.dataListHeader.hidden = true;
+            this.dataLobbyEmpty.textContent =
+                totalLobbyCount === 0
+                    ? "No available lobbies"
+                    : "No lobbies match your filters";
         } else {
             this.dataLobbyEmpty.hidden = true;
             this.dataListHeader.hidden = false;
         }
-        this.dataLobbyCount.textContent =
-            this.lobbiesCount === 1
-                ? "1 open lobby"
-                : `${this.lobbiesCount} open lobbies`;
+
+        if (this.lobbiesCount !== totalLobbyCount) {
+            this.dataLobbyCount.textContent = `${this.lobbiesCount} of ${totalLobbyCount} open lobbies`;
+            return;
+        }
+
+        this.dataLobbyCount.textContent = `${this.lobbiesCount} open ${this.lobbiesCount === 1 ? "lobby" : "lobbies"}`;
     }
 
     isFull(lobby) {
@@ -150,10 +265,100 @@ export class JoinLobbyMenu extends Menu {
         });
     }
 
+    addCodeListeners() {
+        this.joinByCodeForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+
+            const code = this.codeInput.value.trim().toUpperCase();
+
+            const isCodeValid = code.length === 6;
+
+            if (!isCodeValid) {
+                this.applyCodeError("Lobby code must be 6 characters");
+                return;
+            }
+            this.applyCodeError("");
+
+            this.joinByCodeCallback?.(code);
+        });
+
+        this.codeInput.addEventListener("input", () => {
+            const code = this.codeInput.value.trim().toUpperCase();
+            if (code === "") {
+                this.applyCodeError("");
+            }
+        });
+    }
+
+    addBackListener() {
+        this.backToMenuButton.addEventListener("click", () => {
+            this.backCallback?.();
+        });
+    }
+
+    addRefreshListener() {
+        this.refreshButton.addEventListener("click", () => {
+            this.refreshCallback?.();
+        });
+    }
+
+    addDisplayLobbiesListeners() {
+        this.searchLobbyInput.addEventListener("input", () => {
+            this.updateDisplayedLobbies();
+        });
+        this.gameModeFilterSelect.addEventListener("change", () => {
+            this.updateDisplayedLobbies();
+        });
+        this.sortLobbySelect.addEventListener("change", () => {
+            this.updateDisplayedLobbies();
+        });
+    }
+
     /**
      * @param {(lobbyId: string) => void} callback
      */
     onJoinLobby(callback) {
         this.joinLobbyCallback = callback;
+    }
+
+    /**
+     * @param {(code: string) => void} callback
+     */
+    onJoinByCode(callback) {
+        this.joinByCodeCallback = callback;
+    }
+
+    /**
+     * @param {() => void} callback
+     */
+    onBack(callback) {
+        this.backCallback = callback;
+    }
+
+    /**
+     * @param {() => void} callback
+     */
+    onRefresh(callback) {
+        this.refreshCallback = callback;
+    }
+
+    applyCodeError(message) {
+        const errorElement = this.joinByCodeForm?.querySelector(
+            ".join-lobby-code-error",
+        );
+
+        if (!this.joinByCodeForm) {
+            console.warn("Join by code form not found");
+            return;
+        }
+
+        if (!(errorElement instanceof HTMLSpanElement)) {
+            console.warn("Code error element not found");
+            return;
+        }
+
+        this.codeInput.setAttribute("aria-invalid", String(message !== ""));
+        errorElement.hidden = message === "";
+        errorElement.textContent = message;
     }
 }

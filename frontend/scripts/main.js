@@ -9,6 +9,7 @@ import { PauseMenuModal } from "./ui/PauseMenuModal.js";
 import { GameScreen } from "./ui/gameScreen/GameScreen.js";
 import { GameController } from "./controllers/GameController.js";
 import { TankController } from "./controllers/TankController.js";
+import { JoinLobbyController } from "./controllers/JoinLobbyController.js";
 import { LobbyMenuController } from "./controllers/LobbyMenuController.js";
 import { InputHandler } from "./inputs/InputHandler.js";
 import { Tank } from "../../shared/game/Tank.js";
@@ -144,6 +145,12 @@ const tankController = new TankController(
     socketClient,
 );
 
+const joinLobbyController = new JoinLobbyController(
+    joinLobbyMenu,
+    socketClient,
+    () => showScreen(mainMenu),
+);
+
 const lobbyMenuController = new LobbyMenuController(
     lobbyMenu,
     socketClient,
@@ -165,10 +172,6 @@ const mockLobby = {
         },
     ],
 };
-
-socketClient.onLobbiesUpdated((lobbies) => {
-    joinLobbyMenu.applyLobbies(lobbies);
-});
 
 mainMenu.onCreateLobby(async () => {
     if (!authController.isLoggedIn()) {
@@ -208,52 +211,6 @@ mainMenu.onStats(() => {
 
 mainMenu.onSettings(() => {
     settingsModal.show();
-});
-
-// ===== Join lobby menu events =====
-
-const mockLobbies = [
-    {
-        id: "1",
-        name: "MyLobby",
-        host: "Ilja",
-        mode: "Teams",
-        map: "Random",
-        players: ["player1"],
-        maxPlayers: 4,
-    },
-    {
-        id: "2",
-        name: "Lobby",
-        host: "Ramses",
-        mode: "Teams",
-        map: "Random",
-        players: ["player1", "player3"],
-        maxPlayers: 6,
-    },
-    {
-        id: "3",
-        name: "No one",
-        host: "nobody",
-        mode: "Teams",
-        map: "Random",
-        players: ["player1", "player2", "player3"],
-        maxPlayers: 3,
-    },
-];
-
-joinLobbyMenu.applyLobbies(mockLobbies);
-
-// setTimeout(() => {
-//     joinLobbyMenu.applyLobbies([]);
-// }, 2000);
-
-// setTimeout(() => {
-//     joinLobbyMenu.applyLobbies(mockLobbies.slice(0, 2));
-// }, 4000);
-
-joinLobbyMenu.onJoinLobby((lobbyId) => {
-    console.log(lobbyId);
 });
 
 // ===== Game events =====

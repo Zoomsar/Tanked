@@ -26,6 +26,7 @@ const spawnSlots = Array(GAME_CONSTANTS.PLAYERS.MAX_PLAYERS).fill(null);
 const socketToSlot = new Map();
 const lobbies = new Map();
 const hostedLobbyBySocket = new Map();
+const lobbyBySocket = new Map();
 
 const SPAWN_POINTS = [
     { x: 0, y: 0 },
@@ -232,14 +233,24 @@ io.on("connection", (socket) => {
 
         lobbies.set(code, {
             id: code,
+            code,
             name: `${hostName}'s Lobby`,
+            hostId: socket.id,
             host: hostName,
-            mode: "Teams",
+            mode: "teams",
             map: "Random",
-            players: [socket.id],
             maxPlayers,
+            players: [
+                {
+                    id: socket.id,
+                    name: hostName,
+                    color: "#2ecc5f",
+                    isReady: false,
+                },
+            ],
         });
         hostedLobbyBySocket.set(socket.id, code);
+        lobbyBySocket.set(socket.id, code);
 
         broadcastLobbies();
         callback({ code });
