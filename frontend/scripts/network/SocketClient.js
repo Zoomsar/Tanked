@@ -72,8 +72,8 @@ export class SocketClient {
     }
 
     getLobbies() {
-    return new Promise((resolve) => {
-        this.socket.emit("get-lobbies", resolve);
-    });
-}
+        return new Promise((resolve) => {
+            this.socket.emit("get-lobbies", resolve);
+        });
+    }
 }

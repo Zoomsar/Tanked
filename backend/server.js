@@ -257,8 +257,7 @@ io.on("connection", (socket) => {
         }
 
         const code = generateLobbyCode();
-
-        lobbies.set(code, {
+        const lobby = {
             id: code,
             code,
             name: `${hostName}'s Lobby`,
@@ -275,12 +274,14 @@ io.on("connection", (socket) => {
                     isReady: false,
                 },
             ],
-        });
+        };
+
+        lobbies.set(code, lobby);
         hostedLobbyBySocket.set(socket.id, code);
         lobbyBySocket.set(socket.id, code);
 
         broadcastLobbies();
-        callback({ code });
+        callback({ lobby });
     });
 
     socket.on("get-lobbies", (callback) => {

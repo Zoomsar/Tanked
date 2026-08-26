@@ -45,22 +45,19 @@ export class LobbyMenuController {
         });
 
         this.lobbyMenu.onBackToMain(() => {
-            this.showMainMenu();
-        });
-
-        this.lobbyMenu.onLeave(() => {
             this.socketClient.leaveLobby();
             this.showMainMenu();
         });
+
     }
 
     async createLobby(lobby, hostName, currentPlayerId) {
-        const { code } = await this.socketClient.createLobby({
+        const { lobby: serverLobby } = await this.socketClient.createLobby({
             hostName,
             maxPlayers: lobby.maxPlayers,
         });
 
-        this.applyLobby({ ...lobby, code }, currentPlayerId);
+        this.applyLobby(serverLobby, currentPlayerId);
     }
 
     applyLobby(lobby, currentPlayerId) {

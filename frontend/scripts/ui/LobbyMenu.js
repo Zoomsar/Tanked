@@ -32,7 +32,6 @@ export class LobbyMenu extends Menu {
         );
 
         this.backButton = element.querySelector(`[data-action="back"]`);
-        this.leaveButton = element.querySelector(`[data-action="leave"]`);
 
         this.toggleReadyCallback = null;
         this.maxPlayersCallback = null;
@@ -345,8 +344,4 @@ export class LobbyMenu extends Menu {
         this.startGameCallback = callback;
     }
 
-    // todo: Add in memory which menu was previous
-    onLeave(callback) {
-        this.leaveButton.addEventListener("click", callback);
-    }
 }
