@@ -1,5 +1,6 @@
 import { GAME_CONSTANTS } from "../../../../shared/constants/gameConstants.js";
 import { BulletView } from "./BulletView.js";
+import { ExplosionView } from "./ExplosionView.js";
 import { TankView } from "./TankView.js";
 
 export class GameMap {
@@ -65,6 +66,7 @@ export class GameMap {
             let tankView = this.tanks.get(player.id);
             const turretAngleDegree =
                 ((player.turretAngleRad ?? -Math.PI / 2) * 180) / Math.PI - 90;
+
             const isAlive = player.isAlive ?? true;
 
             if (!tankView) {
@@ -73,6 +75,25 @@ export class GameMap {
                 this.tanks.set(player.id, tankView);
                 this.element.append(tankView.element);
             }
+
+            const wasAlive = tankView.isAlive;
+
+            const wasDestroyed = wasAlive === true && isAlive === false;
+
+            if (wasDestroyed) {
+                console.log("time to destroy");
+                const explosionView = new ExplosionView({
+                    x: player.x * scale,
+                    y: player.y * scale,
+                });
+                this.element.append(
+                    explosionView.applyAnimation(
+                        GAME_CONSTANTS.TANK.WIDTH * scale,
+                    ),
+                );
+            }
+
+            tankView.isAlive = isAlive;
 
             tankView.setVisible(isAlive);
 
@@ -89,6 +110,7 @@ export class GameMap {
 
         for (const [playerId, tankView] of this.tanks) {
             if (!activePlayerIds.has(playerId)) {
+                tankView.createExplosion();
                 tankView.remove();
                 this.tanks.delete(playerId);
             }
