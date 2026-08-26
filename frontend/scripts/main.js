@@ -186,11 +186,13 @@ mainMenu.onCreateLobby(async () => {
 
     mockLobby.players[0].name =
         authController.currentUser?.username ?? mockLobby.players[0].name;
+    mockLobby.players[0].id = socketClient.getId();
+    mockLobby.hostId = socketClient.getId();
 
     await lobbyMenuController.createLobby(
         mockLobby,
         mockLobby.players[0].name,
-        "player-1",
+        socketClient.getId(),
     );
     showScreen(lobbyMenu);
 });

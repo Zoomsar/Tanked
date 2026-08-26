@@ -33,25 +33,11 @@ export class LobbyMenuController {
         });
 
         this.lobbyMenu.onToggleReady((isReady) => {
-            const currentPlayer = this.lobby?.players.find(
-                (player) => player.id === this.currentPlayerId,
-            );
-
-            if (!currentPlayer) {
-                return;
-            }
-
-            currentPlayer.isReady = isReady;
-            this.renderLobby();
+            this.socketClient.setReady(isReady);
         });
 
-        this.lobbyMenu.onMaxPlayersChange((maxPlayers) => {
-            if (!this.lobby) {
-                return;
-            }
-
-            this.lobby.maxPlayers = maxPlayers;
-            this.renderLobby();
+        this.lobbyMenu.onSettingsChange((settings) => {
+            this.socketClient.updateLobbySettings(settings);
         });
 
         this.lobbyMenu.onStartGame(() => {

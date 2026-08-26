@@ -46,13 +46,35 @@ export class LobbyMenu extends Menu {
     applyLobby(lobby, currentPlayerId) {
         this.lobby = lobby;
         this.currentPlayerId = currentPlayerId;
-        this.maxPlayersSelect.value = String(lobby.maxPlayers);
         const isHost = lobby.hostId === currentPlayerId;
 
+        this.applySettingValues(lobby);
         this.applyLobbyCode(lobby.code);
         this.applyHostState(isHost);
         this.applyStartState(isHost);
         this.applyPlayers(lobby.players ?? [], lobby.maxPlayers);
+    }
+
+    applySettingValues(lobby) {
+        const settingsSelectors =
+            this.element.querySelectorAll("[data-setting]");
+
+        settingsSelectors.forEach((select) => {
+            const key = this.settingKeyFor(select.dataset.setting);
+            if (key && lobby[key] !== undefined) {
+                select.value = String(lobby[key]);
+            }
+        });
+    }
+
+    settingKeyFor(setting) {
+        return {
+            "game-mode": "mode",
+            map: "map",
+            "max-players": "maxPlayers",
+            "game-time": "gameTime",
+            lives: "lives",
+        }[setting];
     }
 
     applyLobbyCode(code) {
@@ -235,13 +257,27 @@ export class LobbyMenu extends Menu {
             }
         });
 
-        this.maxPlayersSelect.addEventListener("change", (event) => {
-            const maxPlayers = Number(this.maxPlayersSelect.value);
-            if (maxPlayers < this.lobby.players.length) {
-                this.maxPlayersSelect.value = this.lobby.maxPlayers;
-                return;
-            }
-            this.maxPlayersCallback?.(maxPlayers);
+        this.element.querySelectorAll("[data-setting]").forEach((select) => {
+            select.addEventListener("change", () => {
+                const key = this.settingKeyFor(select.dataset.setting);
+                if (!key) return;
+
+                let value = select.value;
+                if (
+                    key === "maxPlayers" ||
+                    key === "gameTime" ||
+                    key === "lives"
+                ) {
+                    value = Number(value);
+                }
+
+                if (key === "maxPlayers" && value < this.lobby.players.length) {
+                    select.value = String(this.lobby.maxPlayers);
+                    return;
+                }
+
+                this.settingsChangeCallback?.({ [key]: value });
+            });
         });
     }
 
@@ -301,8 +337,8 @@ export class LobbyMenu extends Menu {
         this.toggleReadyCallback = callback;
     }
 
-    onMaxPlayersChange(callback) {
-        this.maxPlayersCallback = callback;
+    onSettingsChange(callback) {
+        this.settingsChangeCallback = callback;
     }
 
     onStartGame(callback) {

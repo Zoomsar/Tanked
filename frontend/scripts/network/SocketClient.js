@@ -62,4 +62,12 @@ export class SocketClient {
             this.socket.emit("join-lobby", { lobbyId, playerName }, resolve);
         });
     }
+
+    setReady(isReady) {
+        this.socket.emit("set-ready", isReady);
+    }
+
+    updateLobbySettings(settings) {
+        this.socket.emit("update-lobby-settings", settings);
+    }
 }

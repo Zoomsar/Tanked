@@ -293,6 +293,50 @@ io.on("connection", (socket) => {
         callback({ lobby });
     });
 
+    socket.on("set-ready", (isReady) => {
+        const code = lobbyBySocket.get(socket.id);
+        const lobby = lobbies.get(code);
+        if (!lobby) return;
+
+        const player = lobby.players.find((player) => player.id === socket.id);
+        if (!player) return;
+
+        player.isReady = Boolean(isReady);
+        broadcastLobbies();
+    });
+
+    socket.on("update-lobby-settings", (settings) => {
+        const code = lobbyBySocket.get(socket.id);
+        const lobby = lobbies.get(code);
+        if (!lobby) return;
+        if (lobby.hostId !== socket.id) return;
+
+        if (
+            Number.isFinite(settings.maxPlayers) &&
+            settings.maxPlayers >= lobby.players.length
+        ) {
+            lobby.maxPlayers = settings.maxPlayers;
+        }
+
+        if (typeof settings.mode === "string") {
+            lobby.mode = settings.mode;
+        }
+
+        if (typeof settings.map === "string") {
+            lobby.map = settings.map;
+        }
+
+        if (Number.isFinite(settings.gameTime)) {
+            lobby.gameTime = settings.gameTime;
+        }
+
+        if (Number.isFinite(settings.lives)) {
+            lobby.lives = settings.lives;
+        }
+
+        broadcastLobbies();
+    });
+
     socket.on("leave-lobby", () => removeHostedLobby(socket.id));
 
     socket.on("disconnect", () => {
