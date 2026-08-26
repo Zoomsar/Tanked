@@ -70,4 +70,10 @@ export class SocketClient {
     updateLobbySettings(settings) {
         this.socket.emit("update-lobby-settings", settings);
     }
+
+    getLobbies() {
+    return new Promise((resolve) => {
+        this.socket.emit("get-lobbies", resolve);
+    });
+}
 }

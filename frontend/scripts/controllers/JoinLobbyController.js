@@ -51,8 +51,9 @@ export class JoinLobbyController {
             this.showMainMenu();
         });
 
-        this.joinLobbyMenu.onRefresh(() => {
-            console.log("Refresh lobbies");
+        this.joinLobbyMenu.onRefresh(async () => {
+            const lobbies = await this.socketClient.getLobbies();
+            this.joinLobbyMenu.applyLobbies(lobbies);
         });
 
         this.joinLobbyMenu.applyLobbies([]);

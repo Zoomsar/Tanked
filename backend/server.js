@@ -283,6 +283,10 @@ io.on("connection", (socket) => {
         callback({ code });
     });
 
+    socket.on("get-lobbies", (callback) => {
+        callback(Array.from(lobbies.values()));
+    });
+
     socket.on("join-lobby", ({ lobbyId, playerName }, callback) => {
         const lobby = lobbies.get(lobbyId);
 
