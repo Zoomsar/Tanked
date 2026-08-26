@@ -98,6 +98,41 @@ function releaseSpawnSlot(socketId) {
     socketToSlot.delete(socketId);
 }
 
+function leaveLobby(socketId) {
+    const code = lobbyBySocket.get(socketId);
+    if (!code) return;
+
+    const lobby = lobbies.get(code);
+    lobbyBySocket.delete(socketId);
+
+    if (!lobby) return;
+
+    if (lobby.hostId !== socketId) {
+        lobby.players = lobby.players.filter(
+            (player) => player.id !== socketId,
+        );
+        broadcastLobbies();
+        return;
+    }
+
+    hostedLobbyBySocket.delete(socketId);
+    lobby.players = lobby.players.filter((player) => player.id !== socketId);
+
+    if (lobby.players.length === 0) {
+        lobbies.delete(code);
+        broadcastLobbies();
+        return;
+    }
+
+    const newHost = lobby.players[0];
+    lobby.hostId = newHost.id;
+    lobby.host = newHost.name;
+    lobby.name = `${newHost.name}'s Lobby`;
+    hostedLobbyBySocket.set(newHost.id, code);
+
+    broadcastLobbies();
+}
+
 // Socket
 io.on("connection", (socket) => {
     function generateLobbyCode(length = 6) {
@@ -110,15 +145,6 @@ io.on("connection", (socket) => {
             ).join("");
         } while (lobbies.has(code));
         return code;
-    }
-
-    function removeHostedLobby(socketId) {
-        const hostedCode = hostedLobbyBySocket.get(socketId);
-        if (hostedCode) {
-            lobbies.delete(hostedCode);
-            hostedLobbyBySocket.delete(socketId);
-            broadcastLobbies();
-        }
     }
 
     const slot = allocateSpawnSlot(socket.id);
@@ -337,7 +363,7 @@ io.on("connection", (socket) => {
         broadcastLobbies();
     });
 
-    socket.on("leave-lobby", () => removeHostedLobby(socket.id));
+    socket.on("leave-lobby", () => leaveLobby(socket.id));
 
     socket.on("disconnect", () => {
         players.delete(socket.id);
@@ -352,14 +378,7 @@ io.on("connection", (socket) => {
             }
         }
 
-        const hostedCode = hostedLobbyBySocket.get(socket.id);
-        if (hostedCode) {
-            lobbies.delete(hostedCode);
-            hostedLobbyBySocket.delete(socket.id);
-            broadcastLobbies();
-        }
-
-        removeHostedLobby(socket.id);
+        leaveLobby(socket.id);
     });
 });
 
