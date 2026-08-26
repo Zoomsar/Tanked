@@ -117,9 +117,13 @@ export class GameMap {
 
         for (const [id, bulletElement] of this.bullets) {
             if (!activeBulletIds.has(id)) {
-                bulletElement.remove();
+                this.explodeBullet(bulletElement);
                 this.bullets.delete(id);
             }
         }
+    }
+
+    explodeBullet(bulletElement) {
+        // todo
     }
 }
