@@ -99,9 +99,10 @@
 
 .bullet {
     position: absolute;
-    border-radius: 50%;
-    background: #f5f7fa;
-    box-shadow: 0 0 8px rgba(245, 247, 250, 0.9);
+    object-fit: contain;
     pointer-events: none;
+
+    filter: brightness(0) invert(1) drop-shadow(0 0 4px rgba(255, 255, 255, 0.8));
+
     z-index: 10;
 }

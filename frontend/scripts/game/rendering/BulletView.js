@@ -1,7 +1,10 @@
 export class BulletView {
     constructor(bulletId) {
-        this.element = document.createElement("div");
+        this.element = document.createElement("img");
         this.element.className = "bullet";
+        this.element.src = "/assets/bullet/bullet.png";
+        this.element.alt = "";
+        this.element.draggable = false;
         this.element.dataset.bulletId = bulletId;
     }
 
@@ -10,7 +13,7 @@ export class BulletView {
     }
 
     setSize(size) {
-        this.element.style.width = `${size}px`;
+        this.element.style.width = `${size * (182 / 97)}px`;
         this.element.style.height = `${size}px`;
     }
 
