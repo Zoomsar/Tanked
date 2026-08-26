@@ -43,8 +43,17 @@ export class JoinLobbyController {
             this.onLobbyJoined(result.lobby);
         });
 
-        this.joinLobbyMenu.onJoinByCode((code) => {
-            console.log("Join lobby by code:", code);
+        this.joinLobbyMenu.onJoinByCode(async (code) => {
+            const playerName =
+                this.authController.currentUser?.username ?? "Guest";
+            const result = await this.socketClient.joinLobby(code, playerName);
+
+            if (result.error) {
+                this.joinLobbyMenu.applyCodeError(result.error);
+                return;
+            }
+
+            this.onLobbyJoined(result.lobby);
         });
 
         this.joinLobbyMenu.onBack(() => {

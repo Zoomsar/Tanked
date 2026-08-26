@@ -343,5 +343,4 @@ export class LobbyMenu extends Menu {
     onStartGame(callback) {
         this.startGameCallback = callback;
     }
-
 }

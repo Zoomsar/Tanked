@@ -48,7 +48,6 @@ export class LobbyMenuController {
             this.socketClient.leaveLobby();
             this.showMainMenu();
         });
-
     }
 
     async createLobby(lobby, hostName, currentPlayerId) {
