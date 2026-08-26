@@ -1,4 +1,5 @@
 import { GAME_CONSTANTS } from "../../../../shared/constants/gameConstants.js";
+import { BulletView } from "./BulletView.js";
 import { TankView } from "./TankView.js";
 
 export class GameMap {
@@ -101,29 +102,26 @@ export class GameMap {
         for (const bullet of bullets) {
             activeBulletIds.add(bullet.id);
 
-            let bulletElement = this.bullets.get(bullet.id);
-            if (!bulletElement) {
-                bulletElement = document.createElement("div");
-                bulletElement.className = "bullet";
-                this.element.append(bulletElement);
-                this.bullets.set(bullet.id, bulletElement);
+            let bulletView = this.bullets.get(bullet.id);
+
+            if (!bulletView) {
+                bulletView = new BulletView(bullet.id);
+                this.bullets.set(bullet.id, bulletView);
+                this.element.append(bulletView.element);
             }
 
             const size = GAME_CONSTANTS.BULLET.RADIUS * 2 * scale;
-            bulletElement.style.width = `${size}px`;
-            bulletElement.style.height = `${size}px`;
-            bulletElement.style.transform = `translate(${bullet.x * scale}px, ${bullet.y * scale}px) translate(-50%, -50%)`;
+
+            bulletView.setSize(size);
+            bulletView.setPosition(bullet.x * scale, bullet.y * scale);
+            bulletView.setDirection(bullet.vx, bullet.vy);
         }
 
-        for (const [id, bulletElement] of this.bullets) {
-            if (!activeBulletIds.has(id)) {
-                this.explodeBullet(bulletElement);
-                this.bullets.delete(id);
+        for (const [bulletId, bulletView] of this.bullets) {
+            if (!activeBulletIds.has(bulletId)) {
+                bulletView.remove();
+                this.bullets.delete(bulletId);
             }
         }
-    }
-
-    explodeBullet(bulletElement) {
-        // todo
     }
 }
