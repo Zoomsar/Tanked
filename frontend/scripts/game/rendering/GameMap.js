@@ -81,7 +81,6 @@ export class GameMap {
             const wasDestroyed = wasAlive === true && isAlive === false;
 
             if (wasDestroyed) {
-                console.log("time to destroy");
                 const explosionView = new ExplosionView({
                     x: player.x * scale,
                     y: player.y * scale,
@@ -110,7 +109,6 @@ export class GameMap {
 
         for (const [playerId, tankView] of this.tanks) {
             if (!activePlayerIds.has(playerId)) {
-                tankView.createExplosion();
                 tankView.remove();
                 this.tanks.delete(playerId);
             }
