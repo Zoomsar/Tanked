@@ -37,9 +37,19 @@ export class LobbyMenu extends Menu {
         this.maxPlayersCallback = null;
         this.startGameCallback = null;
 
+        this.chatMessagesElement = element.querySelector(
+            ".lobby-chat-messages",
+        );
+        this.chatForm = element.querySelector(".lobby-chat-form");
+        this.chatInput = /** @type {HTMLInputElement} */ (
+            element.querySelector(".lobby-chat-input")
+        );
+        this.chatSendCallback = null;
+
         this.addControlsListeners();
         this.addCopyListener();
         this.addStartGameListener();
+        this.addChatListener();
     }
 
     applyLobby(lobby, currentPlayerId) {
@@ -342,5 +352,44 @@ export class LobbyMenu extends Menu {
 
     onStartGame(callback) {
         this.startGameCallback = callback;
+    }
+
+    addChatListener() {
+        this.chatForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const text = this.chatInput.value.trim();
+            if (!text) return;
+
+            this.chatSendCallback?.(text);
+            this.chatInput.value = "";
+        });
+    }
+
+    onChatSend(callback) {
+        this.chatSendCallback = callback;
+    }
+
+    addChatMessage({ time, user, text }) {
+        const messageElement = document.createElement("div");
+        messageElement.classList.add("lobby-chat-message");
+        messageElement.textContent = `[${time}] ${user}: ${text}`;
+
+        this.chatMessagesElement.append(messageElement);
+        this.chatMessagesElement.scrollTop =
+            this.chatMessagesElement.scrollHeight;
+    }
+
+    addSystemMessage({ text }) {
+        const messageElement = document.createElement("div");
+        messageElement.classList.add("lobby-system-message");
+        messageElement.textContent = text;
+
+        this.chatMessagesElement.append(messageElement);
+        this.chatMessagesElement.scrollTop =
+            this.chatMessagesElement.scrollHeight;
+    }
+
+    clearChatMessages() {
+        this.chatMessagesElement.replaceChildren();
     }
 }

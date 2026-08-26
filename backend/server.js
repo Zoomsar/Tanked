@@ -104,19 +104,31 @@ function leaveLobby(socketId) {
 
     const lobby = lobbies.get(code);
     lobbyBySocket.delete(socketId);
+    io.sockets.sockets.get(socketId)?.leave(code);
 
     if (!lobby) return;
 
+    const leavingPlayer = lobby.players.find((p) => p.id === socketId);
+
     if (lobby.hostId !== socketId) {
-        lobby.players = lobby.players.filter(
-            (player) => player.id !== socketId,
-        );
+        lobby.players = lobby.players.filter((p) => p.id !== socketId);
+        if (leavingPlayer) {
+            io.to(code).emit("lobby-system-message", {
+                text: `${leavingPlayer.name} left the lobby.`,
+            });
+        }
         broadcastLobbies();
         return;
     }
 
     hostedLobbyBySocket.delete(socketId);
-    lobby.players = lobby.players.filter((player) => player.id !== socketId);
+    lobby.players = lobby.players.filter((p) => p.id !== socketId);
+
+    if (leavingPlayer) {
+        io.to(code).emit("lobby-system-message", {
+            text: `${leavingPlayer.name} left the lobby.`,
+        });
+    }
 
     if (lobby.players.length === 0) {
         lobbies.delete(code);
@@ -256,6 +268,8 @@ io.on("connection", (socket) => {
             return;
         }
 
+        socket.join(existingCode);
+
         const code = generateLobbyCode();
         const lobby = {
             id: code,
@@ -279,6 +293,7 @@ io.on("connection", (socket) => {
         lobbies.set(code, lobby);
         hostedLobbyBySocket.set(socket.id, code);
         lobbyBySocket.set(socket.id, code);
+        socket.join(code);
 
         broadcastLobbies();
         callback({ lobby });
@@ -319,6 +334,11 @@ io.on("connection", (socket) => {
         });
 
         lobbyBySocket.set(socket.id, lobby.code);
+        socket.join(lobby.code);
+
+        io.to(lobby.code).emit("lobby-system-message", {
+            text: `${playerName} joined the lobby.`,
+        });
 
         broadcastLobbies();
         callback({ lobby });
@@ -366,6 +386,21 @@ io.on("connection", (socket) => {
         }
 
         broadcastLobbies();
+    });
+
+    socket.on("lobby-chat-message", (text) => {
+        const code = lobbyBySocket.get(socket.id);
+        const lobby = lobbies.get(code);
+        if (!lobby) return;
+
+        const player = lobby.players.find((playah) => playah.id === socket.id);
+        if (!player) return;
+
+        io.to(code).emit("lobby-chat-message", {
+            time: new Date().toLocaleTimeString("en-GB"),
+            user: player.name,
+            text: String(text).slice(0, 200),
+        });
     });
 
     socket.on("leave-lobby", () => leaveLobby(socket.id));

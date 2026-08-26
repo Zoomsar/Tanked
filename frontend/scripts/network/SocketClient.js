@@ -76,4 +76,16 @@ export class SocketClient {
             this.socket.emit("get-lobbies", resolve);
         });
     }
+
+    sendLobbyChatMessage(text) {
+        this.socket.emit("lobby-chat-message", text);
+    }
+
+    onLobbyChatMessage(callback) {
+        this.socket.on("lobby-chat-message", callback);
+    }
+
+    onLobbySystemMessage(callback) {
+        this.socket.on("lobby-system-message", callback);
+    }
 }

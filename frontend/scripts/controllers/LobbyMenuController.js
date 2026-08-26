@@ -32,6 +32,18 @@ export class LobbyMenuController {
             this.renderLobby();
         });
 
+        this.socketClient.onLobbyChatMessage((message) => {
+            this.lobbyMenu.addChatMessage(message);
+        });
+
+        this.lobbyMenu.onChatSend((text) => {
+            this.socketClient.sendLobbyChatMessage(text);
+        });
+
+        this.socketClient.onLobbySystemMessage((message) => {
+            this.lobbyMenu.addSystemMessage(message);
+        });
+
         this.lobbyMenu.onToggleReady((isReady) => {
             this.socketClient.setReady(isReady);
         });
