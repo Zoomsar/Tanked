@@ -7,6 +7,8 @@
     position: absolute;
     background: none;
     overflow: visible;
+
+    user-select: none;
 }
 
 .tank-visual {
@@ -42,8 +44,9 @@
 .tank-body {
     z-index: 1;
     object-fit: contain;
+    pointer-events: none;
 
-    filter: brightness(1.2) contrast(1.1);
+    filter: brightness(1.2) contrast(1.1)  ;
 }
 
 .tank-body-color {
@@ -111,4 +114,6 @@
     position: absolute;
     object-fit: contain;
     pointer-events: none;
+
+    filter: brightness(75%);
 }
