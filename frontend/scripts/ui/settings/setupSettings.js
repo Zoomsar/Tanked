@@ -19,14 +19,4 @@ export function setupSettings(settingsModal) {
             isPercentage: true,
         }),
     );
-
-    settingsModal.addSetting(
-        new SettingSelect("Game mode", {
-            options: [
-                { value: "ffa", label: "Free for all" },
-                { value: "teams", label: "Teams" },
-            ],
-            defaultValue: "ffa",
-        }),
-    );
 }
