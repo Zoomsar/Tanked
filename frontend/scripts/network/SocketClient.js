@@ -56,4 +56,10 @@ export class SocketClient {
     leaveLobby() {
         this.socket.emit("leave-lobby");
     }
+
+    joinLobby(lobbyId, playerName) {
+        return new Promise((resolve) => {
+            this.socket.emit("join-lobby", { lobbyId, playerName }, resolve);
+        });
+    }
 }

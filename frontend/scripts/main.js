@@ -149,6 +149,11 @@ const joinLobbyController = new JoinLobbyController(
     joinLobbyMenu,
     socketClient,
     () => showScreen(mainMenu),
+    (lobby) => {
+        lobbyMenuController.applyLobby(lobby, socketClient.getId());
+        showScreen(lobbyMenu);
+    },
+    authController,
 );
 
 const lobbyMenuController = new LobbyMenuController(

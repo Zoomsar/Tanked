@@ -15,6 +15,23 @@ export class LobbyMenuController {
         this.lobby = null;
         this.currentPlayerId = null;
 
+        this.socketClient.onLobbiesUpdated((lobbies) => {
+            if (!this.lobby) {
+                return;
+            }
+
+            const updatedLobby = lobbies.find(
+                (lobby) => lobby.code === this.lobby.code,
+            );
+
+            if (!updatedLobby) {
+                return;
+            }
+
+            this.lobby = updatedLobby;
+            this.renderLobby();
+        });
+
         this.lobbyMenu.onToggleReady((isReady) => {
             const currentPlayer = this.lobby?.players.find(
                 (player) => player.id === this.currentPlayerId,

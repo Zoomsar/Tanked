@@ -27,6 +27,7 @@ const socketToSlot = new Map();
 const lobbies = new Map();
 const hostedLobbyBySocket = new Map();
 const lobbyBySocket = new Map();
+const LOBBY_PLAYER_COLORS = ["#2ecc5f", "#3498db", "#e74c3c", "#f1c40f"];
 
 const SPAWN_POINTS = [
     { x: 0, y: 0 },
@@ -254,6 +255,42 @@ io.on("connection", (socket) => {
 
         broadcastLobbies();
         callback({ code });
+    });
+
+    socket.on("join-lobby", ({ lobbyId, playerName }, callback) => {
+        const lobby = lobbies.get(lobbyId);
+
+        if (!lobby) {
+            callback({ error: "Lobby not found" });
+            return;
+        }
+
+        if (lobby.players.some((player) => player.id === socket.id)) {
+            callback({ code: lobby.code });
+            return;
+        }
+
+        if (lobby.players.length >= lobby.maxPlayers) {
+            callback({ error: "Lobby is full" });
+            return;
+        }
+
+        const usedColors = new Set(lobby.players.map((player) => player.color));
+        const color =
+            LOBBY_PLAYER_COLORS.find((color) => !usedColors.has(color)) ??
+            "#2ecc5f";
+
+        lobby.players.push({
+            id: socket.id,
+            name: playerName,
+            color,
+            isReady: false,
+        });
+
+        lobbyBySocket.set(socket.id, lobby.code);
+
+        broadcastLobbies();
+        callback({ lobby });
     });
 
     socket.on("leave-lobby", () => removeHostedLobby(socket.id));
