@@ -36,6 +36,7 @@ export class LobbyMenu extends Menu {
         this.toggleReadyCallback = null;
         this.maxPlayersCallback = null;
         this.startGameCallback = null;
+        this.chatSendCallback = null;
 
         this.chatMessagesElement = element.querySelector(
             ".lobby-chat-messages",
@@ -44,7 +45,6 @@ export class LobbyMenu extends Menu {
         this.chatInput = /** @type {HTMLInputElement} */ (
             element.querySelector(".lobby-chat-input")
         );
-        this.chatSendCallback = null;
 
         this.addControlsListeners();
         this.addCopyListener();
@@ -76,16 +76,6 @@ export class LobbyMenu extends Menu {
         });
     }
 
-    settingKeyFor(setting) {
-        return {
-            "game-mode": "mode",
-            map: "map",
-            "max-players": "maxPlayers",
-            "game-time": "gameTime",
-            lives: "lives",
-        }[setting];
-    }
-
     applyLobbyCode(code) {
         this.lobbyCode = String(code);
         this.lobbyCodeElement.textContent = this.lobbyCode;
@@ -106,19 +96,6 @@ export class LobbyMenu extends Menu {
         }
     }
 
-    isLobbyReadyToStart() {
-        const playersCount = this.lobby.players.length;
-        const maxPlayers = this.lobby.maxPlayers;
-
-        const areSlotsFilled = playersCount === maxPlayers;
-
-        const arePlayersReady =
-            this.lobby.players.length >= 2 &&
-            this.lobby.players.every((player) => player.isReady);
-
-        return arePlayersReady && areSlotsFilled;
-    }
-
     applyStartState(isHost) {
         const canStart = this.isLobbyReadyToStart();
         if (!isHost) {
@@ -133,6 +110,37 @@ export class LobbyMenu extends Menu {
             this.startGameButton.disabled = false;
             this.startHint.hidden = true;
         }
+    }
+
+    applyPlayers(players, maxPlayers) {
+        this.playersCountElement.textContent = `${players.length}/${maxPlayers}`;
+        this.renderPlayerSlots(maxPlayers);
+        players.forEach((player, index) => {
+            this.fillPlayerInfo(player, index);
+        });
+    }
+
+    isLobbyReadyToStart() {
+        const playersCount = this.lobby.players.length;
+        const maxPlayers = this.lobby.maxPlayers;
+
+        const areSlotsFilled = playersCount === maxPlayers;
+
+        const arePlayersReady =
+            this.lobby.players.length >= 2 &&
+            this.lobby.players.every((player) => player.isReady);
+
+        return arePlayersReady && areSlotsFilled;
+    }
+
+    settingKeyFor(setting) {
+        return {
+            "game-mode": "mode",
+            map: "map",
+            "max-players": "maxPlayers",
+            "game-time": "gameTime",
+            lives: "lives",
+        }[setting];
     }
 
     renderPlayerControls(controls, player, isCurrentPlayer) {
@@ -245,14 +253,6 @@ export class LobbyMenu extends Menu {
         playerList.replaceChildren(fragment);
     }
 
-    applyPlayers(players, maxPlayers) {
-        this.playersCountElement.textContent = `${players.length}/${maxPlayers}`;
-        this.renderPlayerSlots(maxPlayers);
-        players.forEach((player, index) => {
-            this.fillPlayerInfo(player, index);
-        });
-    }
-
     addControlsListeners() {
         this.element.addEventListener("click", (event) => {
             const readyButton = event.target.closest(
@@ -322,6 +322,17 @@ export class LobbyMenu extends Menu {
         });
     }
 
+    addChatListener() {
+        this.chatForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const text = this.chatInput.value.trim();
+            if (!text) return;
+
+            this.chatSendCallback?.(text);
+            this.chatInput.value = "";
+        });
+    }
+
     showCopyStatus(text, className, duration) {
         this.copyCodeButton.classList.remove("copied");
         this.copyCodeButton.classList.remove("copy-error");
@@ -354,17 +365,6 @@ export class LobbyMenu extends Menu {
         this.startGameCallback = callback;
     }
 
-    addChatListener() {
-        this.chatForm.addEventListener("submit", (event) => {
-            event.preventDefault();
-            const text = this.chatInput.value.trim();
-            if (!text) return;
-
-            this.chatSendCallback?.(text);
-            this.chatInput.value = "";
-        });
-    }
-
     onChatSend(callback) {
         this.chatSendCallback = callback;
     }
@@ -374,9 +374,7 @@ export class LobbyMenu extends Menu {
         messageElement.classList.add("lobby-chat-message");
         messageElement.textContent = `[${time}] ${user}: ${text}`;
 
-        this.chatMessagesElement.append(messageElement);
-        this.chatMessagesElement.scrollTop =
-            this.chatMessagesElement.scrollHeight;
+        this.addMessage(messageElement);
     }
 
     addSystemMessage({ text }) {
@@ -384,7 +382,11 @@ export class LobbyMenu extends Menu {
         messageElement.classList.add("lobby-system-message");
         messageElement.textContent = text;
 
-        this.chatMessagesElement.append(messageElement);
+        this.addMessage(messageElement);
+    }
+
+    addMessage(message) {
+        this.chatMessagesElement.append(message);
         this.chatMessagesElement.scrollTop =
             this.chatMessagesElement.scrollHeight;
     }

@@ -1,6 +1,5 @@
 import { SocketClient } from "../network/SocketClient.js";
 import { JoinLobbyMenu } from "../ui/JoinLobbyMenu.js";
-import { AuthController } from "./AuthController.js";
 
 export class JoinLobbyController {
     /**
@@ -8,28 +7,27 @@ export class JoinLobbyController {
      * @param {SocketClient} socketClient
      * @param {() => void} showMainMenu
      * @param {(lobby: object) => void} onLobbyJoined
-     * @param {AuthController} authController
+     * @param {() => string} getPlayerName
      */
     constructor(
         joinLobbyMenu,
         socketClient,
         showMainMenu,
         onLobbyJoined,
-        authController,
+        getPlayerName,
     ) {
         this.joinLobbyMenu = joinLobbyMenu;
         this.socketClient = socketClient;
         this.showMainMenu = showMainMenu;
         this.onLobbyJoined = onLobbyJoined;
-        this.authController = authController;
+        this.getPlayerName = getPlayerName;
 
         this.socketClient.onLobbiesUpdated((lobbies) => {
             this.joinLobbyMenu.applyLobbies(lobbies);
         });
 
         this.joinLobbyMenu.onJoinLobby(async (lobbyId) => {
-            const playerName =
-                this.authController.currentUser?.username ?? "Guest";
+            const playerName = this.getPlayerName();
             const result = await this.socketClient.joinLobby(
                 lobbyId,
                 playerName,
@@ -44,8 +42,7 @@ export class JoinLobbyController {
         });
 
         this.joinLobbyMenu.onJoinByCode(async (code) => {
-            const playerName =
-                this.authController.currentUser?.username ?? "Guest";
+            const playerName = this.getPlayerName();
             const result = await this.socketClient.joinLobby(code, playerName);
 
             if (result.error) {

@@ -15,6 +15,11 @@ export class LobbyMenuController {
         this.lobby = null;
         this.currentPlayerId = null;
 
+        this.addSocketListeners();
+        this.addMenuListeners();
+    }
+
+    addSocketListeners() {
         this.socketClient.onLobbiesUpdated((lobbies) => {
             if (!this.lobby) {
                 return;
@@ -36,12 +41,14 @@ export class LobbyMenuController {
             this.lobbyMenu.addChatMessage(message);
         });
 
-        this.lobbyMenu.onChatSend((text) => {
-            this.socketClient.sendLobbyChatMessage(text);
-        });
-
         this.socketClient.onLobbySystemMessage((message) => {
             this.lobbyMenu.addSystemMessage(message);
+        });
+    }
+
+    addMenuListeners() {
+        this.lobbyMenu.onChatSend((text) => {
+            this.socketClient.sendLobbyChatMessage(text);
         });
 
         this.lobbyMenu.onToggleReady((isReady) => {
@@ -68,17 +75,17 @@ export class LobbyMenuController {
             maxPlayers: lobby.maxPlayers,
         });
 
-        this.applyLobby(serverLobby, currentPlayerId);
+        this.setLobby(serverLobby, currentPlayerId);
     }
 
-    applyLobby(lobby, currentPlayerId) {
+    setLobby(lobby, currentPlayerId) {
         this.lobby = lobby;
         this.currentPlayerId = currentPlayerId;
         this.renderLobby();
     }
 
     renderLobby() {
-        if (!this.lobby || !this.currentPlayerId) {
+        if (!this.lobby || this.currentPlayerId == null) {
             return;
         }
 

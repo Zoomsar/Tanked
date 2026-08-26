@@ -145,21 +145,21 @@ const tankController = new TankController(
     socketClient,
 );
 
+const lobbyMenuController = new LobbyMenuController(
+    lobbyMenu,
+    socketClient,
+    () => showScreen(mainMenu),
+);
+
 const joinLobbyController = new JoinLobbyController(
     joinLobbyMenu,
     socketClient,
     () => showScreen(mainMenu),
     (lobby) => {
-        lobbyMenuController.applyLobby(lobby, socketClient.getId());
+        lobbyMenuController.setLobby(lobby, socketClient.getId());
         showScreen(lobbyMenu);
     },
-    authController,
-);
-
-const lobbyMenuController = new LobbyMenuController(
-    lobbyMenu,
-    socketClient,
-    () => showScreen(mainMenu),
+    () => authController.currentUser?.username ?? "Guest",
 );
 
 // ===== Main menu events =====
