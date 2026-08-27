@@ -35,7 +35,11 @@ export function bulletHitsTank(bullet, tank) {
     );
 }
 
-export function bulletHitsWall(bullet, wall, radius = GAME_CONSTANTS.BULLET.RADIUS) {
+export function bulletHitsWall(
+    bullet,
+    wall,
+    radius = GAME_CONSTANTS.BULLET.RADIUS,
+) {
     const closestX = Math.max(wall.x, Math.min(bullet.x, wall.x + wall.width));
     const closestY = Math.max(wall.y, Math.min(bullet.y, wall.y + wall.height));
     const dx = bullet.x - closestX;
