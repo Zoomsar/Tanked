@@ -1,3 +1,5 @@
+import { GAME_CONSTANTS } from "../constants/gameConstants.js";
+
 export function tankOverlap(tank1, tank2, width, height) {
     return (
         tank1.x < tank2.x + width &&
@@ -5,4 +7,39 @@ export function tankOverlap(tank1, tank2, width, height) {
         tank1.y < tank2.y + height &&
         tank1.y + height > tank2.y
     );
+}
+
+export function wallOverlap(tank, wall) {
+    return (
+        tank.x < wall.x + wall.width &&
+        tank.x + tank.width > wall.x &&
+        tank.y < wall.y + wall.height &&
+        tank.y + tank.height > wall.y
+    );
+}
+
+export function bulletHitsTank(bullet, tank) {
+    const tankLeft = tank.x;
+    const tankTop = tank.y;
+    const tankRight = tank.x + GAME_CONSTANTS.TANK.WIDTH;
+    const tankBottom = tank.y + GAME_CONSTANTS.TANK.HEIGHT;
+    const closestX = Math.max(tankLeft, Math.min(bullet.x, tankRight));
+    const closestY = Math.max(tankTop, Math.min(bullet.y, tankBottom));
+
+    const dx = bullet.x - closestX;
+    const dy = bullet.y - closestY;
+
+    return (
+        dx * dx + dy * dy <=
+        GAME_CONSTANTS.BULLET.RADIUS * GAME_CONSTANTS.BULLET.RADIUS
+    );
+}
+
+export function bulletHitsWall(bullet, wall, radius = GAME_CONSTANTS.BULLET.RADIUS) {
+    const closestX = Math.max(wall.x, Math.min(bullet.x, wall.x + wall.width));
+    const closestY = Math.max(wall.y, Math.min(bullet.y, wall.y + wall.height));
+    const dx = bullet.x - closestX;
+    const dy = bullet.y - closestY;
+
+    return dx * dx + dy * dy <= radius * radius;
 }

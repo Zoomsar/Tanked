@@ -6,7 +6,7 @@ import { Server } from "socket.io";
 import { instrument } from "@socket.io/admin-ui";
 import { moveTank } from "../shared/game/movement.js";
 import { GAME_CONSTANTS } from "../shared/constants/gameConstants.js";
-import { tankOverlap } from "../shared/game/collision.js";
+import { tankOverlap, bulletHitsTank, bulletHitsWall, wallOverlap  } from "../shared/game/collision.js";
 
 const app = express();
 const server = http.createServer(app);
@@ -64,23 +64,6 @@ function broadcastBullets() {
 
 function broadcastLobbies() {
     io.emit("lobbies-updated", Array.from(lobbies.values()));
-}
-
-function bulletHitsTank(bullet, tank) {
-    const tankLeft = tank.x;
-    const tankTop = tank.y;
-    const tankRight = tank.x + GAME_CONSTANTS.TANK.WIDTH;
-    const tankBottom = tank.y + GAME_CONSTANTS.TANK.HEIGHT;
-    const closestX = Math.max(tankLeft, Math.min(bullet.x, tankRight));
-    const closestY = Math.max(tankTop, Math.min(bullet.y, tankBottom));
-
-    const dx = bullet.x - closestX;
-    const dy = bullet.y - closestY;
-
-    return (
-        dx * dx + dy * dy <=
-        GAME_CONSTANTS.BULLET.RADIUS * GAME_CONSTANTS.BULLET.RADIUS
-    );
 }
 
 function allocateSpawnSlot(socketId) {
@@ -441,7 +424,7 @@ setInterval(() => {
             GAME_CONSTANTS.SERVER.DELTA_TIME,
         );
 
-        const blocked = Array.from(players.values()).some(
+        const blockedByOtherTank = Array.from(players.values()).some(
             (otherPlayer) =>
                 otherPlayer.id !== player.id &&
                 tankOverlap(
@@ -452,7 +435,19 @@ setInterval(() => {
                 ),
         );
 
-        if (!blocked) {
+        const blockedByWall = GAME_CONSTANTS.WALLS.some((wall) =>
+            wallOverlap(
+                {
+                    x: nextPosition.x,
+                    y: nextPosition.y,
+                    width: GAME_CONSTANTS.TANK.WIDTH,
+                    height: GAME_CONSTANTS.TANK.HEIGHT,
+                },
+                wall,
+            ),
+        );
+
+        if (!blockedByOtherTank && !blockedByWall) {
             player.x = nextPosition.x;
             player.y = nextPosition.y;
         }
