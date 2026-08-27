@@ -499,7 +499,53 @@ setInterval(() => {
             continue;
         }
 
+        // bullet hit obstacle
+        let wallBounceHandled = false;
         const radius = GAME_CONSTANTS.BULLET.RADIUS;
+
+        for (const wall of GAME_CONSTANTS.WALLS) {
+            if (!bulletHitsWall(bullet, wall)) continue;
+
+            if (bullet.bouncesLeft > 0) {
+                const closestX = Math.min(
+                    Math.max(bullet.x, wall.x),
+                    wall.x + wall.width,
+                );
+                const closestY = Math.min(
+                    Math.max(bullet.y, wall.y),
+                    wall.y + wall.height,
+                );
+                const dx = bullet.x - closestX;
+                const dy = bullet.y - closestY;
+
+                if (Math.abs(dx) > Math.abs(dy)) {
+                    bullet.vx *= -1;
+                } else {
+                    bullet.vy *= -1;
+                }
+
+                bullet.x = Math.min(
+                    Math.max(bullet.x, wall.x - radius),
+                    wall.x + wall.width + radius,
+                );
+                bullet.y = Math.min(
+                    Math.max(bullet.y, wall.y - radius),
+                    wall.y + wall.height + radius,
+                );
+                bullet.bouncesLeft -= 1;
+                wallBounceHandled = true;
+                break;
+            }
+
+            bullets.delete(id);
+            wallBounceHandled = true;
+            break;
+        }
+
+        if (wallBounceHandled) {
+            continue;
+        }
+
         const minX = radius;
         const maxX = GAME_CONSTANTS.WORLD.WIDTH - radius;
         const minY = radius;
