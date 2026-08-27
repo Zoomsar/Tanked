@@ -24,7 +24,7 @@ export class ExplosionView {
         this.element.style.width = `${size * 1.75}px`;
         this.element.style.height = `${size * 1.75}px`;
         this.element.className = "explosion";
-        this.element.style.transform = `translate(${this.position.x + size / 2}px, ${this.position.y + size / 2}px) translate(-50%, -50%)`;
+        this.element.style.transform = `translate(${this.position.x}px, ${this.position.y}px) translate(-50%, -50%)`;
         for (let index = 0; index < this.frames.length; index++) {
             setTimeout(() => {
                 this.element.src = this.frames[index].src;
