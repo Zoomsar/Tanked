@@ -24,40 +24,6 @@ export const GAME_CONSTANTS = Object.freeze({
         MAX_PLAYERS: 4,
         MAX_LIVES: 5,
     },
-    // temp
-    WALLS: [
-        { x: 350, y: 180, width: 220, height: 80 },
-        { x: 820, y: 330, width: 170, height: 110 },
-        { x: 620, y: 580, width: 260, height: 80 },
-    ],
-    // maybe keep maps in constants aswell
-    MAPS: [
-        {
-            id: "map-1",
-            walls: [
-                { x: 350, y: 180, width: 220, height: 80 },
-                { x: 820, y: 330, width: 170, height: 110 },
-                { x: 620, y: 580, width: 260, height: 80 },
-            ]
-        },
-        {
-            id: "map-2",
-            walls: [
-                { x: 350, y: 180, width: 220, height: 80 },
-                { x: 820, y: 330, width: 170, height: 110 },
-                { x: 620, y: 580, width: 260, height: 80 },
-            ]
-        },
-        {
-            id: "map-3",
-            walls: [
-                { x: 350, y: 180, width: 220, height: 80 },
-                { x: 820, y: 330, width: 170, height: 110 },
-                { x: 620, y: 580, width: 260, height: 80 },
-            ]
-        }
-    ],
-    //
     SERVER: {
         TICK_RATE,
         TICK_INTERVAL_MS: 1000 / TICK_RATE,

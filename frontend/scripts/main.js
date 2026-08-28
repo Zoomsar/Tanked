@@ -167,6 +167,7 @@ const joinLobbyController = new JoinLobbyController(
 const mockLobby = {
     code: "ABC123",
     hostId: "player-1",
+    map: "random",
     maxPlayers: 4,
     players: [
         {

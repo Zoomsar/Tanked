@@ -7,6 +7,11 @@ import { instrument } from "@socket.io/admin-ui";
 import { moveTank } from "../shared/game/movement.js";
 import { GAME_CONSTANTS } from "../shared/constants/gameConstants.js";
 import {
+    isMapSelection,
+    RANDOM_MAP_ID,
+    resolveMapId,
+} from "../shared/constants/mapLayouts.js";
+import {
     tankOverlap,
     bulletHitsTank,
     bulletHitsWall,
@@ -242,50 +247,55 @@ io.on("connection", (socket) => {
         });
     });
 
-    socket.on("create-lobby", ({ hostName, maxPlayers }, callback) => {
-        const existingCode = hostedLobbyBySocket.get(socket.id);
+    socket.on(
+        "create-lobby",
+        ({ hostName, maxPlayers, map = RANDOM_MAP_ID }, callback) => {
+            const mapSelection = isMapSelection(map) ? map : RANDOM_MAP_ID;
+            const existingCode = hostedLobbyBySocket.get(socket.id);
 
-        if (existingCode && lobbies.has(existingCode)) {
-            const existingLobby = lobbies.get(existingCode);
-            existingLobby.host = hostName;
-            existingLobby.name = `${hostName}'s Lobby`;
-            existingLobby.maxPlayers = maxPlayers;
+            if (existingCode && lobbies.has(existingCode)) {
+                const existingLobby = lobbies.get(existingCode);
+                existingLobby.host = hostName;
+                existingLobby.name = `${hostName}'s Lobby`;
+                existingLobby.maxPlayers = maxPlayers;
+                existingLobby.map = mapSelection;
+                existingLobby.activeMapId = resolveMapId(mapSelection);
+
+                broadcastLobbies();
+                callback({ lobby: existingLobby });
+                return;
+            }
+
+            const code = generateLobbyCode();
+            const lobby = {
+                id: code,
+                code,
+                name: `${hostName}'s Lobby`,
+                hostId: socket.id,
+                host: hostName,
+                mode: "teams",
+                map: mapSelection,
+                activeMapId: resolveMapId(mapSelection),
+                maxPlayers,
+                players: [
+                    {
+                        id: socket.id,
+                        name: hostName,
+                        color: "#2ecc5f",
+                        isReady: false,
+                    },
+                ],
+            };
+
+            lobbies.set(code, lobby);
+            hostedLobbyBySocket.set(socket.id, code);
+            lobbyBySocket.set(socket.id, code);
+            socket.join(code);
 
             broadcastLobbies();
-            callback({ code: existingCode });
-            return;
-        }
-
-        socket.join(existingCode);
-
-        const code = generateLobbyCode();
-        const lobby = {
-            id: code,
-            code,
-            name: `${hostName}'s Lobby`,
-            hostId: socket.id,
-            host: hostName,
-            mode: "teams",
-            map: "Random",
-            maxPlayers,
-            players: [
-                {
-                    id: socket.id,
-                    name: hostName,
-                    color: "#2ecc5f",
-                    isReady: false,
-                },
-            ],
-        };
-
-        lobbies.set(code, lobby);
-        hostedLobbyBySocket.set(socket.id, code);
-        lobbyBySocket.set(socket.id, code);
-        socket.join(code);
-
-        broadcastLobbies();
-        callback({ lobby });
-    });
+            callback({ lobby });
+        },
+    );
 
     socket.on("get-lobbies", (callback) => {
         callback(Array.from(lobbies.values()));
@@ -361,8 +371,9 @@ io.on("connection", (socket) => {
             lobby.mode = settings.mode;
         }
 
-        if (typeof settings.map === "string") {
+        if (isMapSelection(settings.map)) {
             lobby.map = settings.map;
+            lobby.activeMapId = resolveMapId(settings.map);
         }
 
         if (Number.isFinite(settings.gameTime)) {
