@@ -1,4 +1,6 @@
 import { GAME_CONSTANTS } from "../../../../shared/constants/gameConstants.js";
+import { BulletView } from "./BulletView.js";
+import { ExplosionView } from "./ExplosionView.js";
 import { TankView } from "./TankView.js";
 
 export class GameMap {
@@ -64,6 +66,7 @@ export class GameMap {
             let tankView = this.tanks.get(player.id);
             const turretAngleDegree =
                 ((player.turretAngleRad ?? -Math.PI / 2) * 180) / Math.PI - 90;
+
             const isAlive = player.isAlive ?? true;
 
             if (!tankView) {
@@ -72,6 +75,26 @@ export class GameMap {
                 this.tanks.set(player.id, tankView);
                 this.element.append(tankView.element);
             }
+
+            const wasAlive = tankView.isAlive;
+
+            const wasDestroyed = wasAlive === true && isAlive === false;
+
+            if (wasDestroyed) {
+                const centerX =
+                    (player.x + GAME_CONSTANTS.TANK.WIDTH / 2) * scale;
+
+                const centerY =
+                    (player.y + GAME_CONSTANTS.TANK.HEIGHT / 2) * scale;
+
+                this.createExplosion(
+                    centerX,
+                    centerY,
+                    GAME_CONSTANTS.TANK.WIDTH,
+                );
+            }
+
+            tankView.isAlive = isAlive;
 
             tankView.setVisible(isAlive);
 
@@ -94,6 +117,14 @@ export class GameMap {
         }
     }
 
+    createExplosion(x, y, size) {
+        const explosionView = new ExplosionView({
+            x: x,
+            y: y,
+        });
+        this.element.append(explosionView.applyAnimation(size));
+    }
+
     renderBullets(bullets) {
         const scale = this.element.clientWidth / GAME_CONSTANTS.WORLD.WIDTH;
         const activeBulletIds = new Set();
@@ -101,29 +132,31 @@ export class GameMap {
         for (const bullet of bullets) {
             activeBulletIds.add(bullet.id);
 
-            let bulletElement = this.bullets.get(bullet.id);
-            if (!bulletElement) {
-                bulletElement = document.createElement("div");
-                bulletElement.className = "bullet";
-                this.element.append(bulletElement);
-                this.bullets.set(bullet.id, bulletElement);
+            let bulletView = this.bullets.get(bullet.id);
+
+            if (!bulletView) {
+                bulletView = new BulletView(bullet.id);
+                this.bullets.set(bullet.id, bulletView);
+                this.element.append(bulletView.element);
             }
 
             const size = GAME_CONSTANTS.BULLET.RADIUS * 2 * scale;
-            bulletElement.style.width = `${size}px`;
-            bulletElement.style.height = `${size}px`;
-            bulletElement.style.transform = `translate(${bullet.x * scale}px, ${bullet.y * scale}px) translate(-50%, -50%)`;
+
+            bulletView.setSize(size);
+            bulletView.setPosition(bullet.x * scale, bullet.y * scale);
+            bulletView.setDirection(bullet.vx, bullet.vy);
         }
 
-        for (const [id, bulletElement] of this.bullets) {
-            if (!activeBulletIds.has(id)) {
-                this.explodeBullet(bulletElement);
-                this.bullets.delete(id);
+        for (const [bulletId, bulletView] of this.bullets) {
+            if (!activeBulletIds.has(bulletId)) {
+                this.createExplosion(
+                    bulletView.x,
+                    bulletView.y,
+                    bulletView.size * 2,
+                );
+                bulletView.remove();
+                this.bullets.delete(bulletId);
             }
         }
-    }
-
-    explodeBullet(bulletElement) {
-        // todo
     }
 }

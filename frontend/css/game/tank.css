@@ -7,6 +7,8 @@
     position: absolute;
     background: none;
     overflow: visible;
+
+    user-select: none;
 }
 
 .tank-visual {
@@ -42,8 +44,9 @@
 .tank-body {
     z-index: 1;
     object-fit: contain;
+    pointer-events: none;
 
-    filter: brightness(1.2) contrast(1.1);
+    filter: brightness(1.2) contrast(1.1)  ;
 }
 
 .tank-body-color {
@@ -99,9 +102,18 @@
 
 .bullet {
     position: absolute;
-    border-radius: 50%;
-    background: #f5f7fa;
-    box-shadow: 0 0 8px rgba(245, 247, 250, 0.9);
+    object-fit: contain;
     pointer-events: none;
+
+    filter: brightness(0) invert(1) drop-shadow(0 0 4px rgba(255, 255, 255, 0.8));
+
     z-index: 10;
+}
+
+.explosion {
+    position: absolute;
+    object-fit: contain;
+    pointer-events: none;
+
+    filter: brightness(75%);
 }

@@ -1,5 +1,6 @@
 export class TankView {
     constructor(playerId) {
+        this.isAlive = null;
         this.element = document.createElement("div");
         this.element.className = "tank";
         this.element.dataset.playerId = playerId;
@@ -27,6 +28,10 @@ export class TankView {
             this.turret,
             this.turretColor,
         );
+        this.position = {
+            x: 0,
+            y: 0,
+        };
 
         this.explosion = document.createElement("div");
         this.explosion.className = "tank-explosion";
@@ -36,6 +41,10 @@ export class TankView {
 
     setPosition(x, y) {
         this.element.style.transform = `translate(${x}px, ${y}px)`;
+        this.position = {
+            x,
+            y,
+        };
     }
 
     setColor(color) {
@@ -52,10 +61,6 @@ export class TankView {
 
     setVisible(isVisible) {
         this.element.hidden = !isVisible;
-    }
-
-    explode() {
-        // todo
     }
 
     remove() {
