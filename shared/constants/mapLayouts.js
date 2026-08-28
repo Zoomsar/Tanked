@@ -1,3 +1,5 @@
+import { GAME_CONSTANTS } from "./gameConstants.js";
+
 export const RANDOM_MAP_ID = "random";
 
 export const MAP_LAYOUTS = Object.freeze([
@@ -15,7 +17,7 @@ export const MAP_LAYOUTS = Object.freeze([
             },
             {
                 id: "north-east",
-                x: 940,
+                x: GAME_CONSTANTS.WORLD.WIDTH - 360 - 300,
                 y: 180,
                 width: 300,
                 height: 64,
@@ -23,8 +25,8 @@ export const MAP_LAYOUTS = Object.freeze([
             },
             {
                 id: "center",
-                x: 765,
-                y: 330,
+                x: (GAME_CONSTANTS.WORLD.WIDTH - 70) / 2,
+                y: (GAME_CONSTANTS.WORLD.HEIGHT - 240) / 2,
                 width: 70,
                 height: 240,
                 variant: "reinforced",
@@ -32,15 +34,15 @@ export const MAP_LAYOUTS = Object.freeze([
             {
                 id: "south-west",
                 x: 360,
-                y: 656,
+                y: GAME_CONSTANTS.WORLD.HEIGHT - 180 - 64,
                 width: 300,
                 height: 64,
                 variant: "stone",
             },
             {
                 id: "south-east",
-                x: 940,
-                y: 656,
+                x: GAME_CONSTANTS.WORLD.WIDTH - 360 - 300,
+                y: GAME_CONSTANTS.WORLD.HEIGHT - 180 - 64,
                 width: 300,
                 height: 64,
                 variant: "stone",
@@ -70,14 +72,14 @@ export const MAP_LAYOUTS = Object.freeze([
             {
                 id: "west-south",
                 x: 464,
-                y: 606,
+                y: GAME_CONSTANTS.WORLD.HEIGHT - 230 - 64,
                 width: 220,
                 height: 64,
                 variant: "metal",
             },
             {
                 id: "east-rampart",
-                x: 1136,
+                x: GAME_CONSTANTS.WORLD.WIDTH - 400 - 64,
                 y: 230,
                 width: 64,
                 height: 440,
@@ -85,7 +87,7 @@ export const MAP_LAYOUTS = Object.freeze([
             },
             {
                 id: "east-north",
-                x: 916,
+                x: GAME_CONSTANTS.WORLD.WIDTH - 400 - 64 - 220,
                 y: 230,
                 width: 220,
                 height: 64,
@@ -93,16 +95,16 @@ export const MAP_LAYOUTS = Object.freeze([
             },
             {
                 id: "east-south",
-                x: 916,
-                y: 606,
+                x: GAME_CONSTANTS.WORLD.WIDTH - 400 - 64 - 220,
+                y: GAME_CONSTANTS.WORLD.HEIGHT - 230 - 64,
                 width: 220,
                 height: 64,
                 variant: "metal",
             },
             {
                 id: "center-bunker",
-                x: 720,
-                y: 418,
+                x: (GAME_CONSTANTS.WORLD.WIDTH - 160) / 2,
+                y: (GAME_CONSTANTS.WORLD.HEIGHT - 64) / 2,
                 width: 160,
                 height: 64,
                 variant: "reinforced",
@@ -114,26 +116,42 @@ export const MAP_LAYOUTS = Object.freeze([
         name: "Switchback",
         walls: [
             {
-                id: "north-long",
-                x: 0,
+                id: "north-short-1",
+                x: 250,
                 y: 200,
-                width: 1260,
+                width: 250,
+                height: 60,
+                variant: "reinforced",
+            },
+            {
+                id: "north-short-2",
+                x: GAME_CONSTANTS.WORLD.WIDTH - 250 * 2,
+                y: 200,
+                width: 250,
                 height: 60,
                 variant: "reinforced",
             },
             {
                 id: "middle-long",
-                x: 340,
+                x: 400,
                 y: 420,
-                width: 1260,
+                width: GAME_CONSTANTS.WORLD.WIDTH - 400 * 2,
                 height: 60,
                 variant: "metal",
             },
             {
-                id: "south-long",
-                x: 0,
+                id: "south-short-1",
+                x: GAME_CONSTANTS.WORLD.WIDTH - 250 * 2,
                 y: 640,
-                width: 1260,
+                width: 250,
+                height: 60,
+                variant: "reinforced",
+            },
+            {
+                id: "south-short-2",
+                x: 250,
+                y: 640,
+                width: 250,
                 height: 60,
                 variant: "reinforced",
             },
