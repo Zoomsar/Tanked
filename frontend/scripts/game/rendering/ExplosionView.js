@@ -9,9 +9,9 @@ export class ExplosionView {
 
     getFrames() {
         let frames = [];
-        for (let index = 1; index < 11; index++) {
+        for (let index = 1; index < 9; index++) {
             const frame = new Image();
-            frame.src = `/assets/explosion-v2/${index}.png`;
+            frame.src = `/assets/explosion/${index}.png`;
             frames.push(frame);
         }
         return frames;
