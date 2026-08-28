@@ -38,7 +38,7 @@ export const GAME_CONSTANTS = Object.freeze({
                 { x: 350, y: 180, width: 220, height: 80 },
                 { x: 820, y: 330, width: 170, height: 110 },
                 { x: 620, y: 580, width: 260, height: 80 },
-            ]
+            ],
         },
         {
             id: "map-2",
@@ -46,7 +46,7 @@ export const GAME_CONSTANTS = Object.freeze({
                 { x: 350, y: 180, width: 220, height: 80 },
                 { x: 820, y: 330, width: 170, height: 110 },
                 { x: 620, y: 580, width: 260, height: 80 },
-            ]
+            ],
         },
         {
             id: "map-3",
@@ -54,8 +54,8 @@ export const GAME_CONSTANTS = Object.freeze({
                 { x: 350, y: 180, width: 220, height: 80 },
                 { x: 820, y: 330, width: 170, height: 110 },
                 { x: 620, y: 580, width: 260, height: 80 },
-            ]
-        }
+            ],
+        },
     ],
     //
     SERVER: {
