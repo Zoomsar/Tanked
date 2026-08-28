@@ -130,14 +130,16 @@ export class GameMap {
             const wasDestroyed = wasAlive === true && isAlive === false;
 
             if (wasDestroyed) {
-                const explosionView = new ExplosionView({
-                    x: player.x * scale,
-                    y: player.y * scale,
-                });
-                this.element.append(
-                    explosionView.applyAnimation(
-                        GAME_CONSTANTS.TANK.WIDTH * scale,
-                    ),
+                const centerX =
+                    (player.x + GAME_CONSTANTS.TANK.WIDTH / 2) * scale;
+
+                const centerY =
+                    (player.y + GAME_CONSTANTS.TANK.HEIGHT / 2) * scale;
+
+                this.createExplosion(
+                    centerX,
+                    centerY,
+                    GAME_CONSTANTS.TANK.WIDTH,
                 );
             }
 
@@ -161,6 +163,14 @@ export class GameMap {
                 this.tanks.delete(playerId);
             }
         }
+    }
+
+    createExplosion(x, y, size) {
+        const explosionView = new ExplosionView({
+            x: x,
+            y: y,
+        });
+        this.element.append(explosionView.applyAnimation(size));
     }
 
     renderBullets(bullets) {
@@ -187,6 +197,11 @@ export class GameMap {
 
         for (const [bulletId, bulletView] of this.bullets) {
             if (!activeBulletIds.has(bulletId)) {
+                this.createExplosion(
+                    bulletView.x,
+                    bulletView.y,
+                    bulletView.size * 2,
+                );
                 bulletView.remove();
                 this.bullets.delete(bulletId);
             }
