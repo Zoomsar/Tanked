@@ -43,6 +43,10 @@ export class SocketClient {
         this.socket.on("bullets-updated", callback);
     }
 
+    onGameMapUpdated(callback) {
+        this.socket.on("game-map-updated", callback);
+    }
+
     createLobby(lobbyData) {
         return new Promise((resolve) => {
             this.socket.emit("create-lobby", lobbyData, resolve);

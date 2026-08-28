@@ -1,4 +1,8 @@
 import { GAME_CONSTANTS } from "../../../../shared/constants/gameConstants.js";
+import {
+    DEFAULT_MAP_ID,
+    getMapLayout,
+} from "../../../../shared/constants/mapLayouts.js";
 import { BulletView } from "./BulletView.js";
 import { ExplosionView } from "./ExplosionView.js";
 import { TankView } from "./TankView.js";
@@ -14,6 +18,8 @@ export class GameMap {
         this.socketClient = null;
         this.bullets = new Map();
         this.walls = new Map();
+        this.mapId = DEFAULT_MAP_ID;
+        this.element.dataset.mapId = this.mapId;
 
         document.addEventListener("mousemove", (event) => {
             this.rotateLocalTurret(event);
@@ -31,6 +37,14 @@ export class GameMap {
 
     bindSocket(socketClient) {
         this.socketClient = socketClient;
+    }
+
+    setMap(mapId) {
+        const mapLayout = getMapLayout(mapId);
+
+        this.mapId = mapLayout.id;
+        this.element.dataset.mapId = mapLayout.id;
+        this.renderWalls();
     }
 
     rotateLocalTurret(event) {
@@ -59,17 +73,21 @@ export class GameMap {
         const scale = this.element.clientWidth / GAME_CONSTANTS.WORLD.WIDTH;
         const activeWallIds = new Set();
 
-        for (const wall of GAME_CONSTANTS.WALLS) {
-            const wallId = `${wall.x}-${wall.y}-${wall.width}-${wall.height}`;
+        const mapLayout = getMapLayout(this.mapId);
+
+        for (const wall of mapLayout.walls) {
+            const wallId = wall.id;
             let wallView = this.walls.get(wallId);
 
             if (!wallView) {
                 wallView = document.createElement("div");
                 wallView.className = "wall";
+                wallView.setAttribute("aria-hidden", "true");
                 this.element.append(wallView);
                 this.walls.set(wallId, wallView);
             }
 
+            wallView.dataset.wallVariant = wall.variant;
             wallView.style.left = `${wall.x * scale}px`;
             wallView.style.top = `${wall.y * scale}px`;
             wallView.style.width = `${wall.width * scale}px`;

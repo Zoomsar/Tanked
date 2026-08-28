@@ -129,6 +129,10 @@ socketClient.onBulletsUpdated((bullets) => {
     gameScreen.gameMap.renderBullets(bullets);
 });
 
+socketClient.onGameMapUpdated((mapId) => {
+    gameScreen.gameMap.setMap(mapId);
+});
+
 // ===== Controller initialization =====
 
 const inputHandler = new InputHandler();

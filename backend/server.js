@@ -77,6 +77,10 @@ function broadcastLobbies() {
     io.emit("lobbies-updated", Array.from(lobbies.values()));
 }
 
+function broadcastLobbyMap(lobby) {
+    io.to(lobby.code).emit("game-map-updated", lobby.activeMapId);
+}
+
 function getActiveMapIdForSocket(socketId) {
     const lobbyCode = lobbyBySocket.get(socketId);
     const lobby = lobbies.get(lobbyCode);
@@ -269,8 +273,10 @@ io.on("connection", (socket) => {
                 existingLobby.maxPlayers = maxPlayers;
                 existingLobby.map = mapSelection;
                 existingLobby.activeMapId = resolveMapId(mapSelection);
+                socket.join(existingCode);
 
                 broadcastLobbies();
+                broadcastLobbyMap(existingLobby);
                 callback({ lobby: existingLobby });
                 return;
             }
@@ -302,6 +308,7 @@ io.on("connection", (socket) => {
             socket.join(code);
 
             broadcastLobbies();
+            broadcastLobbyMap(lobby);
             callback({ lobby });
         },
     );
@@ -342,6 +349,7 @@ io.on("connection", (socket) => {
 
         lobbyBySocket.set(socket.id, lobby.code);
         socket.join(lobby.code);
+        socket.emit("game-map-updated", lobby.activeMapId);
 
         io.to(lobby.code).emit("lobby-system-message", {
             text: `${playerName} joined the lobby.`,
@@ -383,6 +391,7 @@ io.on("connection", (socket) => {
         if (isMapSelection(settings.map)) {
             lobby.map = settings.map;
             lobby.activeMapId = resolveMapId(settings.map);
+            broadcastLobbyMap(lobby);
         }
 
         if (Number.isFinite(settings.gameTime)) {
