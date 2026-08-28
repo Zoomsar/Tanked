@@ -7,6 +7,8 @@ import { instrument } from "@socket.io/admin-ui";
 import { moveTank } from "../shared/game/movement.js";
 import { GAME_CONSTANTS } from "../shared/constants/gameConstants.js";
 import {
+    DEFAULT_MAP_ID,
+    getMapLayout,
     isMapSelection,
     RANDOM_MAP_ID,
     resolveMapId,
@@ -15,7 +17,6 @@ import {
     tankOverlap,
     bulletHitsTank,
     bulletHitsWall,
-    wallOverlap,
 } from "../shared/game/collision.js";
 
 const app = express();
@@ -74,6 +75,13 @@ function broadcastBullets() {
 
 function broadcastLobbies() {
     io.emit("lobbies-updated", Array.from(lobbies.values()));
+}
+
+function getActiveMapIdForSocket(socketId) {
+    const lobbyCode = lobbyBySocket.get(socketId);
+    const lobby = lobbies.get(lobbyCode);
+
+    return lobby?.activeMapId ?? DEFAULT_MAP_ID;
 }
 
 function allocateSpawnSlot(socketId) {
@@ -237,6 +245,7 @@ io.on("connection", (socket) => {
         bullets.set(bulletId, {
             id: bulletId,
             ownerId: socket.id,
+            mapId: getActiveMapIdForSocket(socket.id),
             x,
             y,
             vx: dx * GAME_CONSTANTS.BULLET.SPEED,
@@ -434,10 +443,12 @@ setInterval(() => {
             continue;
         }
 
+        const mapLayout = getMapLayout(getActiveMapIdForSocket(player.id));
         const nextPosition = moveTank(
             { x: player.x, y: player.y },
             player.direction,
             GAME_CONSTANTS.SERVER.DELTA_TIME,
+            mapLayout.walls,
         );
 
         const blockedByOtherTank = Array.from(players.values()).some(
@@ -451,19 +462,7 @@ setInterval(() => {
                 ),
         );
 
-        const blockedByWall = GAME_CONSTANTS.WALLS.some((wall) =>
-            wallOverlap(
-                {
-                    x: nextPosition.x,
-                    y: nextPosition.y,
-                    width: GAME_CONSTANTS.TANK.WIDTH,
-                    height: GAME_CONSTANTS.TANK.HEIGHT,
-                },
-                wall,
-            ),
-        );
-
-        if (!blockedByOtherTank && !blockedByWall) {
+        if (!blockedByOtherTank) {
             player.x = nextPosition.x;
             player.y = nextPosition.y;
         }
@@ -519,35 +518,36 @@ setInterval(() => {
         let wallBounceHandled = false;
         const radius = GAME_CONSTANTS.BULLET.RADIUS;
 
-        for (const wall of GAME_CONSTANTS.WALLS) {
+        const mapLayout = getMapLayout(bullet.mapId);
+
+        for (const wall of mapLayout.walls) {
             if (!bulletHitsWall(bullet, wall)) continue;
 
             if (bullet.bouncesLeft > 0) {
-                const closestX = Math.min(
-                    Math.max(bullet.x, wall.x),
-                    wall.x + wall.width,
+                const left = wall.x - radius;
+                const right = wall.x + wall.width + radius;
+                const top = wall.y - radius;
+                const bottom = wall.y + wall.height + radius;
+                const nearestEdge = [
+                    { axis: "x", position: left, distance: bullet.x - left },
+                    { axis: "x", position: right, distance: right - bullet.x },
+                    { axis: "y", position: top, distance: bullet.y - top },
+                    {
+                        axis: "y",
+                        position: bottom,
+                        distance: bottom - bullet.y,
+                    },
+                ].reduce((nearest, edge) =>
+                    edge.distance < nearest.distance ? edge : nearest,
                 );
-                const closestY = Math.min(
-                    Math.max(bullet.y, wall.y),
-                    wall.y + wall.height,
-                );
-                const dx = bullet.x - closestX;
-                const dy = bullet.y - closestY;
 
-                if (Math.abs(dx) > Math.abs(dy)) {
+                if (nearestEdge.axis === "x") {
+                    bullet.x = nearestEdge.position;
                     bullet.vx *= -1;
                 } else {
+                    bullet.y = nearestEdge.position;
                     bullet.vy *= -1;
                 }
-
-                bullet.x = Math.min(
-                    Math.max(bullet.x, wall.x - radius),
-                    wall.x + wall.width + radius,
-                );
-                bullet.y = Math.min(
-                    Math.max(bullet.y, wall.y - radius),
-                    wall.y + wall.height + radius,
-                );
                 bullet.bouncesLeft -= 1;
                 wallBounceHandled = true;
                 break;

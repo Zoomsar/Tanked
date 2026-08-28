@@ -1,7 +1,7 @@
 import { GAME_CONSTANTS } from "../constants/gameConstants.js";
 import { wallOverlap } from "./collision.js";
 
-export function moveTank(currentPosition, direction, deltaTime) {
+export function moveTank(currentPosition, direction, deltaTime, walls = []) {
     const worldWidth = GAME_CONSTANTS.WORLD.WIDTH;
     const worldHeight = GAME_CONSTANTS.WORLD.HEIGHT;
 
@@ -24,7 +24,7 @@ export function moveTank(currentPosition, direction, deltaTime) {
     nextX = clamp(nextX, 0, worldWidth - tankWidth);
     nextY = clamp(nextY, 0, worldHeight - tankHeight);
 
-    for (const wall of GAME_CONSTANTS.WALLS) {
+    for (const wall of walls) {
         const nextXTank = {
             x: nextX,
             y: currentPosition.y,

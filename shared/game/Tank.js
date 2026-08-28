@@ -8,7 +8,12 @@ export class Tank {
         this.lives = GAME_CONSTANTS.PLAYERS.MAX_LIVES;
     }
 
-    move(direction) {
-        this.position = moveTank(this.position, direction);
+    move(direction, walls = []) {
+        this.position = moveTank(
+            this.position,
+            direction,
+            GAME_CONSTANTS.SERVER.DELTA_TIME,
+            walls,
+        );
     }
 }
