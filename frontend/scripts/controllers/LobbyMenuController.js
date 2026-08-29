@@ -6,7 +6,7 @@ export class LobbyMenuController {
      * @param {LobbyMenu} lobbyMenu
      * @param {SocketClient} socketClient
      * @param {() => void} showMainMenu
-     * @param {() => void} showGameScreen
+     * @param {(gameTime?: number) => void} showGameScreen
      */
     constructor(lobbyMenu, socketClient, showMainMenu, showGameScreen) {
         this.lobbyMenu = /** @type {LobbyMenu} */ (lobbyMenu);
@@ -47,8 +47,9 @@ export class LobbyMenuController {
             this.lobbyMenu.addSystemMessage(message);
         });
 
-        this.socketClient.onGameStarted(() => {
-            this.showGameScreen?.();
+        this.socketClient.onGameStarted((data) => {
+            const gameTime = data?.gameTime ?? this.lobby?.gameTime ?? 180;
+            this.showGameScreen?.(gameTime);
         });
     }
 

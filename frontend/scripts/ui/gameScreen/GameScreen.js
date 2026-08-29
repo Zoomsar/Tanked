@@ -1,6 +1,5 @@
 import { GameHud } from "./GameHud.js";
 import { GameMap } from "../../game/rendering/GameMap.js";
-import { Timer } from "./Timer.js";
 
 export class GameScreen {
     /**
@@ -22,5 +21,9 @@ export class GameScreen {
 
     hide() {
         this.element.hidden = true;
+    }
+
+    startTimer(durationInSeconds) {
+        this.gameHud.timer.startCountdown(durationInSeconds);
     }
 }

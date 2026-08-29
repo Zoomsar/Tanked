@@ -149,11 +149,20 @@ const tankController = new TankController(
     socketClient,
 );
 
+function startGameSession(durationInSeconds = 180) {
+    showScreen(gameScreen);
+    /** @type {HTMLButtonElement} */ (mainMenuOpener).hidden = false;
+    /** @type {HTMLButtonElement} */ (gameOpener).hidden = true;
+    gameScreen.startTimer(durationInSeconds);
+}
+
 const lobbyMenuController = new LobbyMenuController(
     lobbyMenu,
     socketClient,
     () => showScreen(mainMenu),
-    () => showScreen(gameScreen),
+    (gameTime) => {
+        startGameSession(gameTime);
+    },
 );
 
 const joinLobbyController = new JoinLobbyController(

@@ -292,6 +292,8 @@ io.on("connection", (socket) => {
                 map: mapSelection,
                 activeMapId: resolveMapId(mapSelection),
                 maxPlayers,
+                gameTime: 180,
+                lives: 5,
                 players: [
                     {
                         id: socket.id,
@@ -428,7 +430,9 @@ io.on("connection", (socket) => {
         if (!lobby) return;
         if (lobby.hostId !== socket.id) return; // Verify sender is host
 
-        io.to(code).emit("game-started");
+        io.to(code).emit("game-started", {
+            gameTime: lobby.gameTime ?? 180,
+        });
     });
 
     socket.on("disconnect", () => {

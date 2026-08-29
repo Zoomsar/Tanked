@@ -10,7 +10,12 @@ export class GameHud {
         this.topElement = topElement;
         this.bottomElement = bottomElement;
 
-        this.timer = new Timer(this.topElement.querySelector(".game-timer"));
+        const timerElement = this.topElement.querySelector(".game-timer");
+        if (!(timerElement instanceof HTMLDivElement)) {
+            throw new Error("Game timer element not found");
+        }
+
+        this.timer = new Timer(timerElement);
         this.playersStats = new PlayersStats(
             this.bottomElement.querySelector(".game-player-stats"),
         );
