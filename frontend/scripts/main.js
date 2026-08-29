@@ -153,6 +153,7 @@ const lobbyMenuController = new LobbyMenuController(
     lobbyMenu,
     socketClient,
     () => showScreen(mainMenu),
+    () => showScreen(gameScreen),
 );
 
 const joinLobbyController = new JoinLobbyController(

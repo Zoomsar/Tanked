@@ -6,11 +6,13 @@ export class LobbyMenuController {
      * @param {LobbyMenu} lobbyMenu
      * @param {SocketClient} socketClient
      * @param {() => void} showMainMenu
+     * @param {() => void} showGameScreen
      */
-    constructor(lobbyMenu, socketClient, showMainMenu) {
+    constructor(lobbyMenu, socketClient, showMainMenu, showGameScreen) {
         this.lobbyMenu = /** @type {LobbyMenu} */ (lobbyMenu);
         this.socketClient = /** @type {SocketClient} */ (socketClient);
         this.showMainMenu = showMainMenu;
+        this.showGameScreen = showGameScreen;
 
         this.lobby = null;
         this.currentPlayerId = null;
@@ -44,6 +46,10 @@ export class LobbyMenuController {
         this.socketClient.onLobbySystemMessage((message) => {
             this.lobbyMenu.addSystemMessage(message);
         });
+
+        this.socketClient.onGameStarted(() => {
+            this.showGameScreen?.();
+        });
     }
 
     addMenuListeners() {
@@ -60,7 +66,7 @@ export class LobbyMenuController {
         });
 
         this.lobbyMenu.onStartGame(() => {
-            console.log("Start game");
+            this.socketClient.startGame();
         });
 
         this.lobbyMenu.onBackToMain(() => {

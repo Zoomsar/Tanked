@@ -422,6 +422,15 @@ io.on("connection", (socket) => {
 
     socket.on("leave-lobby", () => leaveLobby(socket.id));
 
+    socket.on("start-game", () => {
+        const code = lobbyBySocket.get(socket.id);
+        const lobby = lobbies.get(code);
+        if (!lobby) return;
+        if (lobby.hostId !== socket.id) return; // Verify sender is host
+
+        io.to(code).emit("game-started");
+    });
+
     socket.on("disconnect", () => {
         players.delete(socket.id);
 
