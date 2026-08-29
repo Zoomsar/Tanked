@@ -228,6 +228,8 @@ mainMenu.onSettings(() => {
 // ===== Game events =====
 
 gameOpener.addEventListener("click", () => {
+    // for dev purposes
+    gameScreen.gameMap.setMap("switchback");
     showScreen(gameScreen);
     mainMenuOpener.hidden = false;
     gameOpener.hidden = true;
