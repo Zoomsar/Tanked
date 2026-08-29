@@ -1,4 +1,5 @@
 import { Menu } from "./Menu.js";
+import { getMapName } from "../../../shared/constants/mapLayouts.js";
 
 export class JoinLobbyMenu extends Menu {
     constructor(element) {
@@ -105,7 +106,7 @@ export class JoinLobbyMenu extends Menu {
         lobbyMode.textContent = lobby.mode;
 
         const lobbyMap = lobbyElement.querySelector(".join-lobby-map");
-        lobbyMap.textContent = lobby.map;
+        lobbyMap.textContent = getMapName(lobby.map);
 
         const lobbyPlayers = lobbyElement.querySelector(".join-lobby-players");
         lobbyPlayers.textContent = this.formatPlayers(lobby);

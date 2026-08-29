@@ -6,7 +6,18 @@ import { Server } from "socket.io";
 import { instrument } from "@socket.io/admin-ui";
 import { moveTank } from "../shared/game/movement.js";
 import { GAME_CONSTANTS } from "../shared/constants/gameConstants.js";
-import { tankOverlap } from "../shared/game/collision.js";
+import {
+    DEFAULT_MAP_ID,
+    getMapLayout,
+    isMapSelection,
+    RANDOM_MAP_ID,
+    resolveMapId,
+} from "../shared/constants/mapLayouts.js";
+import {
+    tankOverlap,
+    bulletHitsTank,
+    bulletHitsWall,
+} from "../shared/game/collision.js";
 
 const app = express();
 const server = http.createServer(app);
@@ -66,21 +77,15 @@ function broadcastLobbies() {
     io.emit("lobbies-updated", Array.from(lobbies.values()));
 }
 
-function bulletHitsTank(bullet, tank) {
-    const tankLeft = tank.x;
-    const tankTop = tank.y;
-    const tankRight = tank.x + GAME_CONSTANTS.TANK.WIDTH;
-    const tankBottom = tank.y + GAME_CONSTANTS.TANK.HEIGHT;
-    const closestX = Math.max(tankLeft, Math.min(bullet.x, tankRight));
-    const closestY = Math.max(tankTop, Math.min(bullet.y, tankBottom));
+function broadcastLobbyMap(lobby) {
+    io.to(lobby.code).emit("game-map-updated", lobby.activeMapId);
+}
 
-    const dx = bullet.x - closestX;
-    const dy = bullet.y - closestY;
+function getActiveMapIdForSocket(socketId) {
+    const lobbyCode = lobbyBySocket.get(socketId);
+    const lobby = lobbies.get(lobbyCode);
 
-    return (
-        dx * dx + dy * dy <=
-        GAME_CONSTANTS.BULLET.RADIUS * GAME_CONSTANTS.BULLET.RADIUS
-    );
+    return lobby?.activeMapId ?? DEFAULT_MAP_ID;
 }
 
 function allocateSpawnSlot(socketId) {
@@ -244,6 +249,7 @@ io.on("connection", (socket) => {
         bullets.set(bulletId, {
             id: bulletId,
             ownerId: socket.id,
+            mapId: getActiveMapIdForSocket(socket.id),
             x,
             y,
             vx: dx * GAME_CONSTANTS.BULLET.SPEED,
@@ -254,50 +260,58 @@ io.on("connection", (socket) => {
         });
     });
 
-    socket.on("create-lobby", ({ hostName, maxPlayers }, callback) => {
-        const existingCode = hostedLobbyBySocket.get(socket.id);
+    socket.on(
+        "create-lobby",
+        ({ hostName, maxPlayers, map = RANDOM_MAP_ID }, callback) => {
+            const mapSelection = isMapSelection(map) ? map : RANDOM_MAP_ID;
+            const existingCode = hostedLobbyBySocket.get(socket.id);
 
-        if (existingCode && lobbies.has(existingCode)) {
-            const existingLobby = lobbies.get(existingCode);
-            existingLobby.host = hostName;
-            existingLobby.name = `${hostName}'s Lobby`;
-            existingLobby.maxPlayers = maxPlayers;
+            if (existingCode && lobbies.has(existingCode)) {
+                const existingLobby = lobbies.get(existingCode);
+                existingLobby.host = hostName;
+                existingLobby.name = `${hostName}'s Lobby`;
+                existingLobby.maxPlayers = maxPlayers;
+                existingLobby.map = mapSelection;
+                existingLobby.activeMapId = resolveMapId(mapSelection);
+                socket.join(existingCode);
+
+                broadcastLobbies();
+                broadcastLobbyMap(existingLobby);
+                callback({ lobby: existingLobby });
+                return;
+            }
+
+            const code = generateLobbyCode();
+            const lobby = {
+                id: code,
+                code,
+                name: `${hostName}'s Lobby`,
+                hostId: socket.id,
+                host: hostName,
+                mode: "teams",
+                map: mapSelection,
+                activeMapId: resolveMapId(mapSelection),
+                maxPlayers,
+                players: [
+                    {
+                        id: socket.id,
+                        name: hostName,
+                        color: "#2ecc5f",
+                        isReady: false,
+                    },
+                ],
+            };
+
+            lobbies.set(code, lobby);
+            hostedLobbyBySocket.set(socket.id, code);
+            lobbyBySocket.set(socket.id, code);
+            socket.join(code);
 
             broadcastLobbies();
-            callback({ code: existingCode });
-            return;
-        }
-
-        socket.join(existingCode);
-
-        const code = generateLobbyCode();
-        const lobby = {
-            id: code,
-            code,
-            name: `${hostName}'s Lobby`,
-            hostId: socket.id,
-            host: hostName,
-            mode: "teams",
-            map: "Random",
-            maxPlayers,
-            players: [
-                {
-                    id: socket.id,
-                    name: hostName,
-                    color: "#2ecc5f",
-                    isReady: false,
-                },
-            ],
-        };
-
-        lobbies.set(code, lobby);
-        hostedLobbyBySocket.set(socket.id, code);
-        lobbyBySocket.set(socket.id, code);
-        socket.join(code);
-
-        broadcastLobbies();
-        callback({ lobby });
-    });
+            broadcastLobbyMap(lobby);
+            callback({ lobby });
+        },
+    );
 
     socket.on("get-lobbies", (callback) => {
         callback(Array.from(lobbies.values()));
@@ -335,6 +349,7 @@ io.on("connection", (socket) => {
 
         lobbyBySocket.set(socket.id, lobby.code);
         socket.join(lobby.code);
+        socket.emit("game-map-updated", lobby.activeMapId);
 
         io.to(lobby.code).emit("lobby-system-message", {
             text: `${playerName} joined the lobby.`,
@@ -373,8 +388,10 @@ io.on("connection", (socket) => {
             lobby.mode = settings.mode;
         }
 
-        if (typeof settings.map === "string") {
+        if (isMapSelection(settings.map)) {
             lobby.map = settings.map;
+            lobby.activeMapId = resolveMapId(settings.map);
+            broadcastLobbyMap(lobby);
         }
 
         if (Number.isFinite(settings.gameTime)) {
@@ -435,13 +452,15 @@ setInterval(() => {
             continue;
         }
 
+        const mapLayout = getMapLayout(getActiveMapIdForSocket(player.id));
         const nextPosition = moveTank(
             { x: player.x, y: player.y },
             player.direction,
             GAME_CONSTANTS.SERVER.DELTA_TIME,
+            mapLayout.walls,
         );
 
-        const blocked = Array.from(players.values()).some(
+        const blockedByOtherTank = Array.from(players.values()).some(
             (otherPlayer) =>
                 otherPlayer.id !== player.id &&
                 tankOverlap(
@@ -452,7 +471,7 @@ setInterval(() => {
                 ),
         );
 
-        if (!blocked) {
+        if (!blockedByOtherTank) {
             player.x = nextPosition.x;
             player.y = nextPosition.y;
         }
@@ -504,7 +523,54 @@ setInterval(() => {
             continue;
         }
 
+        // bullet hit obstacle
+        let wallBounceHandled = false;
         const radius = GAME_CONSTANTS.BULLET.RADIUS;
+
+        const mapLayout = getMapLayout(bullet.mapId);
+
+        for (const wall of mapLayout.walls) {
+            if (!bulletHitsWall(bullet, wall)) continue;
+
+            if (bullet.bouncesLeft > 0) {
+                const left = wall.x - radius;
+                const right = wall.x + wall.width + radius;
+                const top = wall.y - radius;
+                const bottom = wall.y + wall.height + radius;
+                const nearestEdge = [
+                    { axis: "x", position: left, distance: bullet.x - left },
+                    { axis: "x", position: right, distance: right - bullet.x },
+                    { axis: "y", position: top, distance: bullet.y - top },
+                    {
+                        axis: "y",
+                        position: bottom,
+                        distance: bottom - bullet.y,
+                    },
+                ].reduce((nearest, edge) =>
+                    edge.distance < nearest.distance ? edge : nearest,
+                );
+
+                if (nearestEdge.axis === "x") {
+                    bullet.x = nearestEdge.position;
+                    bullet.vx *= -1;
+                } else {
+                    bullet.y = nearestEdge.position;
+                    bullet.vy *= -1;
+                }
+                bullet.bouncesLeft -= 1;
+                wallBounceHandled = true;
+                break;
+            }
+
+            bullets.delete(id);
+            wallBounceHandled = true;
+            break;
+        }
+
+        if (wallBounceHandled) {
+            continue;
+        }
+
         const minX = radius;
         const maxX = GAME_CONSTANTS.WORLD.WIDTH - radius;
         const minY = radius;

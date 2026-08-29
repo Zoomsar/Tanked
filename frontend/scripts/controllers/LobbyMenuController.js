@@ -73,6 +73,7 @@ export class LobbyMenuController {
         const { lobby: serverLobby } = await this.socketClient.createLobby({
             hostName,
             maxPlayers: lobby.maxPlayers,
+            map: lobby.map,
         });
 
         this.setLobby(serverLobby, currentPlayerId);

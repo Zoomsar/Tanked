@@ -129,6 +129,10 @@ socketClient.onBulletsUpdated((bullets) => {
     gameScreen.gameMap.renderBullets(bullets);
 });
 
+socketClient.onGameMapUpdated((mapId) => {
+    gameScreen.gameMap.setMap(mapId);
+});
+
 // ===== Controller initialization =====
 
 const inputHandler = new InputHandler();
@@ -167,6 +171,7 @@ const joinLobbyController = new JoinLobbyController(
 const mockLobby = {
     code: "ABC123",
     hostId: "player-1",
+    map: "random",
     maxPlayers: 4,
     players: [
         {

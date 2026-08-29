@@ -1,4 +1,8 @@
 import { GAME_CONSTANTS } from "../../../../shared/constants/gameConstants.js";
+import {
+    DEFAULT_MAP_ID,
+    getMapLayout,
+} from "../../../../shared/constants/mapLayouts.js";
 import { BulletView } from "./BulletView.js";
 import { ExplosionView } from "./ExplosionView.js";
 import { TankView } from "./TankView.js";
@@ -13,6 +17,9 @@ export class GameMap {
         this.localPlayerId = null;
         this.socketClient = null;
         this.bullets = new Map();
+        this.walls = new Map();
+        this.mapId = DEFAULT_MAP_ID;
+        this.element.dataset.mapId = this.mapId;
 
         document.addEventListener("mousemove", (event) => {
             this.rotateLocalTurret(event);
@@ -30,6 +37,14 @@ export class GameMap {
 
     bindSocket(socketClient) {
         this.socketClient = socketClient;
+    }
+
+    setMap(mapId) {
+        const mapLayout = getMapLayout(mapId);
+
+        this.mapId = mapLayout.id;
+        this.element.dataset.mapId = mapLayout.id;
+        this.renderWalls();
     }
 
     rotateLocalTurret(event) {
@@ -54,10 +69,45 @@ export class GameMap {
         this.socketClient?.aimPlayer(angleRad);
     }
 
+    renderWalls() {
+        const scale = this.element.clientWidth / GAME_CONSTANTS.WORLD.WIDTH;
+        const activeWallIds = new Set();
+
+        const mapLayout = getMapLayout(this.mapId);
+
+        for (const wall of mapLayout.walls) {
+            const wallId = wall.id;
+            let wallView = this.walls.get(wallId);
+
+            if (!wallView) {
+                wallView = document.createElement("div");
+                wallView.className = "wall";
+                wallView.setAttribute("aria-hidden", "true");
+                this.element.append(wallView);
+                this.walls.set(wallId, wallView);
+            }
+
+            wallView.dataset.wallVariant = wall.variant;
+            wallView.style.left = `${wall.x * scale}px`;
+            wallView.style.top = `${wall.y * scale}px`;
+            wallView.style.width = `${wall.width * scale}px`;
+            wallView.style.height = `${wall.height * scale}px`;
+            activeWallIds.add(wallId);
+        }
+
+        for (const [wallId, wallView] of this.walls) {
+            if (!activeWallIds.has(wallId)) {
+                wallView.remove();
+                this.walls.delete(wallId);
+            }
+        }
+    }
+
     renderPlayers(players, localPlayerId) {
         this.localPlayerId = localPlayerId;
-        const scale = this.element.clientWidth / GAME_CONSTANTS.WORLD.WIDTH;
+        this.renderWalls();
 
+        const scale = this.element.clientWidth / GAME_CONSTANTS.WORLD.WIDTH;
         const activePlayerIds = new Set();
 
         for (const player of players) {
@@ -77,7 +127,6 @@ export class GameMap {
             }
 
             const wasAlive = tankView.isAlive;
-
             const wasDestroyed = wasAlive === true && isAlive === false;
 
             if (wasDestroyed) {
@@ -95,7 +144,6 @@ export class GameMap {
             }
 
             tankView.isAlive = isAlive;
-
             tankView.setVisible(isAlive);
 
             tankView.element.style.width = `${GAME_CONSTANTS.TANK.WIDTH * scale}px`;

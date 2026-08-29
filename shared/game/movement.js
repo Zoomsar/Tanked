@@ -1,6 +1,7 @@
 import { GAME_CONSTANTS } from "../constants/gameConstants.js";
+import { wallOverlap } from "./collision.js";
 
-export function moveTank(currentPosition, direction, deltaTime) {
+export function moveTank(currentPosition, direction, deltaTime, walls = []) {
     const worldWidth = GAME_CONSTANTS.WORLD.WIDTH;
     const worldHeight = GAME_CONSTANTS.WORLD.HEIGHT;
 
@@ -17,18 +18,39 @@ export function moveTank(currentPosition, direction, deltaTime) {
     const normalizedX = direction.x / length;
     const normalizedY = direction.y / length;
 
-    const newXCoord = currentPosition.x + normalizedX * tankSpeed * deltaTime;
+    let nextX = currentPosition.x + normalizedX * tankSpeed * deltaTime;
+    let nextY = currentPosition.y + normalizedY * tankSpeed * deltaTime;
 
-    const newYCoord = currentPosition.y + normalizedY * tankSpeed * deltaTime;
+    nextX = clamp(nextX, 0, worldWidth - tankWidth);
+    nextY = clamp(nextY, 0, worldHeight - tankHeight);
 
-    // Clamp tank position within world boundaries
-    const actualXCoord = clamp(newXCoord, 0, worldWidth - tankWidth);
+    for (const wall of walls) {
+        const nextXTank = {
+            x: nextX,
+            y: currentPosition.y,
+            width: tankWidth,
+            height: tankHeight,
+        };
 
-    const actualYCoord = clamp(newYCoord, 0, worldHeight - tankHeight);
+        if (wallOverlap(nextXTank, wall)) {
+            nextX = currentPosition.x;
+        }
+
+        const nextYTank = {
+            x: currentPosition.x,
+            y: nextY,
+            width: tankWidth,
+            height: tankHeight,
+        };
+
+        if (wallOverlap(nextYTank, wall)) {
+            nextY = currentPosition.y;
+        }
+    }
 
     return {
-        x: actualXCoord,
-        y: actualYCoord,
+        x: nextX,
+        y: nextY,
     };
 }
 

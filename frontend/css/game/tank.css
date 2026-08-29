@@ -5,6 +5,7 @@
     --turret-scale-y: 1.3;
 
     position: absolute;
+    z-index: 5;
     background: none;
     overflow: visible;
 
@@ -46,7 +47,7 @@
     object-fit: contain;
     pointer-events: none;
 
-    filter: brightness(1.2) contrast(1.1)  ;
+    filter: brightness(1.2) contrast(1.1);
 }
 
 .tank-body-color {
@@ -105,13 +106,15 @@
     object-fit: contain;
     pointer-events: none;
 
-    filter: brightness(0) invert(1) drop-shadow(0 0 4px rgba(255, 255, 255, 0.8));
+    filter: brightness(0) invert(1)
+        drop-shadow(0 0 4px rgba(255, 255, 255, 0.8));
 
     z-index: 10;
 }
 
 .explosion {
     position: absolute;
+    z-index: 20;
     object-fit: contain;
     pointer-events: none;
 
