@@ -153,7 +153,17 @@ function startGameSession(durationInSeconds = 180) {
     showScreen(gameScreen);
     /** @type {HTMLButtonElement} */ (mainMenuOpener).hidden = false;
     /** @type {HTMLButtonElement} */ (gameOpener).hidden = true;
-    gameScreen.startTimer(durationInSeconds);
+    gameScreen.gameHud.timer.startCountdown(
+        durationInSeconds,
+        () => {
+            tankController.isEnabled = false;
+            gameScreen.gameMap.isEnabled = false;
+        },
+        () => {
+            tankController.isEnabled = true;
+            gameScreen.gameMap.isEnabled = true;
+        },
+    );
 }
 
 const lobbyMenuController = new LobbyMenuController(

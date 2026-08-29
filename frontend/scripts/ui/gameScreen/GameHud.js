@@ -5,8 +5,9 @@ export class GameHud {
     /**
      * @param {HTMLDivElement} topElement
      * @param {HTMLDivElement} bottomElement
+     * @param {HTMLDivElement | null} [overlayElement]
      */
-    constructor(topElement, bottomElement) {
+    constructor(topElement, bottomElement, overlayElement) {
         this.topElement = topElement;
         this.bottomElement = bottomElement;
 
@@ -15,7 +16,7 @@ export class GameHud {
             throw new Error("Game timer element not found");
         }
 
-        this.timer = new Timer(timerElement);
+        this.timer = new Timer(timerElement, overlayElement ?? undefined);
         this.playersStats = new PlayersStats(
             this.bottomElement.querySelector(".game-player-stats"),
         );

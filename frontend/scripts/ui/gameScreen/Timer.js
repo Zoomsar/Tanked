@@ -1,9 +1,11 @@
 export class Timer {
     /**
      * @param {HTMLDivElement} element
+     * @param {HTMLDivElement} [overlayElement]
      */
-    constructor(element) {
+    constructor(element, overlayElement) {
         this.element = element;
+        this.overlayElement = overlayElement;
         this.intervalId = null;
         this.secondsRemaining = 0;
     }
@@ -13,8 +15,39 @@ export class Timer {
         this.element.hidden = false;
     }
 
-    startCountdown(totalSeconds = 180) {
+    startCountdown(totalSeconds = 180, onStart, onCountdownComplete) {
         this.stopCountdown();
+        onStart?.(); // Disable inputs
+
+        let preGameSeconds = 5;
+        if (this.overlayElement) {
+            this.overlayElement.hidden = false;
+            const numberEl =
+                this.overlayElement.querySelector(".countdown-number");
+            if (numberEl) numberEl.textContent = String(preGameSeconds);
+        }
+
+        this.intervalId = setInterval(() => {
+            preGameSeconds--;
+
+            if (preGameSeconds > 0) {
+                if (this.overlayElement) {
+                    const numberEl =
+                        this.overlayElement.querySelector(".countdown-number");
+                    if (numberEl) numberEl.textContent = String(preGameSeconds);
+                }
+            } else {
+                this.stopCountdown();
+                if (this.overlayElement) {
+                    this.overlayElement.hidden = true;
+                }
+                onCountdownComplete?.(); // Enable inputs
+                this.runGameTimer(totalSeconds);
+            }
+        }, 1000);
+    }
+
+    runGameTimer(totalSeconds) {
         this.secondsRemaining = totalSeconds;
         this.updateDisplay();
 

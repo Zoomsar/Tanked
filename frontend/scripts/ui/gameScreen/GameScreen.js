@@ -8,9 +8,12 @@ export class GameScreen {
     constructor(element) {
         this.element = element;
 
+        const overlayElement = this.element.querySelector(".countdown-overlay");
+
         this.gameHud = new GameHud(
             this.element.querySelector(".game-hud-top"),
             this.element.querySelector(".game-hud-bottom"),
+            overlayElement instanceof HTMLDivElement ? overlayElement : null,
         );
         this.gameMap = new GameMap(this.element.querySelector(".game-map"));
     }

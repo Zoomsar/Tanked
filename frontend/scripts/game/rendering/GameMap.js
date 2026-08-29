@@ -20,12 +20,14 @@ export class GameMap {
         this.walls = new Map();
         this.mapId = DEFAULT_MAP_ID;
         this.element.dataset.mapId = this.mapId;
+        this.isEnabled = true;
 
         document.addEventListener("mousemove", (event) => {
             this.rotateLocalTurret(event);
         });
 
         document.addEventListener("mousedown", (event) => {
+            if (!this.isEnabled) return;
             if (event.button !== 0) return;
             const target = event.target;
             if (!(target instanceof Node)) return;
