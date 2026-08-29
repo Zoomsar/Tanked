@@ -229,7 +229,7 @@ mainMenu.onSettings(() => {
 
 gameOpener.addEventListener("click", () => {
     // for dev purposes
-    gameScreen.gameMap.setMap("switchback");
+    gameScreen.gameMap.setMap("switchback"); // twin-forts, crossroads, switchback
     showScreen(gameScreen);
     mainMenuOpener.hidden = false;
     gameOpener.hidden = true;
