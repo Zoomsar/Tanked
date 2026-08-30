@@ -1,29 +1,34 @@
 <button class="game-open" data-action="open-game">game</button>
 
 <section id="game" hidden>
+    <button type="button" data-action="end-game">End game (dev)</button>
+
     <dialog class="game-result-overlay">
-        <div class="game-resul-content">
+        <div class="game-result-content">
             <h2 class="player-name"></h2>
+
             <div class="game-result-stats">
-            <span>
-                Kills:
-                <strong class="player-kills"></strong>
-            </span>
+                <span>
+                    Kills:
+                    <strong class="player-kills"></strong>
+                </span>
 
-            <span>
-                Deaths:
-                <strong class="player-deaths"></strong>
-            </span>
+                <span>
+                    Deaths:
+                    <strong class="player-deaths"></strong>
+                </span>
+            </div>
+
+            <button
+                type="button"
+                class="back-to-menu"
+                data-action="back-to-menu"
+            >
+                Back to main menu
+            </button>
         </div>
-
-        <button
-            type="button"
-            class="back-to-menu"
-            data-action="back-to-menu"
-        >
-            Back to main menu
-        </button>
     </dialog>
+
     <div class="countdown-overlay" hidden>
         <div class="countdown-number">5</div>
     </div>
