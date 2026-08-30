@@ -43,6 +43,124 @@
     overflow: hidden;
 }
 
+/* ===== Game result ===== */
+
+.game-end-dev {
+    position: fixed;
+    top: calc(var(--spacing-md) + 44px);
+    right: var(--spacing-md);
+    z-index: 10;
+
+    padding: 6px 10px;
+
+    background-color: var(--color-danger-dim);
+    color: var(--color-danger);
+
+    border: 1px solid var(--color-danger);
+    border-radius: var(--radius-md);
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.game-result-overlay {
+    width: min(440px, calc(100vw - 32px));
+
+    margin: auto;
+    padding: 0;
+
+    overflow: hidden;
+
+    background-color: var(--color-surface);
+    color: var(--color-text);
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+}
+
+.game-result-overlay::backdrop {
+    background-color: rgba(10, 13, 17, 0.78);
+    backdrop-filter: blur(5px);
+}
+
+.game-result-content {
+    display: grid;
+    gap: var(--spacing-lg);
+
+    padding: var(--spacing-xl);
+}
+
+.game-result-content .player-name {
+    margin: 0;
+
+    color: var(--color-success);
+
+    font-size: clamp(26px, 5vw, 36px);
+    font-weight: var(--font-weight-extrabold);
+    line-height: 1.1;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.game-result-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-sm);
+}
+
+.game-result-stats > span {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    padding: 12px;
+
+    background-color: var(--color-surface-secondary);
+    color: var(--color-text-secondary);
+
+    border: 1px solid var(--color-divider);
+    border-radius: var(--radius-md);
+
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.game-result-stats strong {
+    color: var(--color-text);
+
+    font-size: var(--font-size-2xl);
+    font-variant-numeric: tabular-nums;
+}
+
+.game-result-overlay .back-to-menu {
+    width: 100%;
+
+    padding: 12px var(--spacing-md);
+
+    background-color: var(--color-success);
+    color: var(--color-button-text);
+
+    border: 1px solid var(--color-success);
+    border-radius: var(--radius-md);
+
+    font-weight: var(--font-weight-bold);
+}
+
+.game-result-overlay .back-to-menu:hover {
+    background-color: var(--color-button-hover);
+    border-color: var(--color-button-hover);
+}
+
+@media (max-width: 480px) {
+    .game-result-content {
+        gap: var(--spacing-md);
+        padding: var(--spacing-lg);
+    }
+}
+
 /* ===== Countdown modal ===== */
 
 .countdown-overlay {
