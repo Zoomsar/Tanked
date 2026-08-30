@@ -18,6 +18,7 @@ import {
     bulletHitsTank,
     bulletHitsWall,
     tankCollectsPowerUp,
+    wallOverlap,
 } from "../shared/game/collision.js";
 
 const app = express();
@@ -41,15 +42,6 @@ const hostedLobbyBySocket = new Map();
 const lobbyBySocket = new Map();
 const LOBBY_PLAYER_COLORS = ["#2ecc5f", "#3498db", "#e74c3c", "#f1c40f"];
 const POWERUP_SIZE = 40;
-
-const powerUp = {
-    x: 150,
-    y: 430,
-    width: POWERUP_SIZE,
-    height: POWERUP_SIZE,
-    active: true,
-    respawnAt: null,
-};
 
 const SPAWN_POINTS = [
     { x: 0, y: 0 },
@@ -84,8 +76,11 @@ function broadcastBullets() {
     io.emit("bullets-updated", Array.from(bullets.values()));
 }
 
-function broadcastPowerUps() {
-    io.emit("power-ups-updated", powerUp.active ? [powerUp] : []);
+function broadcastPowerUp(lobby) {
+    io.to(lobby.code).emit(
+        "power-ups-updated",
+        lobby.powerUp.active ? [lobby.powerUp] : [],
+    );
 }
 
 function broadcastLobbies() {
@@ -163,6 +158,43 @@ function leaveLobby(socketId) {
     hostedLobbyBySocket.set(newHost.id, code);
 
     broadcastLobbies();
+}
+
+function createPowerUp(mapId) {
+    return {
+        x: 0,
+        y: 0,
+        width: POWERUP_SIZE,
+        height: POWERUP_SIZE,
+        active: true,
+        respawnAt: null,
+        mapId,
+    };
+}
+
+function placePowerUp(powerUp) {
+    const mapLayout = getMapLayout(powerUp.mapId);
+    const mapMargin = GAME_CONSTANTS.TANK.WIDTH;
+
+    const minX = mapMargin;
+    const maxX = GAME_CONSTANTS.WORLD.WIDTH - mapMargin - POWERUP_SIZE;
+    const minY = mapMargin;
+    const maxY = GAME_CONSTANTS.WORLD.HEIGHT - mapMargin - POWERUP_SIZE;
+
+    for (let attempts = 0; attempts < 100; attempts += 1) {
+        const candidate = {
+            x: minX + Math.random() * (maxX - minX),
+            y: minY + Math.random() * (maxY - minY),
+            width: POWERUP_SIZE,
+            height: POWERUP_SIZE,
+        };
+
+        if (!mapLayout.walls.some((wall) => wallOverlap(candidate, wall))) {
+            powerUp.x = candidate.x;
+            powerUp.y = candidate.y;
+            return;
+        }
+    }
 }
 
 // Socket
@@ -292,6 +324,10 @@ io.on("connection", (socket) => {
                 existingLobby.maxPlayers = maxPlayers;
                 existingLobby.map = mapSelection;
                 existingLobby.activeMapId = resolveMapId(mapSelection);
+                existingLobby.powerUp = createPowerUp(
+                    existingLobby.activeMapId,
+                );
+                placePowerUp(existingLobby.powerUp);
                 socket.join(existingCode);
 
                 broadcastLobbies();
@@ -301,6 +337,8 @@ io.on("connection", (socket) => {
             }
 
             const code = generateLobbyCode();
+            const activeMapId = resolveMapId(mapSelection);
+
             const lobby = {
                 id: code,
                 code,
@@ -309,7 +347,8 @@ io.on("connection", (socket) => {
                 host: hostName,
                 mode: "teams",
                 map: mapSelection,
-                activeMapId: resolveMapId(mapSelection),
+                activeMapId,
+                powerUp: createPowerUp(activeMapId),
                 maxPlayers,
                 gameTime: 180,
                 lives: 5,
@@ -459,12 +498,14 @@ io.on("connection", (socket) => {
                 player.respawnAt = null;
                 player.spawnProtectedUntil = null;
                 player.speedBoostUntil = null;
-                powerUp.active = true;
-                powerUp.respawnAt = null;
             }
         }
 
+        lobby.powerUp = createPowerUp(lobby.activeMapId);
+        placePowerUp(lobby.powerUp);
+
         broadcastPlayers();
+        broadcastPowerUp(lobby);
 
         io.to(code).emit("game-started", {
             gameTime: lobby.gameTime ?? 180,
@@ -493,16 +534,31 @@ io.on("connection", (socket) => {
 setInterval(() => {
     const now = Date.now();
 
-    if (
-        !powerUp.active &&
-        powerUp.respawnAt !== null &&
-        now >= powerUp.respawnAt
-    ) {
-        powerUp.active = true;
-        powerUp.respawnAt = null;
+    for (const lobby of lobbies.values()) {
+        const powerUp = lobby.powerUp;
+
+        if (
+            !powerUp.active &&
+            powerUp.respawnAt !== null &&
+            now >= powerUp.respawnAt
+        ) {
+            placePowerUp(powerUp);
+            powerUp.active = true;
+            powerUp.respawnAt = null;
+            broadcastPowerUp(lobby);
+        }
     }
 
     for (const player of players.values()) {
+        const lobbyCode = lobbyBySocket.get(player.id);
+        const lobby = lobbies.get(lobbyCode);
+
+        if (!lobby) {
+            continue;
+        }
+
+        const powerUp = lobby.powerUp;
+
         if (!player.isAlive) {
             if (
                 player.lives > 0 &&
@@ -552,6 +608,8 @@ setInterval(() => {
             powerUp.respawnAt = now + 30_000;
             player.speedBoostUntil =
                 now + GAME_CONSTANTS.POWER_UPS.TANK_SPEED_BOOST.DURATION_MS;
+
+            broadcastPowerUp(lobby);
         }
     }
 
@@ -701,7 +759,6 @@ setInterval(() => {
 
     broadcastPlayers();
     broadcastBullets();
-    broadcastPowerUps();
 }, TICK_RATE_MS);
 
 instrument(io, { auth: false });
