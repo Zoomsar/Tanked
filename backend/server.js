@@ -441,6 +441,8 @@ io.on("connection", (socket) => {
             }
         }
 
+        broadcastPlayers();
+
         io.to(code).emit("game-started", {
             gameTime: lobby.gameTime ?? 180,
             lives: initialLives,
