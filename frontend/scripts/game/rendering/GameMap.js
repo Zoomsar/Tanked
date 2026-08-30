@@ -120,6 +120,10 @@ export class GameMap {
                 ((player.turretAngleRad ?? -Math.PI / 2) * 180) / Math.PI - 90;
 
             const isAlive = player.isAlive ?? true;
+            const isProtected = Boolean(
+                player.spawnProtectedUntil &&
+                Date.now() < player.spawnProtectedUntil,
+            );
 
             if (!tankView) {
                 tankView = new TankView(player.id);
@@ -147,6 +151,7 @@ export class GameMap {
 
             tankView.isAlive = isAlive;
             tankView.setVisible(isAlive);
+            tankView.setProtected(isProtected);
 
             tankView.element.style.width = `${GAME_CONSTANTS.TANK.WIDTH * scale}px`;
             tankView.element.style.height = `${GAME_CONSTANTS.TANK.HEIGHT * scale}px`;

@@ -189,6 +189,7 @@ io.on("connection", (socket) => {
         lastShotAt: 0,
         isAlive: true,
         respawnAt: null,
+        spawnProtectedUntil: null,
     });
 
     broadcastConnectedCount();
@@ -227,6 +228,8 @@ io.on("connection", (socket) => {
         if (!player || !player.isAlive) return;
 
         const now = Date.now();
+        if (player.spawnProtectedUntil && now < player.spawnProtectedUntil)
+            return;
         if (now - player.lastShotAt < GAME_CONSTANTS.BULLET.COOLDOWN_MS) return;
         player.lastShotAt = now;
 
@@ -438,6 +441,7 @@ io.on("connection", (socket) => {
                 player.lives = initialLives;
                 player.isAlive = true;
                 player.respawnAt = null;
+                player.spawnProtectedUntil = null;
             }
         }
 
@@ -479,6 +483,7 @@ setInterval(() => {
                 player.y = player.spawnY;
                 player.isAlive = true;
                 player.respawnAt = null;
+                player.spawnProtectedUntil = Date.now() + 2000;
             }
             continue;
         }
@@ -534,6 +539,13 @@ setInterval(() => {
             }
 
             if (!tank.isAlive) {
+                continue;
+            }
+
+            if (
+                tank.spawnProtectedUntil &&
+                Date.now() < tank.spawnProtectedUntil
+            ) {
                 continue;
             }
 
