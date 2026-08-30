@@ -361,6 +361,8 @@
 /* ===== Individual player position ===== */
 
 .player-stats {
+    --player-color: var(--color-success);
+
     display: flex;
     align-items: center;
     justify-self: center;
@@ -373,6 +375,18 @@
     font-weight: 600;
 }
 
+.player-stats-name {
+    max-width: 12ch;
+
+    overflow: hidden;
+
+    color: var(--player-color);
+
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 /* Hearts */
 
 .hearts-wrapper {
@@ -382,7 +396,7 @@
 }
 
 .hearts-full {
-    color: var(--color-success);
+    color: var(--player-color);
 }
 
 .hearts-empty {
@@ -439,6 +453,10 @@
     .player-stats {
         font-size: 10px;
         gap: 4px;
+    }
+
+    .player-stats-name {
+        max-width: 7ch;
     }
 
     .game-timer {
