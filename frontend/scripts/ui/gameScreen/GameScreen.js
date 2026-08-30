@@ -1,5 +1,6 @@
 import { GameHud } from "./GameHud.js";
 import { GameMap } from "../../game/rendering/GameMap.js";
+import { GameResultOverlay } from "./GameResultOverlay.js";
 
 export class GameScreen {
     /**
@@ -16,6 +17,8 @@ export class GameScreen {
             overlayElement instanceof HTMLDivElement ? overlayElement : null,
         );
         this.gameMap = new GameMap(this.element.querySelector(".game-map"));
+
+        this.gameResultOverlay = new GameResultOverlay(this.element.querySelector(".game-result-overlay"))
     }
 
     show() {
