@@ -5,16 +5,33 @@ export class GameResultOverlay {
     constructor(element) {
         this.element = element;
 
-        this.playerNameElement = /** @type {HTMLHeadingElement} */ (
-            element.querySelector(".player-name")
-        );
-
-        this.killsElement = element.querySelector(".player-kills");
-        this.deathElement = element.querySelector(".player-deaths");
-
-        this.backToMenuButton = element.querySelector(
+        const playerNameElement = element.querySelector(".player-name");
+        const killsElement = element.querySelector(".player-kills");
+        const deathsElement = element.querySelector(".player-deaths");
+        const backToMenuButton = element.querySelector(
             `[data-action="back-to-menu"]`,
         );
+
+        if (!(playerNameElement instanceof HTMLHeadingElement)) {
+            throw new Error("Winner name element not found");
+        }
+
+        if (!(killsElement instanceof HTMLElement)) {
+            throw new Error("Winner kills element not found");
+        }
+
+        if (!(deathsElement instanceof HTMLElement)) {
+            throw new Error("Winner deaths element not found");
+        }
+
+        if (!(backToMenuButton instanceof HTMLButtonElement)) {
+            throw new Error("Back to menu button not found");
+        }
+
+        this.playerNameElement = playerNameElement;
+        this.killsElement = killsElement;
+        this.deathElement = deathsElement;
+        this.backToMenuButton = backToMenuButton;
     }
 
     show() {
@@ -32,17 +49,18 @@ export class GameResultOverlay {
         this.playerNameElement.style.color = color;
     }
 
+    /** @param {number | string} kills */
     setKills(kills) {
         this.killsElement.textContent = String(kills);
     }
 
+    /** @param {number | string} deaths */
     setDeaths(deaths) {
         this.deathElement.textContent = String(deaths);
     }
 
+    /** @param {() => void} callback */
     onBackToMenu(callback) {
-        this.backToMenuButton.addEventListener("click", () => {
-            callback();
-        });
+        this.backToMenuButton.addEventListener("click", callback);
     }
 }
