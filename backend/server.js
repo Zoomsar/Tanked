@@ -17,6 +17,7 @@ import {
     tankOverlap,
     bulletHitsTank,
     bulletHitsWall,
+    tankCollectsPowerUp,
 } from "../shared/game/collision.js";
 
 const app = express();
@@ -39,6 +40,15 @@ const lobbies = new Map();
 const hostedLobbyBySocket = new Map();
 const lobbyBySocket = new Map();
 const LOBBY_PLAYER_COLORS = ["#2ecc5f", "#3498db", "#e74c3c", "#f1c40f"];
+const POWERUP_SIZE = 40;
+
+const powerUp = {
+    x: 150,
+    y: 430,
+    width: POWERUP_SIZE,
+    height: POWERUP_SIZE,
+    active: true,
+};
 
 const SPAWN_POINTS = [
     { x: 0, y: 0 },
@@ -71,6 +81,10 @@ function broadcastPlayers() {
 
 function broadcastBullets() {
     io.emit("bullets-updated", Array.from(bullets.values()));
+}
+
+function broadcastPowerUps() {
+    io.emit("power-ups-updated", powerUp.active ? [powerUp] : []);
 }
 
 function broadcastLobbies() {
@@ -190,6 +204,7 @@ io.on("connection", (socket) => {
         isAlive: true,
         respawnAt: null,
         spawnProtectedUntil: null,
+        speedBoostUntil: null,
     });
 
     broadcastConnectedCount();
@@ -442,6 +457,7 @@ io.on("connection", (socket) => {
                 player.isAlive = true;
                 player.respawnAt = null;
                 player.spawnProtectedUntil = null;
+                player.speedBoostUntil = null;
             }
         }
 
@@ -489,11 +505,18 @@ setInterval(() => {
         }
 
         const mapLayout = getMapLayout(getActiveMapIdForSocket(player.id));
+
+        const now = Date.now();
+
+        const speedMultiplier =
+            player.speedBoostUntil && now < player.speedBoostUntil ? 2 : 1;
+
         const nextPosition = moveTank(
             { x: player.x, y: player.y },
             player.direction,
             GAME_CONSTANTS.SERVER.DELTA_TIME,
             mapLayout.walls,
+            speedMultiplier,
         );
 
         const blockedByOtherTank = Array.from(players.values()).some(
@@ -510,6 +533,12 @@ setInterval(() => {
         if (!blockedByOtherTank) {
             player.x = nextPosition.x;
             player.y = nextPosition.y;
+        }
+
+        if (powerUp.active && tankCollectsPowerUp(player, powerUp)) {
+            powerUp.active = false;
+            player.speedBoostUntil =
+                now + GAME_CONSTANTS.POWER_UPS.TANK_SPEED_BOOST.DURATION_MS;
         }
     }
 
@@ -659,6 +688,7 @@ setInterval(() => {
 
     broadcastPlayers();
     broadcastBullets();
+    broadcastPowerUps();
 }, TICK_RATE_MS);
 
 instrument(io, { auth: false });

@@ -27,7 +27,7 @@ export const GAME_CONSTANTS = Object.freeze({
     POWER_UPS: {
         TANK_SPEED_BOOST: {
             SPEED_MULTIPLIR: 2,
-            DUARTION_MS: 15000
+            DURATION_MS: 10000,
         },
         BULLET_SPEED_BOOST: {},
         INVINCIBILITY: {},

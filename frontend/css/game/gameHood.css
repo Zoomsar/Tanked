@@ -220,6 +220,18 @@
     background-size: 32px 32px;
 }
 
+/* ===== Power-ups ===== */
+
+.power-up {
+    position: absolute;
+    z-index: 3;
+    border: 1px solid blue;
+    border-radius: 50%;
+    background: #0051ff;
+    box-shadow: 0 0 12px rgba(0, 174, 255, 0.85);
+    pointer-events: none;
+}
+
 /* ===== Bottom HUD ===== */
 
 .game-hud-bottom {

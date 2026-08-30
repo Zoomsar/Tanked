@@ -47,3 +47,12 @@ export function bulletHitsWall(
 
     return dx * dx + dy * dy <= radius * radius;
 }
+
+export function tankCollectsPowerUp(tank, powerUp) {
+    return (
+        tank.x < powerUp.x + powerUp.width &&
+        tank.x + GAME_CONSTANTS.TANK.WIDTH > powerUp.x &&
+        tank.y < powerUp.y + powerUp.height &&
+        tank.y + GAME_CONSTANTS.TANK.HEIGHT > powerUp.y
+    );
+}

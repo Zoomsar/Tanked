@@ -17,6 +17,7 @@ export class GameMap {
         this.localPlayerId = null;
         this.socketClient = null;
         this.bullets = new Map();
+        this.powerUps = new Map();
         this.walls = new Map();
         this.mapId = DEFAULT_MAP_ID;
         this.element.dataset.mapId = this.mapId;
@@ -211,6 +212,37 @@ export class GameMap {
                 );
                 bulletView.remove();
                 this.bullets.delete(bulletId);
+            }
+        }
+    }
+
+    renderPowerUps(powerUps) {
+        const scale = this.element.clientWidth / GAME_CONSTANTS.WORLD.WIDTH;
+        const activePowerUpIds = new Set();
+
+        for (const powerUp of powerUps) {
+            const powerUpId = "speed-boost";
+            activePowerUpIds.add(powerUpId);
+
+            let powerUpElement = this.powerUps.get(powerUpId);
+
+            if (!powerUpElement) {
+                powerUpElement = document.createElement("div");
+                powerUpElement.className = "power-up power-up-speed";
+                this.element.append(powerUpElement);
+                this.powerUps.set(powerUpId, powerUpElement);
+            }
+
+            powerUpElement.style.left = `${powerUp.x * scale}px`;
+            powerUpElement.style.top = `${powerUp.y * scale}px`;
+            powerUpElement.style.width = `${powerUp.width * scale}px`;
+            powerUpElement.style.height = `${powerUp.height * scale}px`;
+        }
+
+        for (const [powerUpId, powerUpElement] of this.powerUps) {
+            if (!activePowerUpIds.has(powerUpId)) {
+                powerUpElement.remove();
+                this.powerUps.delete(powerUpId);
             }
         }
     }
