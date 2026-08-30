@@ -428,10 +428,11 @@ io.on("connection", (socket) => {
         const code = lobbyBySocket.get(socket.id);
         const lobby = lobbies.get(code);
         if (!lobby) return;
-        if (lobby.hostId !== socket.id) return; // Verify sender is host
+        if (lobby.hostId !== socket.id) return;
 
         io.to(code).emit("game-started", {
             gameTime: lobby.gameTime ?? 180,
+            lives: lobby.lives ?? GAME_CONSTANTS.PLAYERS.MAX_LIVES,
         });
     });
 

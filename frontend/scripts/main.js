@@ -123,6 +123,7 @@ socketClient.onUsersUpdated((users) => {
 
 socketClient.onPlayersUpdated((players) => {
     gameScreen.gameMap.renderPlayers(players, socketClient.getId());
+    gameScreen.gameHud.playersStats.setPlayers(players);
 });
 
 socketClient.onBulletsUpdated((bullets) => {
@@ -149,10 +150,11 @@ const tankController = new TankController(
     socketClient,
 );
 
-function startGameSession(durationInSeconds = 180) {
+function startGameSession(durationInSeconds = 180, maxLives = 5) {
     showScreen(gameScreen);
     /** @type {HTMLButtonElement} */ (mainMenuOpener).hidden = false;
     /** @type {HTMLButtonElement} */ (gameOpener).hidden = true;
+    gameScreen.gameHud.playersStats.setMaxLives(maxLives);
     gameScreen.gameHud.timer.startCountdown(
         durationInSeconds,
         () => {
@@ -170,8 +172,8 @@ const lobbyMenuController = new LobbyMenuController(
     lobbyMenu,
     socketClient,
     () => showScreen(mainMenu),
-    (gameTime) => {
-        startGameSession(gameTime);
+    (gameTime, maxLives) => {
+        startGameSession(gameTime, maxLives);
     },
 );
 

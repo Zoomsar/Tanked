@@ -49,7 +49,8 @@ export class LobbyMenuController {
 
         this.socketClient.onGameStarted((data) => {
             const gameTime = data?.gameTime ?? this.lobby?.gameTime ?? 180;
-            this.showGameScreen?.(gameTime);
+            const lives = data?.lives ?? this.lobby?.lives ?? 5;
+            this.showGameScreen?.(gameTime, lives);
         });
     }
 

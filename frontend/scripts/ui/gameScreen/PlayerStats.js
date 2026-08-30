@@ -6,13 +6,18 @@ export class PlayerStats {
      */
     constructor(element) {
         this.element = element;
-
         this.maxLives = GAME_CONSTANTS.PLAYERS.MAX_LIVES;
     }
 
+    setMaxLives(maxLives) {
+        this.maxLives = maxLives;
+    }
+
     setPlayer(player) {
+        this.element.textContent = "";
+
         this.position = player.position;
-        this.lives = player.lives;
+        this.lives = player.lives ?? this.maxLives;
 
         const p = document.createElement("span");
         p.textContent = `P${this.position}`;
