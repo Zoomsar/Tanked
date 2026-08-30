@@ -330,6 +330,7 @@ io.on("connection", (socket) => {
                 placePowerUp(existingLobby.powerUp);
                 socket.join(existingCode);
 
+                broadcastPowerUp(existingLobby);
                 broadcastLobbies();
                 broadcastLobbyMap(existingLobby);
                 callback({ lobby: existingLobby });
@@ -363,10 +364,12 @@ io.on("connection", (socket) => {
             };
 
             lobbies.set(code, lobby);
+            placePowerUp(lobby.powerUp);
             hostedLobbyBySocket.set(socket.id, code);
             lobbyBySocket.set(socket.id, code);
             socket.join(code);
 
+            broadcastPowerUp(lobby);
             broadcastLobbies();
             broadcastLobbyMap(lobby);
             callback({ lobby });
@@ -410,6 +413,10 @@ io.on("connection", (socket) => {
         lobbyBySocket.set(socket.id, lobby.code);
         socket.join(lobby.code);
         socket.emit("game-map-updated", lobby.activeMapId);
+        socket.emit(
+            "power-ups-updated",
+            lobby.powerUp.active ? [lobby.powerUp] : [],
+        );
 
         io.to(lobby.code).emit("lobby-system-message", {
             text: `${playerName} joined the lobby.`,

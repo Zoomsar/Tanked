@@ -217,7 +217,6 @@ export class GameMap {
     }
 
     renderPowerUps(powerUps) {
-        const scale = this.element.clientWidth / GAME_CONSTANTS.WORLD.WIDTH;
         const activePowerUpIds = new Set();
 
         for (const powerUp of powerUps) {
@@ -233,10 +232,21 @@ export class GameMap {
                 this.powerUps.set(powerUpId, powerUpElement);
             }
 
-            powerUpElement.style.left = `${powerUp.x * scale}px`;
-            powerUpElement.style.top = `${powerUp.y * scale}px`;
-            powerUpElement.style.width = `${powerUp.width * scale}px`;
-            powerUpElement.style.height = `${powerUp.height * scale}px`;
+            powerUpElement.style.left = `${
+                (powerUp.x / GAME_CONSTANTS.WORLD.WIDTH) * 100
+            }%`;
+
+            powerUpElement.style.top = `${
+                (powerUp.y / GAME_CONSTANTS.WORLD.HEIGHT) * 100
+            }%`;
+
+            powerUpElement.style.width = `${
+                (powerUp.width / GAME_CONSTANTS.WORLD.WIDTH) * 100
+            }%`;
+
+            powerUpElement.style.height = `${
+                (powerUp.height / GAME_CONSTANTS.WORLD.HEIGHT) * 100
+            }%`;
         }
 
         for (const [powerUpId, powerUpElement] of this.powerUps) {
