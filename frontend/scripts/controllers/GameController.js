@@ -1,6 +1,17 @@
+import { GameScreen } from "../ui/gameScreen/GameScreen.js";
+
 export class GameController {
-    constructor(gameScreen, opener) {
+    /**
+     * @param {GameScreen} gameScreen
+     * @param {() => void} showMainMenu
+     */
+    constructor(gameScreen, showMainMenu) {
         this.gameScreen = gameScreen;
-        this.gameScreenOpener = opener;
+        this.showMainMenu = showMainMenu;
+
+        this.gameScreen.onBackToMenu(() => {
+            this.gameScreen.hideResult();
+            this.showMainMenu();
+        });
     }
 }
