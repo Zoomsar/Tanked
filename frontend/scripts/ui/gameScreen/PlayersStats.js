@@ -1,4 +1,5 @@
 import { PlayerStats } from "./PlayerStats.js";
+import { GAME_CONSTANTS } from "../../../../shared/constants/gameConstants.js";
 
 export class PlayersStats {
     /**
@@ -7,15 +8,8 @@ export class PlayersStats {
     constructor(element) {
         this.element = element;
 
+        this.maxLives = GAME_CONSTANTS.PLAYERS.MAX_LIVES;
         this.players = [];
-
-        // Placeholder
-        this.players = [
-            { id: 1, position: 1, lives: 3 },
-            { id: 2, position: 2, lives: 4 },
-            { id: 3, position: 3, lives: 1 },
-            { id: 4, position: 4, lives: 5 },
-        ];
 
         this.positions = [
             new PlayerStats(
@@ -36,13 +30,31 @@ export class PlayersStats {
     }
 
     setPlayers(players) {
-        this.players = players;
+        this.players = players.map((player) => ({
+            ...player,
+            position:
+                player.position ??
+                (player.slot !== undefined ? player.slot + 1 : undefined),
+            lives: player.lives ?? this.maxLives,
+        }));
+        this.render();
+    }
+
+    setMaxLives(maxLives) {
+        this.maxLives = maxLives;
+        this.positions.forEach((position) => position.setMaxLives(maxLives));
+        this.players.forEach((player) => {
+            player.lives = player.lives ?? maxLives;
+        });
         this.render();
     }
 
     render() {
         this.positions.forEach((position, index) => {
-            const player = this.players[index];
+            const posNum = index + 1;
+            const player = this.players.find(
+                (player) => player.position === posNum,
+            );
 
             if (player) {
                 position.setPlayer(player);

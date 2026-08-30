@@ -12,9 +12,11 @@ export class TankController {
         this.tank = tank;
         this.inputHandler = inputHandler;
         this.socketClient = socketClient;
+        this.isEnabled = true;
     }
 
     update() {
+        if (!this.isEnabled) return;
         const direction = this.inputHandler.getDirection();
         this.socketClient.movePlayer(direction);
     }

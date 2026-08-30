@@ -92,4 +92,12 @@ export class SocketClient {
     onLobbySystemMessage(callback) {
         this.socket.on("lobby-system-message", callback);
     }
+
+    startGame() {
+        this.socket.emit("start-game");
+    }
+
+    onGameStarted(callback) {
+        this.socket.on("game-started", callback);
+    }
 }

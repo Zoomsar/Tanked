@@ -123,6 +123,17 @@ socketClient.onUsersUpdated((users) => {
 
 socketClient.onPlayersUpdated((players) => {
     gameScreen.gameMap.renderPlayers(players, socketClient.getId());
+    gameScreen.gameHud.playersStats.setPlayers(players);
+
+    if (isGameActive && players.length > 1) {
+        const playersWithLives = players.filter(
+            (player) => (player.lives ?? currentMaxLives) > 0,
+        );
+
+        if (playersWithLives.length <= 1) {
+            gameScreen.gameHud.timer.triggerGameOver(endGameSession);
+        }
+    }
 });
 
 socketClient.onBulletsUpdated((bullets) => {
@@ -149,10 +160,46 @@ const tankController = new TankController(
     socketClient,
 );
 
+let isGameActive = false;
+let currentMaxLives = 5;
+
+function endGameSession() {
+    isGameActive = false;
+    tankController.isEnabled = false;
+    gameScreen.gameMap.isEnabled = false;
+}
+
+function startGameSession(durationInSeconds = 180, maxLives = 5) {
+    showScreen(gameScreen);
+    currentMaxLives = maxLives;
+    /** @type {HTMLButtonElement} */ (mainMenuOpener).hidden = false;
+    /** @type {HTMLButtonElement} */ (gameOpener).hidden = true;
+    gameScreen.gameHud.playersStats.setMaxLives(maxLives);
+    gameScreen.gameHud.timer.startCountdown(
+        durationInSeconds,
+        () => {
+            isGameActive = false;
+            tankController.isEnabled = false;
+            gameScreen.gameMap.isEnabled = false;
+        },
+        () => {
+            isGameActive = true;
+            tankController.isEnabled = true;
+            gameScreen.gameMap.isEnabled = true;
+        },
+        () => {
+            endGameSession();
+        },
+    );
+}
+
 const lobbyMenuController = new LobbyMenuController(
     lobbyMenu,
     socketClient,
     () => showScreen(mainMenu),
+    (gameTime, maxLives) => {
+        startGameSession(gameTime, maxLives);
+    },
 );
 
 const joinLobbyController = new JoinLobbyController(
