@@ -43,7 +43,9 @@ app.innerHTML = parts.join("");
 
 const mainMenu = new MainMenu(document.querySelector("#main-menu"));
 
-const mainMenuOpener = document.querySelector(".open-main-menu");
+const mainMenuOpener = /** @type {HTMLButtonElement} */ (
+    document.querySelector(".open-main-menu")
+);
 
 if (!(mainMenuOpener instanceof HTMLButtonElement)) {
     throw new Error("Main menu button not found");
@@ -74,12 +76,28 @@ const pauseMenuModal = new PauseMenuModal(
     document.querySelector("#pause-menu"),
 );
 
-const gameScreen = new GameScreen(document.querySelector("#game"));
+const gameScreenElement = document.querySelector("#game");
 
-const gameOpener = document.querySelector(`[data-action="open-game"]`);
+if (!(gameScreenElement instanceof HTMLElement)) {
+    throw new Error("Game screen not found");
+}
+
+const gameScreen = new GameScreen(gameScreenElement);
+
+const gameOpener = /** @type {HTMLButtonElement} */ (
+    document.querySelector(`[data-action="open-game"]`)
+);
 
 if (!(gameOpener instanceof HTMLButtonElement)) {
     throw new Error("Game button not found");
+}
+
+const gameEndButton = /** @type {HTMLButtonElement} */ (
+    document.querySelector(`[data-action="end-game"]`)
+);
+
+if (!(gameEndButton instanceof HTMLButtonElement)) {
+    throw new Error("End game button not found");
 }
 
 const settingsModal = new SettingsModal(
@@ -93,6 +111,12 @@ function showScreen(screen) {
         screen.hide();
     });
     screen.show();
+}
+
+function showMainMenu() {
+    showScreen(mainMenu);
+    gameOpener.hidden = false;
+    mainMenuOpener.hidden = true;
 }
 
 // Network <-> UI bindings
@@ -152,7 +176,7 @@ const playerTank = new Tank("local-player", { x: 100, y: 100 });
 
 const authController = new AuthController(authModal, authButton);
 
-const gameController = new GameController(gameScreen, gameOpener);
+const gameController = new GameController(gameScreen, showMainMenu);
 
 const tankController = new TankController(
     playerTank,
@@ -258,11 +282,7 @@ mainMenu.onJoinLobby(() => {
     showScreen(joinLobbyMenu);
 });
 
-mainMenuOpener.addEventListener("click", () => {
-    showScreen(mainMenu);
-    gameOpener.hidden = false;
-    mainMenuOpener.hidden = true;
-});
+mainMenuOpener.addEventListener("click", showMainMenu);
 
 mainMenu.onStats(() => {
     console.log("Stats opened");
@@ -280,6 +300,15 @@ gameOpener.addEventListener("click", () => {
     showScreen(gameScreen);
     mainMenuOpener.hidden = false;
     gameOpener.hidden = true;
+});
+
+gameEndButton.addEventListener("click", () => {
+    gameController.handleGameEnded({
+        name: "Dev Player",
+        color: "#2ecc5f",
+        kills: 3,
+        deaths: 1,
+    });
 });
 
 // ===== Chat box events =====

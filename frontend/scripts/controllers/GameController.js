@@ -14,4 +14,12 @@ export class GameController {
             this.showMainMenu();
         });
     }
+
+    /**
+     * Temporary public entry point for the future game-ended socket event.
+     * @param {{name: string, color: string, kills?: number, deaths?: number}} result
+     */
+    handleGameEnded(result) {
+        this.gameScreen.showResult(result);
+    }
 }
