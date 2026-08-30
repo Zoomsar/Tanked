@@ -13,7 +13,7 @@ export class GameResultOverlay {
         this.deathElement = element.querySelector(".player-deaths");
 
         this.backToMenuButton = element.querySelector(
-            `[data-actions="back-to-menu"]`,
+            `[data-action="back-to-menu"]`,
         );
     }
 
