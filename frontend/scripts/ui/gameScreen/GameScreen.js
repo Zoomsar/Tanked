@@ -18,7 +18,9 @@ export class GameScreen {
         );
         this.gameMap = new GameMap(this.element.querySelector(".game-map"));
 
-        this.gameResultOverlay = new GameResultOverlay(this.element.querySelector(".game-result-overlay"))
+        this.gameResultOverlay = new GameResultOverlay(
+            this.element.querySelector(".game-result-overlay"),
+        );
     }
 
     show() {
@@ -31,5 +33,17 @@ export class GameScreen {
 
     startTimer(durationInSeconds) {
         this.gameHud.timer.startCountdown(durationInSeconds);
+    }
+
+    showResult() {
+        this.gameResultOverlay.show();
+    }
+
+    hideResult() {
+        this.gameResultOverlay.hide();
+    }
+
+    onBackToMenu(callback) {
+        this.gameResultOverlay.onBackToMenu(callback);
     }
 }
