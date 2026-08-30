@@ -48,6 +48,7 @@ const powerUp = {
     width: POWERUP_SIZE,
     height: POWERUP_SIZE,
     active: true,
+    respawnAt: null,
 };
 
 const SPAWN_POINTS = [
@@ -458,6 +459,8 @@ io.on("connection", (socket) => {
                 player.respawnAt = null;
                 player.spawnProtectedUntil = null;
                 player.speedBoostUntil = null;
+                powerUp.active = true;
+                powerUp.respawnAt = null;
             }
         }
 
@@ -488,6 +491,17 @@ io.on("connection", (socket) => {
 
 // Server tick
 setInterval(() => {
+    const now = Date.now();
+
+    if (
+        !powerUp.active &&
+        powerUp.respawnAt !== null &&
+        now >= powerUp.respawnAt
+    ) {
+        powerUp.active = true;
+        powerUp.respawnAt = null;
+    }
+
     for (const player of players.values()) {
         if (!player.isAlive) {
             if (
@@ -505,8 +519,6 @@ setInterval(() => {
         }
 
         const mapLayout = getMapLayout(getActiveMapIdForSocket(player.id));
-
-        const now = Date.now();
 
         const speedMultiplier =
             player.speedBoostUntil && now < player.speedBoostUntil ? 2 : 1;
@@ -537,6 +549,7 @@ setInterval(() => {
 
         if (powerUp.active && tankCollectsPowerUp(player, powerUp)) {
             powerUp.active = false;
+            powerUp.respawnAt = now + 30_000;
             player.speedBoostUntil =
                 now + GAME_CONSTANTS.POWER_UPS.TANK_SPEED_BOOST.DURATION_MS;
         }
