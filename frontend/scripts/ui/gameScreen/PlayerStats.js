@@ -28,8 +28,11 @@ export class PlayerStats {
         const fullHearts = document.createElement("span");
         const emptyHearts = document.createElement("span");
 
-        fullHearts.textContent = "◆".repeat(this.lives);
-        emptyHearts.textContent = "◆".repeat(this.maxLives - this.lives);
+        const currentLives = Math.max(0, this.lives);
+        fullHearts.textContent = "◆".repeat(currentLives);
+        emptyHearts.textContent = "◆".repeat(
+            Math.max(0, this.maxLives - currentLives),
+        );
 
         fullHearts.classList.add("hearts-full");
         emptyHearts.classList.add("hearts-empty");

@@ -430,9 +430,20 @@ io.on("connection", (socket) => {
         if (!lobby) return;
         if (lobby.hostId !== socket.id) return;
 
+        const initialLives = lobby.lives ?? GAME_CONSTANTS.PLAYERS.MAX_LIVES;
+
+        for (const lobbyPlayer of lobby.players) {
+            const player = players.get(lobbyPlayer.id);
+            if (player) {
+                player.lives = initialLives;
+                player.isAlive = true;
+                player.respawnAt = null;
+            }
+        }
+
         io.to(code).emit("game-started", {
             gameTime: lobby.gameTime ?? 180,
-            lives: lobby.lives ?? GAME_CONSTANTS.PLAYERS.MAX_LIVES,
+            lives: initialLives,
         });
     });
 
@@ -457,7 +468,11 @@ io.on("connection", (socket) => {
 setInterval(() => {
     for (const player of players.values()) {
         if (!player.isAlive) {
-            if (player.respawnAt !== null && Date.now() >= player.respawnAt) {
+            if (
+                player.lives > 0 &&
+                player.respawnAt !== null &&
+                Date.now() >= player.respawnAt
+            ) {
                 player.x = player.spawnX;
                 player.y = player.spawnY;
                 player.isAlive = true;
@@ -521,11 +536,20 @@ setInterval(() => {
             }
 
             if (bulletHitsTank(bullet, tank)) {
+                tank.lives = Math.max(
+                    0,
+                    (tank.lives ?? GAME_CONSTANTS.PLAYERS.MAX_LIVES) - 1,
+                );
                 tank.isAlive = false;
-                tank.respawnAt = Date.now() + 3000;
                 tank.direction = { x: 0, y: 0 };
                 tank.bodyAngle = 0;
                 tank.turretAngleRad = -Math.PI / 2;
+
+                if (tank.lives > 0) {
+                    tank.respawnAt = Date.now() + 3000;
+                } else {
+                    tank.respawnAt = null;
+                }
 
                 bullets.delete(id);
                 removedByHit = true;

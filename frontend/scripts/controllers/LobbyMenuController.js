@@ -6,7 +6,7 @@ export class LobbyMenuController {
      * @param {LobbyMenu} lobbyMenu
      * @param {SocketClient} socketClient
      * @param {() => void} showMainMenu
-     * @param {(gameTime?: number) => void} showGameScreen
+     * @param {(gameTime?: number, lives?: number) => void} showGameScreen
      */
     constructor(lobbyMenu, socketClient, showMainMenu, showGameScreen) {
         this.lobbyMenu = /** @type {LobbyMenu} */ (lobbyMenu);

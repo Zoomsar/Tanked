@@ -52,7 +52,9 @@ export class PlayersStats {
     render() {
         this.positions.forEach((position, index) => {
             const posNum = index + 1;
-            const player = this.players.find((player) => player.position === posNum);
+            const player = this.players.find(
+                (player) => player.position === posNum,
+            );
 
             if (player) {
                 position.setPlayer(player);
