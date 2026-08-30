@@ -59,6 +59,10 @@ export class TankView {
         this.element.style.setProperty("--body-angle", `${angle}deg`);
     }
 
+    setProtected(isProtected) {
+        this.element.style.opacity = isProtected ? "0.5" : "1";
+    }
+
     setVisible(isVisible) {
         this.element.hidden = !isVisible;
     }
