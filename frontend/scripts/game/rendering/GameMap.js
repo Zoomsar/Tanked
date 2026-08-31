@@ -123,8 +123,10 @@ export class GameMap {
 
             const isAlive = player.isAlive ?? true;
             const isProtected = Boolean(
-                player.spawnProtectedUntil &&
-                Date.now() < player.spawnProtectedUntil,
+                (player.spawnProtectedUntil &&
+                    Date.now() < player.spawnProtectedUntil) ||
+                (player.invincibilityUntil &&
+                    Date.now() < player.invincibilityUntil),
             );
 
             if (!tankView) {

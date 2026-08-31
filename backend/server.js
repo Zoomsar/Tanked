@@ -46,8 +46,8 @@ const POWERUP_SIZE = 40;
 
 const POWER_UP_TYPES = [
     //"TANK_SPEED_BOOST",
-    "BULLET_SPEED_BOOST",
-    //"INVINCIBILITY",
+    //"BULLET_SPEED_BOOST",
+    "INVINCIBILITY",
     //"SPAM_ROCKETS",
 ];
 
@@ -289,6 +289,8 @@ io.on("connection", (socket) => {
         spawnProtectedUntil: null,
         speedBoostUntil: null,
         bulletSpeedBoostUntil: null,
+        invincibilityUntil: null,
+        spamRocketsUntil: null,
     });
 
     broadcastConnectedCount();
@@ -572,6 +574,8 @@ io.on("connection", (socket) => {
                 player.deaths = 0;
                 player.speedBoostUntil = null;
                 player.bulletSpeedBoostUntil = null;
+                player.invincibilityUntil = null;
+                player.spamRocketsUntil = null;
             }
         }
 
@@ -756,6 +760,13 @@ setInterval(() => {
             if (
                 tank.spawnProtectedUntil &&
                 Date.now() < tank.spawnProtectedUntil
+            ) {
+                continue;
+            }
+
+            if (
+                tank.invincibilityUntil &&
+                Date.now() < tank.invincibilityUntil
             ) {
                 continue;
             }
