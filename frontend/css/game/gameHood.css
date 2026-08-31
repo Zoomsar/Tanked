@@ -344,12 +344,12 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.1rem;
+    font-size: 0.8rem;
     position: absolute;
     z-index: 3;
-    border: 1px solid blue;
+    border: 1px solid rgba(0, 0, 255, 0.082);
     border-radius: 50%;
-    background: #0051ff;
+    background: linear-gradient(-45deg, #0036aa, #436efc);
     box-shadow: 0 0 12px rgba(0, 174, 255, 0.85);
     pointer-events: none;
 }
