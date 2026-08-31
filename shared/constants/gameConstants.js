@@ -37,7 +37,8 @@ export const GAME_CONSTANTS = Object.freeze({
             DURATION_MS: 10000,
         },
         SPAM_ROCKETS: {
-            DURATION_MS: 5000,
+            DURATION_MS: 7000,
+            COOLDOWN_MS: 200,
         },
     },
     SERVER: {

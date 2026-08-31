@@ -47,8 +47,8 @@ const POWERUP_SIZE = 40;
 const POWER_UP_TYPES = [
     //"TANK_SPEED_BOOST",
     //"BULLET_SPEED_BOOST",
-    "INVINCIBILITY",
-    //"SPAM_ROCKETS",
+    //"INVINCIBILITY",
+    "SPAM_ROCKETS",
 ];
 
 const SPAWN_POINTS = [
@@ -331,7 +331,15 @@ io.on("connection", (socket) => {
         const now = Date.now();
         if (player.spawnProtectedUntil && now < player.spawnProtectedUntil)
             return;
-        if (now - player.lastShotAt < GAME_CONSTANTS.BULLET.COOLDOWN_MS) return;
+
+        const isSpamming =
+            player.spamRocketsUntil && now < player.spamRocketsUntil;
+
+        const cooldownMs = isSpamming
+            ? GAME_CONSTANTS.POWER_UPS.SPAM_ROCKETS.COOLDOWN_MS
+            : GAME_CONSTANTS.BULLET.COOLDOWN_MS;
+
+        if (now - player.lastShotAt < cooldownMs) return;
         player.lastShotAt = now;
 
         const bulletSpeedMultiplier =
