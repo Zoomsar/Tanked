@@ -11,8 +11,8 @@ export class SoundEffects {
                 volume: 0.05,
             },
             shoot: {
-                audio: new Audio("/assets/audio/tank-shot-single-02.ogg"),
-                volume: 0.2,
+                audio: new Audio("/assets/audio/tank-shot.ogg"),
+                volume: 0.3,
             },
         };
     }
