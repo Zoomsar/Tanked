@@ -225,20 +225,29 @@ export class GameMap {
     }
 
     renderPowerUps(powerUps) {
+        const POWER_UP_EMOJIS = {
+            TANK_SPEED_BOOST: "💨",
+            BULLET_SPEED_BOOST: "🚀",
+            INVINCIBILITY: "🛡️",
+            SPAM_ROCKETS: "🎆",
+        };
+
         const activePowerUpIds = new Set();
 
         for (const powerUp of powerUps) {
-            const powerUpId = "speed-boost";
+            const powerUpId = powerUp.type;
             activePowerUpIds.add(powerUpId);
 
             let powerUpElement = this.powerUps.get(powerUpId);
 
             if (!powerUpElement) {
                 powerUpElement = document.createElement("div");
-                powerUpElement.className = "power-up power-up-speed";
+                powerUpElement.className = "power-up";
                 this.element.append(powerUpElement);
                 this.powerUps.set(powerUpId, powerUpElement);
             }
+
+            powerUpElement.textContent = POWER_UP_EMOJIS[powerUp.type] ?? "";
 
             powerUpElement.style.left = `${
                 (powerUp.x / GAME_CONSTANTS.WORLD.WIDTH) * 100
