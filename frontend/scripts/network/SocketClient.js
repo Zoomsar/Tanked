@@ -100,4 +100,8 @@ export class SocketClient {
     onGameStarted(callback) {
         this.socket.on("game-started", callback);
     }
+
+    onGameEnded(callback) {
+        this.socket.on("game-ended", callback);
+    }
 }

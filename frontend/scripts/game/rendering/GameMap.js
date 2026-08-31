@@ -3,6 +3,7 @@ import {
     DEFAULT_MAP_ID,
     getMapLayout,
 } from "../../../../shared/constants/mapLayouts.js";
+import { PLAYER_COLORS } from "../../../../shared/constants/playerColors.js";
 import { BulletView } from "./BulletView.js";
 import { ExplosionView } from "./ExplosionView.js";
 import { TankView } from "./TankView.js";
@@ -157,9 +158,14 @@ export class GameMap {
             tankView.element.style.height = `${GAME_CONSTANTS.TANK.HEIGHT * scale}px`;
 
             tankView.setPosition(player.x * scale, player.y * scale);
-            tankView.setColor(
-                player.id === localPlayerId ? "#63A889" : "#e05252",
-            );
+            const playerPosition =
+                player.position ??
+                (player.slot !== undefined ? player.slot + 1 : 1);
+            const playerColor =
+                player.color ??
+                PLAYER_COLORS[(playerPosition - 1) % PLAYER_COLORS.length];
+
+            tankView.setColor(playerColor);
             tankView.setBodyAngle(player.bodyAngle);
             tankView.setTurretAngle(turretAngleDegree);
         }

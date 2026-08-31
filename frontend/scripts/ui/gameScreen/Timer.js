@@ -15,12 +15,7 @@ export class Timer {
         this.element.hidden = false;
     }
 
-    startCountdown(
-        totalSeconds = 180,
-        onStart,
-        onCountdownComplete,
-        onGameEnd,
-    ) {
+    startCountdown(totalSeconds = 180, onStart, onCountdownComplete) {
         this.stopCountdown();
         onStart?.(); // Disable inputs
 
@@ -47,33 +42,18 @@ export class Timer {
                     this.overlayElement.hidden = true;
                 }
                 onCountdownComplete?.(); // Enable inputs
-                this.runGameTimer(totalSeconds, onGameEnd);
+                this.runGameTimer(totalSeconds);
             }
         }, 1000);
     }
 
-    triggerGameOver(onGameEnd) {
-        this.stopCountdown();
-        if (this.overlayElement) {
-            const numberEl =
-                this.overlayElement.querySelector(".countdown-number");
-            if (numberEl) numberEl.textContent = "Game over";
-            this.overlayElement.hidden = false;
-        }
-        onGameEnd?.();
-    }
-
-    runGameTimer(totalSeconds, onGameEnd) {
+    runGameTimer(totalSeconds) {
         this.secondsRemaining = totalSeconds;
         this.updateDisplay();
 
         this.intervalId = setInterval(() => {
             this.secondsRemaining--;
             this.updateDisplay();
-
-            if (this.secondsRemaining <= 0) {
-                this.triggerGameOver(onGameEnd);
-            }
         }, 1000);
     }
 
