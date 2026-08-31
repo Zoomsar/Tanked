@@ -229,7 +229,7 @@ export class GameMap {
             TANK_SPEED_BOOST: "💨",
             BULLET_SPEED_BOOST: "🚀",
             INVINCIBILITY: "🛡️",
-            SPAM_ROCKETS: "🎆",
+            SPAM_ROCKETS: "💀",
         };
 
         const activePowerUpIds = new Set();
