@@ -101,6 +101,10 @@ export class SocketClient {
         this.socket.on("game-started", callback);
     }
 
+    onGameEnded(callback) {
+        this.socket.on("game-ended", callback);
+    }
+
     onPowerUpsUpdated(callback) {
         this.socket.on("power-ups-updated", callback);
     }

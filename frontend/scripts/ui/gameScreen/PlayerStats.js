@@ -1,4 +1,5 @@
 import { GAME_CONSTANTS } from "../../../../shared/constants/gameConstants.js";
+import { PLAYER_COLORS } from "../../../../shared/constants/playerColors.js";
 
 export class PlayerStats {
     /**
@@ -19,8 +20,20 @@ export class PlayerStats {
         this.position = player.position;
         this.lives = player.lives ?? this.maxLives;
 
-        const p = document.createElement("span");
-        p.textContent = `P${this.position}`;
+        const colorIndex = Number.isInteger(this.position)
+            ? this.position - 1
+            : 0;
+        const playerColor =
+            player.color ??
+            PLAYER_COLORS[colorIndex % PLAYER_COLORS.length] ??
+            PLAYER_COLORS[0];
+
+        this.element.style.setProperty("--player-color", playerColor);
+
+        const playerName = document.createElement("span");
+        playerName.className = "player-stats-name";
+        playerName.textContent = player.name ?? `P${this.position}`;
+        playerName.title = playerName.textContent;
 
         const heartsWrapper = document.createElement("div");
         heartsWrapper.setAttribute("class", "hearts-wrapper");
@@ -40,7 +53,7 @@ export class PlayerStats {
         heartsWrapper.appendChild(fullHearts);
         heartsWrapper.appendChild(emptyHearts);
 
-        this.element.appendChild(p);
+        this.element.appendChild(playerName);
         this.element.appendChild(heartsWrapper);
 
         this.element.hidden = false;
@@ -49,5 +62,6 @@ export class PlayerStats {
     clear() {
         this.element.hidden = true;
         this.element.textContent = "";
+        this.element.style.removeProperty("--player-color");
     }
 }
