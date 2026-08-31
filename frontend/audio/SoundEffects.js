@@ -1,7 +1,9 @@
 export class SoundEffects {
     constructor() {
         /** @type {Record<string, HTMLAudioElement>} */
-        this.sounds = {};
+        this.sounds = {
+            "button-click": new Audio("/assets/audio/button-click.ogg"),
+        };
     }
 
     play(soundName) {
@@ -12,6 +14,9 @@ export class SoundEffects {
         }
 
         sound.currentTime = 0;
-        sound.play();
+        sound.volume = 0.25;
+        void sound.play().catch((error) => {
+            console.warn("Could not play sound", error);
+        });
     }
 }

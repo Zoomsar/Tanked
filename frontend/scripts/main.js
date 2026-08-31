@@ -17,6 +17,7 @@ import { GameLoop } from "../core/GameLoop.js";
 import { loadHtml } from "../html/loadHtml.js";
 import { SettingsModal } from "./ui/SettingsModal.js";
 import { setupSettings } from "./ui/settings/setupSettings.js";
+import { SoundEffects } from "../audio/SoundEffects.js";
 
 // ===== APP initialization =====
 
@@ -38,6 +39,8 @@ const parts = await Promise.all([
 ]);
 
 app.innerHTML = parts.join("");
+
+const soundEffects = new SoundEffects();
 
 // ===== UI initialization =====
 
@@ -250,6 +253,17 @@ const mockLobby = {
         },
     ],
 };
+
+document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) {
+        return;
+    }
+    const button = event.target.closest("#main-menu button");
+
+    if (button) {
+        soundEffects.play("button-click");
+    }
+});
 
 mainMenu.onCreateLobby(async () => {
     if (!authController.isLoggedIn()) {
