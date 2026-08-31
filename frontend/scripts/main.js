@@ -154,6 +154,10 @@ socketClient.onBulletsUpdated((bullets) => {
     gameScreen.gameMap.renderBullets(bullets);
 });
 
+socketClient.onPowerUpsUpdated((powerUps) => {
+    gameScreen.gameMap.renderPowerUps(powerUps);
+});
+
 socketClient.onGameMapUpdated((mapId) => {
     gameScreen.gameMap.setMap(mapId);
 });

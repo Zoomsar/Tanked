@@ -43,7 +43,7 @@ export class GameResultOverlay {
     }
 
     applyWinner(name, color) {
-        this.playerNameElement.textContent = "WINNER ".concat(
+        this.playerNameElement.textContent = "WINNER: ".concat(
             name.toUpperCase(),
         );
         this.playerNameElement.style.color = color;

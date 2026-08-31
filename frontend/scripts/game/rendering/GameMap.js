@@ -18,6 +18,7 @@ export class GameMap {
         this.localPlayerId = null;
         this.socketClient = null;
         this.bullets = new Map();
+        this.powerUps = new Map();
         this.walls = new Map();
         this.mapId = DEFAULT_MAP_ID;
         this.element.dataset.mapId = this.mapId;
@@ -122,8 +123,10 @@ export class GameMap {
 
             const isAlive = player.isAlive ?? true;
             const isProtected = Boolean(
-                player.spawnProtectedUntil &&
-                Date.now() < player.spawnProtectedUntil,
+                (player.spawnProtectedUntil &&
+                    Date.now() < player.spawnProtectedUntil) ||
+                (player.invincibilityUntil &&
+                    Date.now() < player.invincibilityUntil),
             );
 
             if (!tankView) {
@@ -217,6 +220,47 @@ export class GameMap {
                 );
                 bulletView.remove();
                 this.bullets.delete(bulletId);
+            }
+        }
+    }
+
+    renderPowerUps(powerUps) {
+        const activePowerUpIds = new Set();
+
+        for (const powerUp of powerUps) {
+            const powerUpId = "speed-boost";
+            activePowerUpIds.add(powerUpId);
+
+            let powerUpElement = this.powerUps.get(powerUpId);
+
+            if (!powerUpElement) {
+                powerUpElement = document.createElement("div");
+                powerUpElement.className = "power-up power-up-speed";
+                this.element.append(powerUpElement);
+                this.powerUps.set(powerUpId, powerUpElement);
+            }
+
+            powerUpElement.style.left = `${
+                (powerUp.x / GAME_CONSTANTS.WORLD.WIDTH) * 100
+            }%`;
+
+            powerUpElement.style.top = `${
+                (powerUp.y / GAME_CONSTANTS.WORLD.HEIGHT) * 100
+            }%`;
+
+            powerUpElement.style.width = `${
+                (powerUp.width / GAME_CONSTANTS.WORLD.WIDTH) * 100
+            }%`;
+
+            powerUpElement.style.height = `${
+                (powerUp.height / GAME_CONSTANTS.WORLD.HEIGHT) * 100
+            }%`;
+        }
+
+        for (const [powerUpId, powerUpElement] of this.powerUps) {
+            if (!activePowerUpIds.has(powerUpId)) {
+                powerUpElement.remove();
+                this.powerUps.delete(powerUpId);
             }
         }
     }

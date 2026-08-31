@@ -24,6 +24,23 @@ export const GAME_CONSTANTS = Object.freeze({
         MAX_PLAYERS: 4,
         MAX_LIVES: 5,
     },
+    POWER_UPS: {
+        TANK_SPEED_BOOST: {
+            SPEED_MULTIPLIER: 2,
+            DURATION_MS: 10000,
+        },
+        BULLET_SPEED_BOOST: {
+            SPEED_MULTIPLIER: 1.5,
+            DURATION_MS: 15000,
+        },
+        INVINCIBILITY: {
+            DURATION_MS: 10000,
+        },
+        SPAM_ROCKETS: {
+            DURATION_MS: 7000,
+            COOLDOWN_MS: 200,
+        },
+    },
     SERVER: {
         TICK_RATE,
         TICK_INTERVAL_MS: 1000 / TICK_RATE,

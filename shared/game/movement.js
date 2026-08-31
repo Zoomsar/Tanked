@@ -1,11 +1,17 @@
 import { GAME_CONSTANTS } from "../constants/gameConstants.js";
 import { wallOverlap } from "./collision.js";
 
-export function moveTank(currentPosition, direction, deltaTime, walls = []) {
+export function moveTank(
+    currentPosition,
+    direction,
+    deltaTime,
+    walls = [],
+    speedMultiplier = 1,
+) {
     const worldWidth = GAME_CONSTANTS.WORLD.WIDTH;
     const worldHeight = GAME_CONSTANTS.WORLD.HEIGHT;
 
-    const tankSpeed = GAME_CONSTANTS.TANK.SPEED;
+    const tankSpeed = GAME_CONSTANTS.TANK.SPEED * speedMultiplier;
     const tankWidth = GAME_CONSTANTS.TANK.WIDTH;
     const tankHeight = GAME_CONSTANTS.TANK.HEIGHT;
 
