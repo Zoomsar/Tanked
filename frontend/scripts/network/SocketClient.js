@@ -110,6 +110,10 @@ export class SocketClient {
     }
 
     onPowerUpCollected(callback) {
-        this.socket.on("power-up-collected", callback)
+        this.socket.on("power-up-collected", callback);
+    }
+
+    onShootSound(callback) {
+        this.socket.on("shoot-sound", callback);
     }
 }

@@ -165,6 +165,10 @@ socketClient.onPowerUpCollected(() => {
     soundEffects.play("power-up");
 });
 
+socketClient.onShootSound(() => {
+    soundEffects.play("shoot");
+});
+
 socketClient.onGameMapUpdated((mapId) => {
     gameScreen.gameMap.setMap(mapId);
 });

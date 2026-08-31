@@ -328,6 +328,9 @@ io.on("connection", (socket) => {
         const player = players.get(socket.id);
         if (!player || !player.isAlive) return;
 
+        const lobbyCode = lobbyBySocket.get(socket.id);
+        if (!lobbyCode) return;
+
         const now = Date.now();
         if (player.spawnProtectedUntil && now < player.spawnProtectedUntil)
             return;
@@ -375,6 +378,7 @@ io.on("connection", (socket) => {
             lifespan: GAME_CONSTANTS.BULLET.LIFESPAN_SECONDS,
             ownerArmTime: GAME_CONSTANTS.BULLET.OWNER_ARM_TIME_SECONDS,
         });
+        io.to(lobbyCode).emit("shoot-sound");
     });
 
     socket.on(

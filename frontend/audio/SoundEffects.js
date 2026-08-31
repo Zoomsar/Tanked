@@ -10,6 +10,10 @@ export class SoundEffects {
                 audio: new Audio("/assets/audio/power-up.ogg"),
                 volume: 0.05,
             },
+            shoot: {
+                audio: new Audio("/assets/audio/tank-shot-single-02.ogg"),
+                volume: 0.2,
+            },
         };
     }
 
