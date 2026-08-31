@@ -708,7 +708,7 @@ setInterval(() => {
 
         if (powerUp.active && tankCollectsPowerUp(player, powerUp)) {
             powerUp.active = false;
-            powerUp.respawnAt = now + 30_000;
+            powerUp.respawnAt = now + 20_000;
 
             switch (powerUp.type) {
                 case "TANK_SPEED_BOOST":
