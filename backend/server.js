@@ -188,6 +188,15 @@ function endGame(lobby) {
     });
 
     broadcastPlayers();
+
+    for (const lobbyPlayer of lobby.players) {
+        lobbyBySocket.delete(lobbyPlayer.id);
+        hostedLobbyBySocket.delete(lobbyPlayer.id);
+        io.sockets.sockets.get(lobbyPlayer.id)?.leave(lobby.code);
+    }
+
+    lobbies.delete(lobby.code);
+    broadcastLobbies();
 }
 
 function createPowerUp(mapId) {
