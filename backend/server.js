@@ -44,6 +44,13 @@ const lobbyBySocket = new Map();
 const LOBBY_PLAYER_COLORS = ["#2ecc5f", "#3498db", "#e74c3c", "#f1c40f"];
 const POWERUP_SIZE = 40;
 
+const POWER_UP_TYPES = [
+    //"TANK_SPEED_BOOST",
+    "BULLET_SPEED_BOOST",
+    //"INVINCIBILITY",
+    //"SPAM_ROCKETS",
+];
+
 const SPAWN_POINTS = [
     { x: 0, y: 0 },
     { x: GAME_CONSTANTS.WORLD.WIDTH - GAME_CONSTANTS.TANK.WIDTH, y: 0 },
@@ -200,6 +207,9 @@ function endGame(lobby) {
 }
 
 function createPowerUp(mapId) {
+    const type =
+        POWER_UP_TYPES[Math.floor(Math.random() * POWER_UP_TYPES.length)];
+
     return {
         x: 0,
         y: 0,
@@ -208,6 +218,7 @@ function createPowerUp(mapId) {
         active: true,
         respawnAt: null,
         mapId,
+        type,
     };
 }
 
@@ -277,6 +288,7 @@ io.on("connection", (socket) => {
         respawnAt: null,
         spawnProtectedUntil: null,
         speedBoostUntil: null,
+        bulletSpeedBoostUntil: null,
     });
 
     broadcastConnectedCount();
@@ -320,6 +332,11 @@ io.on("connection", (socket) => {
         if (now - player.lastShotAt < GAME_CONSTANTS.BULLET.COOLDOWN_MS) return;
         player.lastShotAt = now;
 
+        const bulletSpeedMultiplier =
+            player.bulletSpeedBoostUntil && now < player.bulletSpeedBoostUntil
+                ? GAME_CONSTANTS.POWER_UPS.BULLET_SPEED_BOOST.SPEED_MULTIPLIER
+                : 1;
+
         const angle = player.turretAngleRad ?? -Math.PI / 2;
         const dx = Math.cos(angle);
         const dy = Math.sin(angle);
@@ -342,8 +359,8 @@ io.on("connection", (socket) => {
             mapId: getActiveMapIdForSocket(socket.id),
             x,
             y,
-            vx: dx * GAME_CONSTANTS.BULLET.SPEED,
-            vy: dy * GAME_CONSTANTS.BULLET.SPEED,
+            vx: dx * GAME_CONSTANTS.BULLET.SPEED * bulletSpeedMultiplier,
+            vy: dy * GAME_CONSTANTS.BULLET.SPEED * bulletSpeedMultiplier,
             bouncesLeft: GAME_CONSTANTS.BULLET.MAX_BOUNCES,
             lifespan: GAME_CONSTANTS.BULLET.LIFESPAN_SECONDS,
             ownerArmTime: GAME_CONSTANTS.BULLET.OWNER_ARM_TIME_SECONDS,
@@ -554,6 +571,7 @@ io.on("connection", (socket) => {
                 player.kills = 0;
                 player.deaths = 0;
                 player.speedBoostUntil = null;
+                player.bulletSpeedBoostUntil = null;
             }
         }
 
@@ -609,6 +627,10 @@ setInterval(() => {
             powerUp.respawnAt !== null &&
             now >= powerUp.respawnAt
         ) {
+            powerUp.type =
+                POWER_UP_TYPES[
+                    Math.floor(Math.random() * POWER_UP_TYPES.length)
+                ];
             placePowerUp(powerUp);
             powerUp.active = true;
             powerUp.respawnAt = null;
@@ -644,7 +666,9 @@ setInterval(() => {
         const mapLayout = getMapLayout(getActiveMapIdForSocket(player.id));
 
         const speedMultiplier =
-            player.speedBoostUntil && now < player.speedBoostUntil ? 2 : 1;
+            player.speedBoostUntil && now < player.speedBoostUntil
+                ? GAME_CONSTANTS.POWER_UPS.TANK_SPEED_BOOST.SPEED_MULTIPLIER
+                : 1;
 
         const nextPosition = moveTank(
             { x: player.x, y: player.y },
@@ -673,8 +697,28 @@ setInterval(() => {
         if (powerUp.active && tankCollectsPowerUp(player, powerUp)) {
             powerUp.active = false;
             powerUp.respawnAt = now + 30_000;
-            player.speedBoostUntil =
-                now + GAME_CONSTANTS.POWER_UPS.TANK_SPEED_BOOST.DURATION_MS;
+
+            switch (powerUp.type) {
+                case "TANK_SPEED_BOOST":
+                    player.speedBoostUntil =
+                        now +
+                        GAME_CONSTANTS.POWER_UPS.TANK_SPEED_BOOST.DURATION_MS;
+                    break;
+                case "BULLET_SPEED_BOOST":
+                    player.bulletSpeedBoostUntil =
+                        now +
+                        GAME_CONSTANTS.POWER_UPS.BULLET_SPEED_BOOST.DURATION_MS;
+                    break;
+                case "INVINCIBILITY":
+                    player.invincibilityUntil =
+                        now +
+                        GAME_CONSTANTS.POWER_UPS.INVINCIBILITY.DURATION_MS;
+                    break;
+                case "SPAM_ROCKETS":
+                    player.spamRocketsUntil =
+                        now + GAME_CONSTANTS.POWER_UPS.SPAM_ROCKETS.DURATION_MS;
+                    break;
+            }
 
             broadcastPowerUp(lobby);
         }
