@@ -45,9 +45,9 @@ const LOBBY_PLAYER_COLORS = ["#2ecc5f", "#3498db", "#e74c3c", "#f1c40f"];
 const POWERUP_SIZE = 40;
 
 const POWER_UP_TYPES = [
-    //"TANK_SPEED_BOOST",
-    //"BULLET_SPEED_BOOST",
-    //"INVINCIBILITY",
+    "TANK_SPEED_BOOST",
+    "BULLET_SPEED_BOOST",
+    "INVINCIBILITY",
     "SPAM_ROCKETS",
 ];
 
