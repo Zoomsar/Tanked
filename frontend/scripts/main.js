@@ -148,16 +148,6 @@ socketClient.onUsersUpdated((users) => {
 socketClient.onPlayersUpdated((players) => {
     gameScreen.gameMap.renderPlayers(players, socketClient.getId());
     gameScreen.gameHud.playersStats.setPlayers(players);
-
-    if (isGameActive && players.length > 1) {
-        const playersWithLives = players.filter(
-            (player) => (player.lives ?? currentMaxLives) > 0,
-        );
-
-        if (playersWithLives.length <= 1) {
-            gameScreen.gameHud.timer.triggerGameOver(endGameSession);
-        }
-    }
 });
 
 socketClient.onBulletsUpdated((bullets) => {
@@ -166,6 +156,12 @@ socketClient.onBulletsUpdated((bullets) => {
 
 socketClient.onGameMapUpdated((mapId) => {
     gameScreen.gameMap.setMap(mapId);
+});
+
+socketClient.onGameEnded((result) => {
+    gameScreen.gameHud.timer.stopCountdown();
+    endGameSession();
+    gameController.handleGameEnded(result);
 });
 
 // ===== Controller initialization =====
@@ -210,9 +206,6 @@ function startGameSession(durationInSeconds = 180, maxLives = 5) {
             isGameActive = true;
             tankController.isEnabled = true;
             gameScreen.gameMap.isEnabled = true;
-        },
-        () => {
-            endGameSession();
         },
     );
 }

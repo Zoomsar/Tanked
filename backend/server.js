@@ -150,6 +150,35 @@ function leaveLobby(socketId) {
     broadcastLobbies();
 }
 
+function endGame(lobby) {
+    if (!lobby?.isGameActive) return;
+
+    lobby.isGameActive = false;
+
+    if (lobby.gameEndTimer) {
+        clearTimeout(lobby.gameEndTimer);
+        lobby.gameEndTimer = null;
+    }
+
+    const lobbyPlayers = lobby.players
+        .map((lobbyPlayer) => players.get(lobbyPlayer.id))
+        .filter(Boolean);
+
+    const winner =
+        lobbyPlayers.find((player) => player.lives > 0) ?? lobbyPlayers[0];
+
+    if (!winner) return;
+
+    io.to(lobby.code).emit("game-ended", {
+        name: winner.name,
+        color: winner.color,
+        kills: winner.kills ?? 0,
+        deaths: winner.deaths ?? 0,
+    });
+
+    broadcastPlayers();
+}
+
 // Socket
 io.on("connection", (socket) => {
     function generateLobbyCode(length = 6) {
@@ -297,6 +326,8 @@ io.on("connection", (socket) => {
                 maxPlayers,
                 gameTime: 180,
                 lives: 5,
+                isGameActive: false,
+                gameEndTimer: null,
                 players: [
                     {
                         id: socket.id,
@@ -434,6 +465,7 @@ io.on("connection", (socket) => {
         if (lobby.hostId !== socket.id) return;
 
         const initialLives = lobby.lives ?? GAME_CONSTANTS.PLAYERS.MAX_LIVES;
+        lobby.isGameActive = true;
 
         for (const [index, lobbyPlayer] of lobby.players.entries()) {
             const player = players.get(lobbyPlayer.id);
@@ -447,8 +479,21 @@ io.on("connection", (socket) => {
                 player.isAlive = true;
                 player.respawnAt = null;
                 player.spawnProtectedUntil = null;
+                player.kills = 0;
+                player.deaths = 0;
             }
         }
+
+        if (lobby.gameEndTimer) {
+            clearTimeout(lobby.gameEndTimer);
+        }
+
+        lobby.gameEndTimer = setTimeout(
+            () => {
+                endGame(lobby);
+            },
+            (lobby.gameTime ?? 180) * 1000,
+        );
 
         broadcastPlayers();
 
@@ -568,6 +613,27 @@ setInterval(() => {
                     tank.respawnAt = Date.now() + 3000;
                 } else {
                     tank.respawnAt = null;
+                }
+
+                const shooter = players.get(bullet.ownerId);
+
+                if (shooter) {
+                    shooter.kills = (shooter.kills ?? 0) + 1;
+                }
+
+                tank.deaths = (tank.deaths ?? 0) + 1;
+
+                const lobbyCode = lobbyBySocket.get(tank.id);
+                const lobby = lobbies.get(lobbyCode);
+
+                if (lobby?.isGameActive) {
+                    const remainingPlayers = lobby.players
+                        .map((lobbyPlayer) => players.get(lobbyPlayer.id))
+                        .filter((player) => player?.lives > 0);
+
+                    if (remainingPlayers.length <= 1) {
+                        endGame(lobby);
+                    }
                 }
 
                 bullets.delete(id);
