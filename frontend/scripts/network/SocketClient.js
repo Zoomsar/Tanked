@@ -108,4 +108,8 @@ export class SocketClient {
     onPowerUpsUpdated(callback) {
         this.socket.on("power-ups-updated", callback);
     }
+
+    onPowerUpCollected(callback) {
+        this.socket.on("power-up-collected", callback)
+    }
 }

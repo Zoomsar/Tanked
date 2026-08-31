@@ -161,6 +161,10 @@ socketClient.onPowerUpsUpdated((powerUps) => {
     gameScreen.gameMap.renderPowerUps(powerUps);
 });
 
+socketClient.onPowerUpCollected(() => {
+    soundEffects.play("power-up");
+});
+
 socketClient.onGameMapUpdated((mapId) => {
     gameScreen.gameMap.setMap(mapId);
 });

@@ -731,7 +731,7 @@ setInterval(() => {
                         now + GAME_CONSTANTS.POWER_UPS.SPAM_ROCKETS.DURATION_MS;
                     break;
             }
-
+            io.to(player.id).emit("power-up-collected");
             broadcastPowerUp(lobby);
         }
     }

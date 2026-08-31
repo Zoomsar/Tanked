@@ -1,11 +1,21 @@
 export class SoundEffects {
     constructor() {
-        /** @type {Record<string, HTMLAudioElement>} */
+        /** @type {Record<string, {audio: HTMLAudioElement, volume: number}>} */
         this.sounds = {
-            "button-click": new Audio("/assets/audio/button-click.ogg"),
+            "button-click": {
+                audio: new Audio("/assets/audio/button-click.ogg"),
+                volume: 0.25,
+            },
+            "power-up": {
+                audio: new Audio("/assets/audio/power-up.ogg"),
+                volume: 0.05,
+            },
         };
     }
 
+    /**
+     * @param {string} soundName
+     */
     play(soundName) {
         const sound = this.sounds[soundName];
 
@@ -13,9 +23,9 @@ export class SoundEffects {
             return;
         }
 
-        sound.currentTime = 0;
-        sound.volume = 0.25;
-        void sound.play().catch((error) => {
+        sound.audio.currentTime = 0;
+        sound.audio.volume = sound.volume;
+        void sound.audio.play().catch((error) => {
             console.warn("Could not play sound", error);
         });
     }
