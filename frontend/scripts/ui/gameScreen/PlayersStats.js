@@ -30,13 +30,47 @@ export class PlayersStats {
     }
 
     setPlayers(players) {
-        this.players = players.map((player) => ({
+        const normalizedPlayers = players.map((player) => ({
             ...player,
             position:
                 player.position ??
                 (player.slot !== undefined ? player.slot + 1 : undefined),
             lives: player.lives ?? this.maxLives,
         }));
+
+        const isTeamsGame = normalizedPlayers.some((player) => player.team);
+
+        if (!isTeamsGame) {
+            this.players = normalizedPlayers;
+            this.render();
+            return;
+        }
+
+        const teamColors = {
+            red: "#e05252",
+            blue: "#3498db",
+        };
+
+        this.players = ["red", "blue"]
+            .map((team, index) => {
+                const members = normalizedPlayers.filter(
+                    (player) => player.team === team,
+                );
+
+                if (members.length === 0) {
+                    return null;
+                }
+
+                return {
+                    position: index + 1,
+                    name: `${team[0].toUpperCase()}${team.slice(1)} Team`,
+                    color: teamColors[team],
+                    lives: members[0].lives,
+                    maxLives: this.maxLives,
+                };
+            })
+            .filter(Boolean);
+
         this.render();
     }
 

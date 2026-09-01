@@ -117,6 +117,7 @@ function showScreen(screen) {
 }
 
 function showMainMenu() {
+    lobbyMenu.clearChatMessages();
     showScreen(mainMenu);
     gameOpener.hidden = false;
     mainMenuOpener.hidden = true;
@@ -224,14 +225,21 @@ socketClient.onGameMapUpdated((mapId) => {
 });
 
 /**
- * @param {{winnerId: string, name: string, color: string, kills?: number, deaths?: number}} result
+ * @param {{winnerId: string | null, winnerIds?: string[], name: string | null, color: string | null, kills?: number | null, deaths?: number | null, isDraw?: boolean, isTeamGame?: boolean}} result
  */
 function handleGameEnded(result) {
     gameScreen.gameHud.timer.stopCountdown();
     endGameSession();
-    soundEffects.play(
-        result.winnerId === socketClient.getId() ? "game-win" : "game-loss",
-    );
+
+    if (!result.isDraw) {
+        const currentPlayerId = socketClient.getId();
+        const isWinner = result.winnerIds
+            ? result.winnerIds.includes(currentPlayerId)
+            : result.winnerId === currentPlayerId;
+
+        soundEffects.play(isWinner ? "game-win" : "game-loss");
+    }
+
     gameController.handleGameEnded(result);
 }
 
@@ -418,7 +426,9 @@ chatToggle.addEventListener("click", () => {
 
 pauseMenuModal.onLeaveGame(() => {
     pauseMenuModal.hide();
-    console.log("leave game event");
+    socketClient.leaveLobby();
+    endGameSession();
+    showMainMenu();
 });
 
 pauseMenuModal.onOpenSettings(() => {
