@@ -194,7 +194,7 @@ function updateMovementSound() {
         if (movingTankIds.size === 0) {
             soundEffects.stop("move");
         }
-    }, 250);
+    }, 300);
 }
 
 socketClient.onTankMovementChanged(({ playerId, isMoving }) => {

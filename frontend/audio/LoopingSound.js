@@ -1,30 +1,23 @@
 export class LoopingSound {
     /**
      * @param {string} source
-     * @param {{
-     *   volume?: number,
-     *   crossfadeSeconds?: number,
-     *   startOffsetSeconds?: number
-     * }} [options]
+     * @param {{volume?: number, startOffsetSeconds?: number}} [options]
      */
     constructor(source, options = {}) {
         this.source = source;
         this.volume = options.volume ?? 1;
-        this.crossfadeSeconds = options.crossfadeSeconds ?? 0.75;
         this.startOffsetSeconds = options.startOffsetSeconds ?? 0;
 
         /** @type {AudioContext | null} */
         this.audioContext = null;
         /** @type {Promise<AudioBuffer> | null} */
         this.bufferPromise = null;
-        /** @type {Set<AudioBufferSourceNode>} */
-        this.activeSources = new Set();
+        /** @type {AudioBufferSourceNode | null} */
+        this.activeSource = null;
         /** @type {GainNode | null} */
         this.outputGain = null;
 
         this.isPlaying = false;
-        this.nextStartTime = 0;
-        this.schedulerId = null;
     }
 
     async loadBuffer() {
@@ -55,45 +48,50 @@ export class LoopingSound {
 
         try {
             await this.audioContext.resume();
+
+            if (this.activeSource && this.outputGain) {
+                this.applyGain(this.volume, 0.015);
+                return true;
+            }
+
             const buffer = await this.loadBuffer();
 
             if (!this.isPlaying) {
                 return false;
             }
 
-            this.outputGain = this.audioContext.createGain();
-            this.outputGain.gain.value = 1;
-            this.outputGain.connect(this.audioContext.destination);
-
+            const source = this.audioContext.createBufferSource();
+            const gain = this.audioContext.createGain();
             const startTime = this.audioContext.currentTime + 0.03;
             const startOffset = Math.min(
                 Math.max(this.startOffsetSeconds, 0),
                 Math.max(buffer.duration - 0.001, 0),
             );
 
-            if (startOffset > 0) {
-                const remainingDuration = buffer.duration - startOffset;
-                const crossfade = Math.min(
-                    this.crossfadeSeconds,
-                    remainingDuration / 2,
-                );
+            source.buffer = buffer;
+            source.loop = true;
+            source.loopStart = 0;
+            source.loopEnd = buffer.duration;
+            source.connect(gain);
+            gain.connect(this.audioContext.destination);
 
-                this.scheduleSource(
-                    buffer,
-                    startTime,
-                    crossfade,
-                    startOffset,
-                );
-                this.nextStartTime =
-                    startTime + remainingDuration - crossfade;
-            } else {
-                this.nextStartTime = startTime;
-            }
+            gain.gain.setValueAtTime(0, startTime);
+            gain.gain.setTargetAtTime(this.volume, startTime, 0.015);
 
-            this.scheduleSources(buffer);
-            this.schedulerId = window.setInterval(() => {
-                this.scheduleSources(buffer);
-            }, 100);
+            source.addEventListener("ended", () => {
+                source.disconnect();
+                gain.disconnect();
+
+                if (this.activeSource === source) {
+                    this.activeSource = null;
+                    this.outputGain = null;
+                    this.isPlaying = false;
+                }
+            });
+
+            this.activeSource = source;
+            this.outputGain = gain;
+            source.start(startTime, startOffset);
 
             return true;
         } catch (error) {
@@ -102,88 +100,34 @@ export class LoopingSound {
         }
     }
 
-    /** @param {AudioBuffer} buffer */
-    scheduleSources(buffer) {
-        if (!this.audioContext || !this.isPlaying) {
-            return;
-        }
-
-        const crossfade = Math.min(this.crossfadeSeconds, buffer.duration / 2);
-        const sourceInterval = buffer.duration - crossfade;
-        const scheduleUntil = this.audioContext.currentTime + 1;
-
-        while (this.nextStartTime < scheduleUntil) {
-            this.scheduleSource(buffer, this.nextStartTime, crossfade);
-            this.nextStartTime += sourceInterval;
-        }
-    }
-
     /**
-     * @param {AudioBuffer} buffer
-     * @param {number} startTime
-     * @param {number} crossfade
-     * @param {number} [offset]
+     * @param {number} target
+     * @param {number} timeConstant
      */
-    scheduleSource(buffer, startTime, crossfade, offset = 0) {
+    applyGain(target, timeConstant) {
         if (!this.audioContext || !this.outputGain) {
             return;
         }
 
-        const source = this.audioContext.createBufferSource();
-        const gain = this.audioContext.createGain();
-        const endTime = startTime + buffer.duration - offset;
+        const now = this.audioContext.currentTime;
 
-        source.buffer = buffer;
-        source.connect(gain);
-        gain.connect(this.outputGain);
-
-        gain.gain.setValueAtTime(0, startTime);
-        gain.gain.linearRampToValueAtTime(this.volume, startTime + crossfade);
-        gain.gain.setValueAtTime(this.volume, endTime - crossfade);
-        gain.gain.linearRampToValueAtTime(0, endTime);
-
-        this.activeSources.add(source);
-        source.addEventListener("ended", () => {
-            this.activeSources.delete(source);
-            source.disconnect();
-            gain.disconnect();
-        });
-
-        source.start(startTime, offset);
-        source.stop(endTime);
+        this.outputGain.gain.cancelAndHoldAtTime(now);
+        this.outputGain.gain.setTargetAtTime(
+            target,
+            now,
+            Math.max(timeConstant, 0.001),
+        );
     }
 
     /** @param {number} [fadeSeconds] */
     stop(fadeSeconds = 0.3) {
         this.isPlaying = false;
 
-        if (this.schedulerId !== null) {
-            window.clearInterval(this.schedulerId);
-            this.schedulerId = null;
-        }
-
-        if (!this.audioContext || !this.outputGain) {
+        if (!this.activeSource || !this.outputGain) {
             return;
         }
 
-        const outputGain = this.outputGain;
-        const now = this.audioContext.currentTime;
-        const fadeEndTime = now + Math.max(fadeSeconds, 0);
-
-        outputGain.gain.cancelScheduledValues(now);
-        outputGain.gain.setValueAtTime(outputGain.gain.value, now);
-        outputGain.gain.linearRampToValueAtTime(0, fadeEndTime);
-
-        for (const source of this.activeSources) {
-            source.stop(fadeEndTime);
-        }
-
-        window.setTimeout(
-            () => outputGain.disconnect(),
-            Math.max(fadeSeconds, 0) * 1000 + 50,
-        );
-
-        this.outputGain = null;
+        this.applyGain(0, Math.max(fadeSeconds, 0) / 5);
     }
 
     async toggle() {
