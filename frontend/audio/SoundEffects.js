@@ -22,6 +22,7 @@ export class SoundEffects {
         this.loopingSounds = {
             move: new LoopingSound("/assets/audio/t3.mp3", {
                 volume: 0.01,
+                crossfadeSeconds: 2,
             }),
         };
     }
