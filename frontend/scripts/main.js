@@ -171,6 +171,31 @@ socketClient.onShootSound(() => {
 
 /** @type {Set<string>} */
 const movingTankIds = new Set();
+let movementSoundStopTimeoutId = null;
+
+function updateMovementSound() {
+    if (movingTankIds.size > 0) {
+        if (movementSoundStopTimeoutId !== null) {
+            window.clearTimeout(movementSoundStopTimeoutId);
+            movementSoundStopTimeoutId = null;
+        }
+
+        soundEffects.play("move");
+        return;
+    }
+
+    if (movementSoundStopTimeoutId !== null) {
+        return;
+    }
+
+    movementSoundStopTimeoutId = window.setTimeout(() => {
+        movementSoundStopTimeoutId = null;
+
+        if (movingTankIds.size === 0) {
+            soundEffects.stop("move");
+        }
+    }, 250);
+}
 
 socketClient.onTankMovementChanged(({ playerId, isMoving }) => {
     if (isMoving) {
@@ -179,11 +204,7 @@ socketClient.onTankMovementChanged(({ playerId, isMoving }) => {
         movingTankIds.delete(playerId);
     }
 
-    if (movingTankIds.size > 0) {
-        soundEffects.play("move");
-    } else {
-        soundEffects.stop("move");
-    }
+    updateMovementSound();
 });
 
 socketClient.onGameMapUpdated((mapId) => {
