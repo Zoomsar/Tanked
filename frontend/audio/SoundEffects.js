@@ -20,7 +20,7 @@ export class SoundEffects {
 
         /** @type {Record<string, LoopingSound>} */
         this.loopingSounds = {
-            move: new LoopingSound("/assets/audio/t3.mp3", {
+            move: new LoopingSound("/assets/audio/tank-move.mp3", {
                 volume: 0.01,
                 crossfadeSeconds: 2,
                 startOffsetSeconds: 4,
