@@ -305,10 +305,26 @@ io.on("connection", (socket) => {
 
         if (!player || !player.isAlive) return;
 
-        player.direction = {
+        const wasMoving = player.direction.x !== 0 || player.direction.y !== 0;
+
+        const nextDirection = {
             x: Number.isFinite(direction?.x) ? direction.x : 0,
             y: Number.isFinite(direction?.y) ? direction.y : 0,
         };
+
+        const isMoving = nextDirection.x !== 0 || nextDirection.y !== 0;
+
+        player.direction = nextDirection;
+        if (wasMoving !== isMoving) {
+            const lobbyCode = lobbyBySocket.get(socket.id);
+
+            if (lobbyCode) {
+                io.to(lobbyCode).emit("tank-movement-changed", {
+                    playerId: socket.id,
+                    isMoving,
+                });
+            }
+        }
 
         const isHorizontal = Math.abs(direction.x) > Math.abs(direction.y);
 
