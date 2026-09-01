@@ -116,4 +116,8 @@ export class SocketClient {
     onShootSound(callback) {
         this.socket.on("shoot-sound", callback);
     }
+
+    onTankMovementChanged(callback) {
+        this.socket.on("tank-movement-changed", callback);
+    }
 }

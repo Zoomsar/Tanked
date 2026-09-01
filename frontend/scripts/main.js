@@ -169,6 +169,23 @@ socketClient.onShootSound(() => {
     soundEffects.play("shoot");
 });
 
+/** @type {Set<string>} */
+const movingTankIds = new Set();
+
+socketClient.onTankMovementChanged(({ playerId, isMoving }) => {
+    if (isMoving) {
+        movingTankIds.add(playerId);
+    } else {
+        movingTankIds.delete(playerId);
+    }
+
+    if (movingTankIds.size > 0) {
+        soundEffects.play("move");
+    } else {
+        soundEffects.stop("move");
+    }
+});
+
 socketClient.onGameMapUpdated((mapId) => {
     gameScreen.gameMap.setMap(mapId);
 });
