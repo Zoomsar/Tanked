@@ -48,8 +48,8 @@ export class GameResultOverlay {
         this.element.close();
     }
 
-    applyWinner(name, color, isDraw = false) {
-        this.statsElement.hidden = isDraw;
+    applyWinner(name, color, isDraw = false, isTeamGame = false) {
+        this.statsElement.hidden = isDraw || isTeamGame;
 
         if (isDraw) {
             this.playerNameElement.textContent = "Draw!";

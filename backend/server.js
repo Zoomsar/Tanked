@@ -164,15 +164,21 @@ function leaveLobby(socketId) {
     }
 
     if (lobby.isGameActive) {
-        const remainingPlayers = lobby.players
-            .map((lobbyPlayer) => players.get(lobbyPlayer.id))
-            .filter(Boolean);
-
-        const remainingTeams = new Set(
-            remainingPlayers.map((player) => player.team ?? player.id),
+        const activeTeams = new Set(
+            lobby.players
+                .map((lobbyPlayer) => players.get(lobbyPlayer.id))
+                .filter(
+                    (player) =>
+                        player &&
+                        (player.isAlive ||
+                            (player.team
+                                ? lobby.teamLives[player.team] > 0
+                                : player.lives > 0)),
+                )
+                .map((player) => player.team ?? player.id),
         );
 
-        if (remainingTeams.size <= 1) {
+        if (activeTeams.size <= 1) {
             endGame(lobby, "elimination");
         } else {
             broadcastPlayers();
@@ -206,17 +212,16 @@ function endGame(lobby, reason) {
         .map((lobbyPlayer) => players.get(lobbyPlayer.id))
         .filter(Boolean);
 
-    const highestLives = Math.max(
-        ...lobbyPlayers.map((player) => player.lives ?? 0),
+    const teamLives = lobby.teamLives;
+    const highestLives = Math.max(teamLives.red, teamLives.blue);
+
+    const winningTeams = ["red", "blue"].filter(
+        (team) => teamLives[team] === highestLives,
     );
 
-    const leaders = lobbyPlayers.filter(
-        (player) => (player.lives ?? 0) === highestLives,
-    );
-
-    const isDraw = reason === "timeout" && leaders.length > 1;
-    const winner = leaders[0];
-    const winningTeam = winner.team;
+    const isDraw = reason === "timeout" && winningTeams.length > 1;
+    const winningTeam = winningTeams[0];
+    const winner = lobbyPlayers.find((player) => player.team === winningTeam);
 
     io.to(lobby.code).emit("game-ended", {
         isDraw,
@@ -607,6 +612,15 @@ io.on("connection", (socket) => {
         const initialLives = lobby.lives ?? GAME_CONSTANTS.PLAYERS.MAX_LIVES;
         lobby.isGameActive = true;
 
+        if (lobby.mode === "teams") {
+            lobby.teamLives = {
+                red: initialLives,
+                blue: initialLives,
+            };
+        } else {
+            lobby.teamLives = null;
+        }
+
         for (const [index, lobbyPlayer] of lobby.players.entries()) {
             const player = players.get(lobbyPlayer.id);
             if (player) {
@@ -851,10 +865,30 @@ setInterval(() => {
             }
 
             if (bulletHitsTank(bullet, tank)) {
-                tank.lives = Math.max(
-                    0,
-                    (tank.lives ?? GAME_CONSTANTS.PLAYERS.MAX_LIVES) - 1,
-                );
+                const lobbyCode = lobbyBySocket.get(tank.id);
+                const lobby = lobbies.get(lobbyCode);
+                const isTeamsGame = lobby?.mode === "teams";
+                const team = tank.team;
+
+                if (isTeamsGame && team) {
+                    lobby.teamLives[team] = Math.max(
+                        0,
+                        lobby.teamLives[team] - 1,
+                    );
+
+                    for (const lobbyPlayer of lobby.players) {
+                        const teammate = players.get(lobbyPlayer.id);
+
+                        if (teammate?.team === team) {
+                            teammate.lives = lobby.teamLives[team];
+                        }
+                    }
+                } else {
+                    tank.lives = Math.max(
+                        0,
+                        (tank.lives ?? GAME_CONSTANTS.PLAYERS.MAX_LIVES) - 1,
+                    );
+                }
                 tank.isAlive = false;
                 tank.direction = { x: 0, y: 0 };
                 tank.bodyAngle = 0;
@@ -874,21 +908,22 @@ setInterval(() => {
 
                 tank.deaths = (tank.deaths ?? 0) + 1;
 
-                const lobbyCode = lobbyBySocket.get(tank.id);
-                const lobby = lobbies.get(lobbyCode);
-
                 if (lobby?.isGameActive) {
-                    const remainingPlayers = lobby.players
-                        .map((lobbyPlayer) => players.get(lobbyPlayer.id))
-                        .filter((player) => player?.lives > 0);
-
-                    const remainingTeams = new Set(
-                        remainingPlayers.map(
-                            (player) => player.team ?? player.id,
-                        ),
+                    const activeTeams = new Set(
+                        lobby.players
+                            .map((lobbyPlayer) => players.get(lobbyPlayer.id))
+                            .filter(
+                                (player) =>
+                                    player &&
+                                    (player.isAlive ||
+                                        (player.team
+                                            ? lobby.teamLives[player.team] > 0
+                                            : player.lives > 0)),
+                            )
+                            .map((player) => player.team ?? player.id),
                     );
 
-                    if (remainingTeams.size <= 1) {
+                    if (activeTeams.size <= 1) {
                         endGame(lobby, "elimination");
                     }
                 }
