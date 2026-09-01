@@ -811,7 +811,7 @@ setInterval(() => {
 
                 const shooter = players.get(bullet.ownerId);
 
-                if (shooter) {
+                if (shooter && shooter.id !== tank.id) {
                     shooter.kills = (shooter.kills ?? 0) + 1;
                 }
 
