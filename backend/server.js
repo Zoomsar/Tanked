@@ -164,7 +164,15 @@ function leaveLobby(socketId) {
     }
 
     if (lobby.isGameActive) {
-        if (lobby.players.length === 1) {
+        const remainingPlayers = lobby.players
+            .map((lobbyPlayer) => players.get(lobbyPlayer.id))
+            .filter(Boolean);
+
+        const remainingTeams = new Set(
+            remainingPlayers.map((player) => player.team ?? player.id),
+        );
+
+        if (remainingTeams.size <= 1) {
             endGame(lobby, "elimination");
         } else {
             broadcastPlayers();
@@ -591,8 +599,10 @@ io.on("connection", (socket) => {
     socket.on("start-game", () => {
         const code = lobbyBySocket.get(socket.id);
         const lobby = lobbies.get(code);
+
         if (!lobby) return;
         if (lobby.hostId !== socket.id) return;
+        if (lobby.mode === "teams" && lobby.players.length !== 4) return;
 
         const initialLives = lobby.lives ?? GAME_CONSTANTS.PLAYERS.MAX_LIVES;
         lobby.isGameActive = true;
