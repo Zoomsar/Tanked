@@ -225,6 +225,7 @@ function endGame(lobby) {
     if (!winner) return;
 
     io.to(lobby.code).emit("game-ended", {
+        winnerId: winner.id,
         name: winner.name,
         color: winner.color,
         kills: winner.kills ?? 0,

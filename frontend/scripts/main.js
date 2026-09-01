@@ -223,11 +223,19 @@ socketClient.onGameMapUpdated((mapId) => {
     gameScreen.gameMap.setMap(mapId);
 });
 
-socketClient.onGameEnded((result) => {
+/**
+ * @param {{winnerId: string, name: string, color: string, kills?: number, deaths?: number}} result
+ */
+function handleGameEnded(result) {
     gameScreen.gameHud.timer.stopCountdown();
     endGameSession();
+    soundEffects.play(
+        result.winnerId === socketClient.getId() ? "game-win" : "game-loss",
+    );
     gameController.handleGameEnded(result);
-});
+}
+
+socketClient.onGameEnded(handleGameEnded);
 
 // ===== Controller initialization =====
 
@@ -252,6 +260,14 @@ function endGameSession() {
     isGameActive = false;
     tankController.isEnabled = false;
     gameScreen.gameMap.isEnabled = false;
+    movingTankIds.clear();
+
+    if (movementSoundStopTimeoutId !== null) {
+        window.clearTimeout(movementSoundStopTimeoutId);
+        movementSoundStopTimeoutId = null;
+    }
+
+    soundEffects.stop("move", 0.15);
 }
 
 function startGameSession(durationInSeconds = 180, maxLives = 5) {
@@ -389,7 +405,8 @@ gameOpener.addEventListener("click", () => {
 });
 
 gameEndButton.addEventListener("click", () => {
-    gameController.handleGameEnded({
+    handleGameEnded({
+        winnerId: socketClient.getId(),
         name: "Dev Player",
         color: "#2ecc5f",
         kills: 3,

@@ -36,6 +36,14 @@ export class SoundEffects {
                 audio: new Audio("/assets/audio/game-start.wav"),
                 volume: 0.18,
             },
+            "game-win": {
+                audio: new Audio("/assets/audio/game-win.mp3"),
+                volume: 0.15,
+            },
+            "game-loss": {
+                audio: new Audio("/assets/audio/game-loss.mp3"),
+                volume: 0.15,
+            },
         };
 
         /** @type {Record<string, LoopingSound>} */

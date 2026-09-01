@@ -17,7 +17,7 @@ export class GameController {
 
     /**
      * Temporary public entry point for the future game-ended socket event.
-     * @param {{name: string, color: string, kills?: number, deaths?: number}} result
+     * @param {{winnerId: string, name: string, color: string, kills?: number, deaths?: number}} result
      */
     handleGameEnded(result) {
         this.gameScreen.showResult(result);
