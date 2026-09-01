@@ -129,13 +129,4 @@ export class LoopingSound {
 
         this.applyGain(0, Math.max(fadeSeconds, 0) / 5);
     }
-
-    async toggle() {
-        if (this.isPlaying) {
-            this.stop();
-            return false;
-        }
-
-        return this.play();
-    }
 }

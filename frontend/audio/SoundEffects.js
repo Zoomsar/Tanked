@@ -102,36 +102,4 @@ export class SoundEffects {
         sound.audio.pause();
         sound.audio.currentTime = 0;
     }
-
-    /**
-     * @param {string} soundName
-     * @returns {Promise<boolean>} whether the sound is playing after the toggle
-     */
-    async toggle(soundName) {
-        const loopingSound = this.loopingSounds[soundName];
-
-        if (loopingSound) {
-            try {
-                return await loopingSound.toggle();
-            } catch (error) {
-                console.warn("Could not toggle sound", error);
-                return false;
-            }
-        }
-
-        const sound = this.sounds[soundName];
-
-        if (!sound) {
-            return false;
-        }
-
-        if (sound.audio.paused) {
-            this.play(soundName);
-        } else {
-            sound.audio.pause();
-            sound.audio.currentTime = 0;
-        }
-
-        return !sound.audio.paused;
-    }
 }
