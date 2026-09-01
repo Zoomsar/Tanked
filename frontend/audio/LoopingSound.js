@@ -19,6 +19,8 @@ export class LoopingSound {
         this.bufferPromise = null;
         /** @type {Set<AudioBufferSourceNode>} */
         this.activeSources = new Set();
+        /** @type {GainNode | null} */
+        this.outputGain = null;
 
         this.isPlaying = false;
         this.nextStartTime = 0;
@@ -58,6 +60,10 @@ export class LoopingSound {
             if (!this.isPlaying) {
                 return false;
             }
+
+            this.outputGain = this.audioContext.createGain();
+            this.outputGain.gain.value = 1;
+            this.outputGain.connect(this.audioContext.destination);
 
             const startTime = this.audioContext.currentTime + 0.03;
             const startOffset = Math.min(
@@ -119,7 +125,7 @@ export class LoopingSound {
      * @param {number} [offset]
      */
     scheduleSource(buffer, startTime, crossfade, offset = 0) {
-        if (!this.audioContext) {
+        if (!this.audioContext || !this.outputGain) {
             return;
         }
 
@@ -129,7 +135,7 @@ export class LoopingSound {
 
         source.buffer = buffer;
         source.connect(gain);
-        gain.connect(this.audioContext.destination);
+        gain.connect(this.outputGain);
 
         gain.gain.setValueAtTime(0, startTime);
         gain.gain.linearRampToValueAtTime(this.volume, startTime + crossfade);
@@ -147,7 +153,8 @@ export class LoopingSound {
         source.stop(endTime);
     }
 
-    stop() {
+    /** @param {number} [fadeSeconds] */
+    stop(fadeSeconds = 0.3) {
         this.isPlaying = false;
 
         if (this.schedulerId !== null) {
@@ -155,11 +162,28 @@ export class LoopingSound {
             this.schedulerId = null;
         }
 
-        for (const source of this.activeSources) {
-            source.stop();
+        if (!this.audioContext || !this.outputGain) {
+            return;
         }
 
-        this.activeSources.clear();
+        const outputGain = this.outputGain;
+        const now = this.audioContext.currentTime;
+        const fadeEndTime = now + Math.max(fadeSeconds, 0);
+
+        outputGain.gain.cancelScheduledValues(now);
+        outputGain.gain.setValueAtTime(outputGain.gain.value, now);
+        outputGain.gain.linearRampToValueAtTime(0, fadeEndTime);
+
+        for (const source of this.activeSources) {
+            source.stop(fadeEndTime);
+        }
+
+        window.setTimeout(
+            () => outputGain.disconnect(),
+            Math.max(fadeSeconds, 0) * 1000 + 50,
+        );
+
+        this.outputGain = null;
     }
 
     async toggle() {

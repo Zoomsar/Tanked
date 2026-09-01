@@ -56,6 +56,28 @@ export class SoundEffects {
 
     /**
      * @param {string} soundName
+     * @param {number} [fadeSeconds]
+     */
+    stop(soundName, fadeSeconds = 0.3) {
+        const loopingSound = this.loopingSounds[soundName];
+
+        if (loopingSound) {
+            loopingSound.stop(fadeSeconds);
+            return;
+        }
+
+        const sound = this.sounds[soundName];
+
+        if (!sound) {
+            return;
+        }
+
+        sound.audio.pause();
+        sound.audio.currentTime = 0;
+    }
+
+    /**
+     * @param {string} soundName
      * @returns {Promise<boolean>} whether the sound is playing after the toggle
      */
     async toggle(soundName) {
