@@ -1,12 +1,17 @@
 export class LoopingSound {
     /**
      * @param {string} source
-     * @param {{volume?: number, crossfadeSeconds?: number}} [options]
+     * @param {{
+     *   volume?: number,
+     *   crossfadeSeconds?: number,
+     *   startOffsetSeconds?: number
+     * }} [options]
      */
     constructor(source, options = {}) {
         this.source = source;
         this.volume = options.volume ?? 1;
         this.crossfadeSeconds = options.crossfadeSeconds ?? 0.75;
+        this.startOffsetSeconds = options.startOffsetSeconds ?? 0;
 
         /** @type {AudioContext | null} */
         this.audioContext = null;
@@ -54,7 +59,31 @@ export class LoopingSound {
                 return false;
             }
 
-            this.nextStartTime = this.audioContext.currentTime + 0.03;
+            const startTime = this.audioContext.currentTime + 0.03;
+            const startOffset = Math.min(
+                Math.max(this.startOffsetSeconds, 0),
+                Math.max(buffer.duration - 0.001, 0),
+            );
+
+            if (startOffset > 0) {
+                const remainingDuration = buffer.duration - startOffset;
+                const crossfade = Math.min(
+                    this.crossfadeSeconds,
+                    remainingDuration / 2,
+                );
+
+                this.scheduleSource(
+                    buffer,
+                    startTime,
+                    crossfade,
+                    startOffset,
+                );
+                this.nextStartTime =
+                    startTime + remainingDuration - crossfade;
+            } else {
+                this.nextStartTime = startTime;
+            }
+
             this.scheduleSources(buffer);
             this.schedulerId = window.setInterval(() => {
                 this.scheduleSources(buffer);
@@ -87,15 +116,16 @@ export class LoopingSound {
      * @param {AudioBuffer} buffer
      * @param {number} startTime
      * @param {number} crossfade
+     * @param {number} [offset]
      */
-    scheduleSource(buffer, startTime, crossfade) {
+    scheduleSource(buffer, startTime, crossfade, offset = 0) {
         if (!this.audioContext) {
             return;
         }
 
         const source = this.audioContext.createBufferSource();
         const gain = this.audioContext.createGain();
-        const endTime = startTime + buffer.duration;
+        const endTime = startTime + buffer.duration - offset;
 
         source.buffer = buffer;
         source.connect(gain);
@@ -113,7 +143,7 @@ export class LoopingSound {
             gain.disconnect();
         });
 
-        source.start(startTime);
+        source.start(startTime, offset);
         source.stop(endTime);
     }
 

@@ -23,6 +23,7 @@ export class SoundEffects {
             move: new LoopingSound("/assets/audio/t3.mp3", {
                 volume: 0.01,
                 crossfadeSeconds: 2,
+                startOffsetSeconds: 4,
             }),
         };
     }
