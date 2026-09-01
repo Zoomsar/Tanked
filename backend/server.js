@@ -114,6 +114,15 @@ function allocateSpawnSlot(socketId) {
     return index;
 }
 
+function emitTankMovementChanged(lobbyCode, playerId, isMoving) {
+    if (!lobbyCode) return;
+
+    io.to(lobbyCode).emit("tank-movement-changed", {
+        playerId,
+        isMoving,
+    });
+}
+
 function releaseSpawnSlot(socketId) {
     const index = socketToSlot.get(socketId);
     if (index === undefined) return;
@@ -319,16 +328,13 @@ io.on("connection", (socket) => {
             const lobbyCode = lobbyBySocket.get(socket.id);
 
             if (lobbyCode) {
-                io.to(lobbyCode).emit("tank-movement-changed", {
-                    playerId: socket.id,
-                    isMoving,
-                });
+                emitTankMovementChanged(lobbyCode, socket.id, isMoving);
             }
         }
 
         const isHorizontal = Math.abs(direction.x) > Math.abs(direction.y);
 
-        if (direction.x !== 0 || direction.y !== 0) {
+        if (nextDirection.x !== 0 || nextDirection.y !== 0) {
             player.bodyAngle = isHorizontal ? 90 : 0;
         }
     });
@@ -636,6 +642,8 @@ io.on("connection", (socket) => {
         releaseSpawnSlot(socket.id);
         broadcastConnectedCount();
         broadcastPlayers();
+        const lobbyCode = lobbyBySocket.get(socket.id);
+        emitTankMovementChanged(lobbyCode, socket.id, false);
 
         for (const [id, bullet] of bullets) {
             if (bullet.ownerId === socket.id) {
@@ -800,6 +808,9 @@ setInterval(() => {
             }
 
             if (bulletHitsTank(bullet, tank)) {
+                const lobbyCode = lobbyBySocket.get(tank.id);
+                const lobby = lobbies.get(lobbyCode);
+
                 tank.lives = Math.max(
                     0,
                     (tank.lives ?? GAME_CONSTANTS.PLAYERS.MAX_LIVES) - 1,
@@ -808,6 +819,8 @@ setInterval(() => {
                 tank.direction = { x: 0, y: 0 };
                 tank.bodyAngle = 0;
                 tank.turretAngleRad = -Math.PI / 2;
+
+                emitTankMovementChanged(lobbyCode, tank.id, false);
 
                 if (tank.lives > 0) {
                     tank.respawnAt = Date.now() + 3000;
@@ -823,9 +836,6 @@ setInterval(() => {
 
                 tank.deaths = (tank.deaths ?? 0) + 1;
 
-                const lobbyCode = lobbyBySocket.get(tank.id);
-                const lobby = lobbies.get(lobbyCode);
-
                 if (lobby?.isGameActive) {
                     const remainingPlayers = lobby.players
                         .map((lobbyPlayer) => players.get(lobbyPlayer.id))
@@ -835,7 +845,6 @@ setInterval(() => {
                         endGame(lobby);
                     }
                 }
-
                 bullets.delete(id);
                 removedByHit = true;
                 break;
