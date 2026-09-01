@@ -125,6 +125,10 @@ export class SocketClient {
         this.socket.on("bullet-destroyed", callback);
     }
 
+    onTankDestroyed(callback) {
+        this.socket.on("tank-destroyed", callback);
+    }
+
     onTankMovementChanged(callback) {
         this.socket.on("tank-movement-changed", callback);
     }

@@ -177,6 +177,10 @@ socketClient.onBulletDestroyed(() => {
     soundEffects.play("bullet-destruction");
 });
 
+socketClient.onTankDestroyed(() => {
+    soundEffects.play("tank-destruction");
+});
+
 /** @type {Set<string>} */
 const movingTankIds = new Set();
 let movementSoundStopTimeoutId = null;

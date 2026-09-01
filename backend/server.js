@@ -104,6 +104,14 @@ function broadcastBulletDestruction(ownerId) {
     io.to(lobbyCode).emit("bullet-destroyed");
 }
 
+function broadcastTankDestruction(lobbyCode, playerId) {
+    if (!lobbyCode) {
+        return;
+    }
+
+    io.to(lobbyCode).emit("tank-destroyed", { playerId });
+}
+
 function broadcastPowerUp(lobby) {
     io.to(lobby.code).emit(
         "power-ups-updated",
@@ -842,6 +850,7 @@ setInterval(() => {
                 tank.bodyAngle = 0;
                 tank.turretAngleRad = -Math.PI / 2;
 
+                broadcastTankDestruction(lobbyCode, tank.id);
                 emitTankMovementChanged(lobbyCode, tank.id, false);
 
                 if (tank.lives > 0) {

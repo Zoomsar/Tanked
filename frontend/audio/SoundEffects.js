@@ -24,6 +24,10 @@ export class SoundEffects {
                 audio: new Audio("/assets/audio/bullet-destruction.wav"),
                 volume: 0.05,
             },
+            "tank-destruction": {
+                audio: new Audio("/assets/audio/tank-destruction.wav"),
+                volume: 0.15,
+            },
         };
 
         /** @type {Record<string, LoopingSound>} */
