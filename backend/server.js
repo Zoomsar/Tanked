@@ -183,16 +183,23 @@ function endGame(lobby) {
         .map((lobbyPlayer) => players.get(lobbyPlayer.id))
         .filter(Boolean);
 
-    const winner =
-        lobbyPlayers.find((player) => player.lives > 0) ?? lobbyPlayers[0];
+    const highestLives = Math.max(
+        ...lobbyPlayers.map((player) => player.lives ?? 0),
+    );
 
-    if (!winner) return;
+    const leaders = lobbyPlayers.filter(
+        (player) => (player.lives ?? 0) === highestLives,
+    );
+
+    const isDraw = leaders.length > 1;
+    const winner = leaders[0];
 
     io.to(lobby.code).emit("game-ended", {
-        name: winner.name,
-        color: winner.color,
-        kills: winner.kills ?? 0,
-        deaths: winner.deaths ?? 0,
+        isDraw,
+        name: isDraw ? null : winner.name,
+        color: isDraw ? null : winner.color,
+        kills: isDraw ? null : (winner.kills ?? 0),
+        deaths: isDraw ? null : (winner.deaths ?? 0),
     });
 
     broadcastPlayers();

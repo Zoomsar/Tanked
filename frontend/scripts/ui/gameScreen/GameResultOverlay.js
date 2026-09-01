@@ -11,6 +11,7 @@ export class GameResultOverlay {
         const backToMenuButton = element.querySelector(
             `[data-action="back-to-menu"]`,
         );
+        const statsElement = element.querySelector(".game-result-stats");
 
         if (!(playerNameElement instanceof HTMLHeadingElement)) {
             throw new Error("Winner name element not found");
@@ -28,10 +29,15 @@ export class GameResultOverlay {
             throw new Error("Back to menu button not found");
         }
 
+        if (!(statsElement instanceof HTMLDivElement)) {
+            throw new Error("Game result stats element not found");
+        }
+
         this.playerNameElement = playerNameElement;
         this.killsElement = killsElement;
         this.deathElement = deathsElement;
         this.backToMenuButton = backToMenuButton;
+        this.statsElement = statsElement;
     }
 
     show() {
@@ -42,7 +48,14 @@ export class GameResultOverlay {
         this.element.close();
     }
 
-    applyWinner(name, color) {
+    applyWinner(name, color, isDraw = false) {
+        this.statsElement.hidden = isDraw;
+
+        if (isDraw) {
+            this.playerNameElement.textContent = "Draw!";
+            return;
+        }
+
         this.playerNameElement.textContent = "WINNER: ".concat(
             name.toUpperCase(),
         );

@@ -55,10 +55,14 @@ export class GameScreen {
     }
 
     /**
-     * @param {{name: string, color: string, kills?: number, deaths?: number}} result
+     * @param {{name: string, color: string, kills?: number, deaths?: number, isDraw?: boolean}} result
      */
     showResult(result) {
-        this.gameResultOverlay.applyWinner(result.name, result.color);
+        this.gameResultOverlay.applyWinner(
+            result.name,
+            result.color,
+            result.isDraw,
+        );
         this.gameResultOverlay.setKills(result.kills ?? "");
         this.gameResultOverlay.setDeaths(result.deaths ?? "");
         this.gameResultOverlay.show();
