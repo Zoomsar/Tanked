@@ -97,11 +97,18 @@ export class LobbyMenu extends Menu {
     }
 
     applyStartState(isHost) {
-        const canStart = this.isLobbyReadyToStart();
+        const hasRequiredTeamPlayers =
+            this.lobby.mode !== "teams" || this.lobby.players.length === 4;
+
+        const canStart = this.isLobbyReadyToStart() && hasRequiredTeamPlayers;
         if (!isHost) {
             this.startGameButton.disabled = true;
             this.startHint.hidden = false;
             this.startHint.textContent = "Only the host can start the game";
+        } else if (!hasRequiredTeamPlayers) {
+            this.startGameButton.disabled = true;
+            this.startHint.hidden = false;
+            this.startHint.textContent = "Teams mode requires 4 players";
         } else if (!canStart) {
             this.startGameButton.disabled = true;
             this.startHint.hidden = false;

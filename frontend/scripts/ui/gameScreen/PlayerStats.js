@@ -19,6 +19,7 @@ export class PlayerStats {
 
         this.position = player.position;
         this.lives = player.lives ?? this.maxLives;
+        const maxLives = player.maxLives ?? this.maxLives;
 
         const colorIndex = Number.isInteger(this.position)
             ? this.position - 1
@@ -44,7 +45,7 @@ export class PlayerStats {
         const currentLives = Math.max(0, this.lives);
         fullHearts.textContent = "◆".repeat(currentLives);
         emptyHearts.textContent = "◆".repeat(
-            Math.max(0, this.maxLives - currentLives),
+            Math.max(0, maxLives - currentLives),
         );
 
         fullHearts.classList.add("hearts-full");
