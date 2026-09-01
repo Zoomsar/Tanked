@@ -15,7 +15,18 @@ export class Timer {
         this.element.hidden = false;
     }
 
-    startCountdown(totalSeconds = 180, onStart, onCountdownComplete) {
+    /**
+     * @param {number} [totalSeconds]
+     * @param {() => void} [onStart]
+     * @param {() => void} [onCountdownComplete]
+     * @param {(seconds: number) => void} [onCountdownTick]
+     */
+    startCountdown(
+        totalSeconds = 180,
+        onStart,
+        onCountdownComplete,
+        onCountdownTick,
+    ) {
         this.stopCountdown();
         onStart?.(); // Disable inputs
 
@@ -26,6 +37,7 @@ export class Timer {
                 this.overlayElement.querySelector(".countdown-number");
             if (numberEl) numberEl.textContent = String(preGameSeconds);
         }
+        onCountdownTick?.(preGameSeconds);
 
         this.intervalId = setInterval(() => {
             preGameSeconds--;
@@ -36,6 +48,7 @@ export class Timer {
                         this.overlayElement.querySelector(".countdown-number");
                     if (numberEl) numberEl.textContent = String(preGameSeconds);
                 }
+                onCountdownTick?.(preGameSeconds);
             } else {
                 this.stopCountdown();
                 if (this.overlayElement) {

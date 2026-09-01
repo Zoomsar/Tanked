@@ -28,6 +28,14 @@ export class SoundEffects {
                 audio: new Audio("/assets/audio/tank-destruction.wav"),
                 volume: 0.15,
             },
+            "countdown-tick": {
+                audio: new Audio("/assets/audio/countdown-tick.wav"),
+                volume: 0.12,
+            },
+            "game-start": {
+                audio: new Audio("/assets/audio/game-start.wav"),
+                volume: 0.18,
+            },
         };
 
         /** @type {Record<string, LoopingSound>} */

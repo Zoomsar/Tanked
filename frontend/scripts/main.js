@@ -268,9 +268,13 @@ function startGameSession(durationInSeconds = 180, maxLives = 5) {
             gameScreen.gameMap.isEnabled = false;
         },
         () => {
+            soundEffects.play("game-start");
             isGameActive = true;
             tankController.isEnabled = true;
             gameScreen.gameMap.isEnabled = true;
+        },
+        () => {
+            soundEffects.play("countdown-tick");
         },
     );
 }
