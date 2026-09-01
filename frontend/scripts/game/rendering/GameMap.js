@@ -136,6 +136,8 @@ export class GameMap {
                 this.element.append(tankView.element);
             }
 
+            tankView.element.dataset.team = player.team ?? "";
+
             const wasAlive = tankView.isAlive;
             const wasDestroyed = wasAlive === true && isAlive === false;
 

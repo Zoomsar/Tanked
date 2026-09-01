@@ -208,11 +208,19 @@ function endGame(lobby, reason) {
 
     const isDraw = reason === "timeout" && leaders.length > 1;
     const winner = leaders[0];
+    const winningTeam = winner.team;
 
     io.to(lobby.code).emit("game-ended", {
         isDraw,
-        name: isDraw ? null : winner.name,
-        color: isDraw ? null : winner.color,
+        isTeamGame: lobby.mode === "teams",
+        name: isDraw ? null : winningTeam ? `${winningTeam} team` : winner.name,
+        color: isDraw
+            ? null
+            : winningTeam === "red"
+              ? "#e05252"
+              : winningTeam === "blue"
+                ? "#3498db"
+                : winner.color,
         kills: isDraw ? null : (winner.kills ?? 0),
         deaths: isDraw ? null : (winner.deaths ?? 0),
     });
@@ -592,11 +600,22 @@ io.on("connection", (socket) => {
         for (const [index, lobbyPlayer] of lobby.players.entries()) {
             const player = players.get(lobbyPlayer.id);
             if (player) {
+                player.team =
+                    lobby.mode === "teams"
+                        ? index < 2
+                            ? "red"
+                            : "blue"
+                        : null;
                 player.position = index + 1;
                 player.name = lobbyPlayer.name;
                 player.color =
-                    lobbyPlayer.color ??
-                    PLAYER_COLORS[index % PLAYER_COLORS.length];
+                    lobby.mode === "teams"
+                        ? player.team === "red"
+                            ? "#e05252"
+                            : "#3498db"
+                        : (lobbyPlayer.color ??
+                          PLAYER_COLORS[index % PLAYER_COLORS.length]);
+
                 player.lives = initialLives;
                 player.isAlive = true;
                 player.respawnAt = null;
@@ -797,6 +816,12 @@ setInterval(() => {
                 continue;
             }
 
+            const shooter = players.get(bullet.ownerId);
+
+            if (shooter?.team && shooter.team === tank.team) {
+                continue;
+            }
+
             if (!tank.isAlive) {
                 continue;
             }
@@ -847,7 +872,13 @@ setInterval(() => {
                         .map((lobbyPlayer) => players.get(lobbyPlayer.id))
                         .filter((player) => player?.lives > 0);
 
-                    if (remainingPlayers.length <= 1) {
+                    const remainingTeams = new Set(
+                        remainingPlayers.map(
+                            (player) => player.team ?? player.id,
+                        ),
+                    );
+
+                    if (remainingTeams.size <= 1) {
                         endGame(lobby, "elimination");
                     }
                 }
