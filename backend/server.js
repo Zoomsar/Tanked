@@ -84,6 +84,16 @@ function broadcastBullets() {
     io.emit("bullets-updated", Array.from(bullets.values()));
 }
 
+function broadcastBulletBounce(ownerId) {
+    const lobbyCode = lobbyBySocket.get(ownerId);
+
+    if (!lobbyCode) {
+        return;
+    }
+
+    io.to(lobbyCode).emit("bullet-bounced");
+}
+
 function broadcastPowerUp(lobby) {
     io.to(lobby.code).emit(
         "power-ups-updated",
@@ -890,6 +900,7 @@ setInterval(() => {
                     bullet.vy *= -1;
                 }
                 bullet.bouncesLeft -= 1;
+                broadcastBulletBounce(bullet.ownerId);
                 wallBounceHandled = true;
                 break;
             }
@@ -934,6 +945,7 @@ setInterval(() => {
 
         if (bounced) {
             bullet.bouncesLeft -= 1;
+            broadcastBulletBounce(bullet.ownerId);
         }
     }
 

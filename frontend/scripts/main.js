@@ -169,6 +169,10 @@ socketClient.onShootSound(() => {
     soundEffects.play("shoot");
 });
 
+socketClient.onBulletBounced(() => {
+    soundEffects.play("bullet-bounce");
+});
+
 /** @type {Set<string>} */
 const movingTankIds = new Set();
 let movementSoundStopTimeoutId = null;

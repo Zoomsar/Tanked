@@ -16,6 +16,10 @@ export class SoundEffects {
                 audio: new Audio("/assets/audio/tank-shot.ogg"),
                 volume: 0.3,
             },
+            "bullet-bounce": {
+                audio: new Audio("/assets/audio/bullet-bounce.wav"),
+                volume: 0.1,
+            },
         };
 
         /** @type {Record<string, LoopingSound>} */
