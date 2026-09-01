@@ -73,6 +73,7 @@ export class LobbyMenuController {
 
         this.lobbyMenu.onBackToMain(() => {
             this.socketClient.leaveLobby();
+            this.lobbyMenu.clearChatMessages();
             this.showMainMenu();
         });
     }

@@ -114,6 +114,7 @@ function showScreen(screen) {
 }
 
 function showMainMenu() {
+    lobbyMenu.clearChatMessages();
     showScreen(mainMenu);
     gameOpener.hidden = false;
     mainMenuOpener.hidden = true;
