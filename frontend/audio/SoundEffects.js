@@ -1,3 +1,5 @@
+import { LoopingSound } from "./LoopingSound.js";
+
 export class SoundEffects {
     constructor() {
         /** @type {Record<string, {audio: HTMLAudioElement, volume: number}>} */
@@ -15,12 +17,28 @@ export class SoundEffects {
                 volume: 0.3,
             },
         };
+
+        /** @type {Record<string, LoopingSound>} */
+        this.loopingSounds = {
+            move: new LoopingSound("/assets/audio/t3.mp3", {
+                volume: 0.01,
+            }),
+        };
     }
 
     /**
      * @param {string} soundName
      */
     play(soundName) {
+        const loopingSound = this.loopingSounds[soundName];
+
+        if (loopingSound) {
+            void loopingSound.play().catch((error) => {
+                console.warn("Could not play sound", error);
+            });
+            return;
+        }
+
         const sound = this.sounds[soundName];
 
         if (!sound) {
@@ -32,5 +50,37 @@ export class SoundEffects {
         void sound.audio.play().catch((error) => {
             console.warn("Could not play sound", error);
         });
+    }
+
+    /**
+     * @param {string} soundName
+     * @returns {Promise<boolean>} whether the sound is playing after the toggle
+     */
+    async toggle(soundName) {
+        const loopingSound = this.loopingSounds[soundName];
+
+        if (loopingSound) {
+            try {
+                return await loopingSound.toggle();
+            } catch (error) {
+                console.warn("Could not toggle sound", error);
+                return false;
+            }
+        }
+
+        const sound = this.sounds[soundName];
+
+        if (!sound) {
+            return false;
+        }
+
+        if (sound.audio.paused) {
+            this.play(soundName);
+        } else {
+            sound.audio.pause();
+            sound.audio.currentTime = 0;
+        }
+
+        return !sound.audio.paused;
     }
 }

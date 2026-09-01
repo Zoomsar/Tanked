@@ -262,10 +262,23 @@ const mockLobby = {
     ],
 };
 
-document.addEventListener("click", (event) => {
+document.addEventListener("click", async (event) => {
     if (!(event.target instanceof Element)) {
         return;
     }
+
+    const movementSoundButton = event.target.closest(
+        '[data-action="test-movement-sound"]',
+    );
+
+    if (movementSoundButton instanceof HTMLButtonElement) {
+        const isPlaying = await soundEffects.toggle("move");
+        movementSoundButton.textContent = isPlaying
+            ? "Stop movement sound"
+            : "Test movement sound";
+        return;
+    }
+
     const button = event.target.closest("#main-menu button");
 
     if (button) {
