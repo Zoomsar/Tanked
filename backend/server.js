@@ -94,6 +94,16 @@ function broadcastBulletBounce(ownerId) {
     io.to(lobbyCode).emit("bullet-bounced");
 }
 
+function broadcastBulletDestruction(ownerId) {
+    const lobbyCode = lobbyBySocket.get(ownerId);
+
+    if (!lobbyCode) {
+        return;
+    }
+
+    io.to(lobbyCode).emit("bullet-destroyed");
+}
+
 function broadcastPowerUp(lobby) {
     io.to(lobby.code).emit(
         "power-ups-updated",
@@ -777,6 +787,7 @@ setInterval(() => {
     for (const [id, bullet] of bullets) {
         bullet.lifespan -= GAME_CONSTANTS.SERVER.DELTA_TIME;
         if (bullet.lifespan <= 0) {
+            broadcastBulletDestruction(bullet.ownerId);
             bullets.delete(id);
             continue;
         }
@@ -818,6 +829,7 @@ setInterval(() => {
             }
 
             if (bulletHitsTank(bullet, tank)) {
+                broadcastBulletDestruction(bullet.ownerId);
                 const lobbyCode = lobbyBySocket.get(tank.id);
                 const lobby = lobbies.get(lobbyCode);
 
@@ -905,6 +917,7 @@ setInterval(() => {
                 break;
             }
 
+            broadcastBulletDestruction(bullet.ownerId);
             bullets.delete(id);
             wallBounceHandled = true;
             break;
@@ -927,6 +940,7 @@ setInterval(() => {
                 bullet.x = Math.max(minX, Math.min(maxX, bullet.x));
                 bounced = true;
             } else {
+                broadcastBulletDestruction(bullet.ownerId);
                 bullets.delete(id);
                 continue;
             }
@@ -938,6 +952,7 @@ setInterval(() => {
                 bullet.y = Math.max(minY, Math.min(maxY, bullet.y));
                 bounced = true;
             } else {
+                broadcastBulletDestruction(bullet.ownerId);
                 bullets.delete(id);
                 continue;
             }

@@ -20,6 +20,10 @@ export class SoundEffects {
                 audio: new Audio("/assets/audio/bullet-bounce.wav"),
                 volume: 0.1,
             },
+            "bullet-destruction": {
+                audio: new Audio("/assets/audio/bullet-destruction.wav"),
+                volume: 0.05,
+            },
         };
 
         /** @type {Record<string, LoopingSound>} */
