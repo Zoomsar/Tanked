@@ -325,7 +325,9 @@ chatToggle.addEventListener("click", () => {
 
 pauseMenuModal.onLeaveGame(() => {
     pauseMenuModal.hide();
-    console.log("leave game event");
+    socketClient.leaveLobby();
+    endGameSession();
+    showMainMenu();
 });
 
 pauseMenuModal.onOpenSettings(() => {

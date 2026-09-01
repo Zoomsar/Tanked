@@ -78,7 +78,13 @@ function broadcastConnectedCount() {
 }
 
 function broadcastPlayers() {
-    io.emit("players-updated", Array.from(players.values()));
+    for (const lobby of lobbies.values()) {
+        const lobbyPlayers = lobby.players
+            .map((lobbyPlayer) => players.get(lobbyPlayer.id))
+            .filter(Boolean);
+
+        io.to(lobby.code).emit("players-updated", lobbyPlayers);
+    }
 }
 
 function broadcastBullets() {
@@ -128,25 +134,22 @@ function leaveLobby(socketId) {
 
     const lobby = lobbies.get(code);
     lobbyBySocket.delete(socketId);
+    hostedLobbyBySocket.delete(socketId);
     io.sockets.sockets.get(socketId)?.leave(code);
+
+    for (const [bulletId, bullet] of bullets) {
+        if (bullet.ownerId === socketId) {
+            bullets.delete(bulletId);
+        }
+    }
 
     if (!lobby) return;
 
-    const leavingPlayer = lobby.players.find((p) => p.id === socketId);
+    const leavingPlayer = lobby.players.find(
+        (player) => player.id === socketId,
+    );
 
-    if (lobby.hostId !== socketId) {
-        lobby.players = lobby.players.filter((p) => p.id !== socketId);
-        if (leavingPlayer) {
-            io.to(code).emit("lobby-system-message", {
-                text: `${leavingPlayer.name} left the lobby.`,
-            });
-        }
-        broadcastLobbies();
-        return;
-    }
-
-    hostedLobbyBySocket.delete(socketId);
-    lobby.players = lobby.players.filter((p) => p.id !== socketId);
+    lobby.players = lobby.players.filter((player) => player.id !== socketId);
 
     if (leavingPlayer) {
         io.to(code).emit("lobby-system-message", {
@@ -160,16 +163,28 @@ function leaveLobby(socketId) {
         return;
     }
 
-    const newHost = lobby.players[0];
-    lobby.hostId = newHost.id;
-    lobby.host = newHost.name;
-    lobby.name = `${newHost.name}'s Lobby`;
-    hostedLobbyBySocket.set(newHost.id, code);
+    if (lobby.isGameActive) {
+        if (lobby.players.length === 1) {
+            endGame(lobby, "elimination");
+        } else {
+            broadcastPlayers();
+        }
+
+        return;
+    }
+
+    if (lobby.hostId === socketId) {
+        const newHost = lobby.players[0];
+        lobby.hostId = newHost.id;
+        lobby.host = newHost.name;
+        lobby.name = `${newHost.name}'s Lobby`;
+        hostedLobbyBySocket.set(newHost.id, code);
+    }
 
     broadcastLobbies();
 }
 
-function endGame(lobby) {
+function endGame(lobby, reason) {
     if (!lobby?.isGameActive) return;
 
     lobby.isGameActive = false;
@@ -191,7 +206,7 @@ function endGame(lobby) {
         (player) => (player.lives ?? 0) === highestLives,
     );
 
-    const isDraw = leaders.length > 1;
+    const isDraw = reason === "timeout" && leaders.length > 1;
     const winner = leaders[0];
 
     io.to(lobby.code).emit("game-ended", {
@@ -601,7 +616,7 @@ io.on("connection", (socket) => {
 
         lobby.gameEndTimer = setTimeout(
             () => {
-                endGame(lobby);
+                endGame(lobby, "timeout");
             },
             (lobby.gameTime ?? 180) * 1000,
         );
@@ -833,7 +848,7 @@ setInterval(() => {
                         .filter((player) => player?.lives > 0);
 
                     if (remainingPlayers.length <= 1) {
-                        endGame(lobby);
+                        endGame(lobby, "elimination");
                     }
                 }
 
