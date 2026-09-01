@@ -9,7 +9,7 @@ export class SoundEffects {
                 volume: 0.25,
             },
             "power-up": {
-                audio: new Audio("/assets/audio/power-up.ogg"),
+                audio: new Audio("/assets/audio/power-up.mp3"),
                 volume: 0.05,
             },
             shoot: {
