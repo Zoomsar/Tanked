@@ -18,6 +18,7 @@ import {
     tankOverlap,
     bulletHitsTank,
     bulletHitsWall,
+    bulletHitsBullet,
     tankCollectsPowerUp,
     wallOverlap,
 } from "../shared/game/collision.js";
@@ -751,9 +752,22 @@ setInterval(() => {
             bullet.ownerArmTime - GAME_CONSTANTS.SERVER.DELTA_TIME,
         );
 
-        // bullet hit tank logic
         let removedByHit = false;
+        // bullet hit bullet
+        for (const [otherId, otherBullet] of bullets) {
+            if (otherId === id) continue;
 
+            if (bulletHitsBullet(bullet, otherBullet)) {
+                bullets.delete(id);
+                bullets.delete(otherId);
+                removedByHit = true;
+                break;
+            }
+        }
+
+        if (removedByHit) continue;
+
+        // bullet hit tank logic
         for (const tank of players.values()) {
             const isOwner = tank.id === bullet.ownerId;
 

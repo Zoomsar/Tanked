@@ -48,6 +48,14 @@ export function bulletHitsWall(
     return dx * dx + dy * dy <= radius * radius;
 }
 
+export function bulletHitsBullet(bullet1, bullet2) {
+    const dx = bullet1.x - bullet2.x;
+    const dy = bullet1.y - bullet2.y;
+    const diameter = GAME_CONSTANTS.BULLET.RADIUS * 2;
+
+    return dx * dx + dy * dy <= diameter * diameter;
+}
+
 export function tankCollectsPowerUp(tank, powerUp) {
     return (
         tank.x < powerUp.x + powerUp.width &&
