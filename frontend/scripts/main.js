@@ -87,22 +87,6 @@ if (!(gameScreenElement instanceof HTMLElement)) {
 
 const gameScreen = new GameScreen(gameScreenElement);
 
-const gameOpener = /** @type {HTMLButtonElement} */ (
-    document.querySelector(`[data-action="open-game"]`)
-);
-
-if (!(gameOpener instanceof HTMLButtonElement)) {
-    throw new Error("Game button not found");
-}
-
-const gameEndButton = /** @type {HTMLButtonElement} */ (
-    document.querySelector(`[data-action="end-game"]`)
-);
-
-if (!(gameEndButton instanceof HTMLButtonElement)) {
-    throw new Error("End game button not found");
-}
-
 const settingsModal = new SettingsModal(
     document.querySelector("#settings-modal"),
 );
@@ -119,7 +103,6 @@ function showScreen(screen) {
 function showMainMenu() {
     lobbyMenu.clearChatMessages();
     showScreen(mainMenu);
-    gameOpener.hidden = false;
     mainMenuOpener.hidden = true;
 }
 
@@ -282,7 +265,6 @@ function startGameSession(durationInSeconds = 180, maxLives = 5) {
     showScreen(gameScreen);
     currentMaxLives = maxLives;
     /** @type {HTMLButtonElement} */ (mainMenuOpener).hidden = false;
-    /** @type {HTMLButtonElement} */ (gameOpener).hidden = true;
     gameScreen.gameHud.playersStats.setMaxLives(maxLives);
     gameScreen.gameHud.timer.startCountdown(
         durationInSeconds,
@@ -391,24 +373,6 @@ mainMenu.onSettings(() => {
 });
 
 // ===== Game events =====
-
-gameOpener.addEventListener("click", () => {
-    // for dev purposes
-    gameScreen.gameMap.setMap("switchback"); // twin-forts, crossroads, switchback
-    showScreen(gameScreen);
-    mainMenuOpener.hidden = false;
-    gameOpener.hidden = true;
-});
-
-gameEndButton.addEventListener("click", () => {
-    handleGameEnded({
-        winnerId: socketClient.getId(),
-        name: "Dev Player",
-        color: "#2ecc5f",
-        kills: 3,
-        deaths: 1,
-    });
-});
 
 // ===== Chat box events =====
 
