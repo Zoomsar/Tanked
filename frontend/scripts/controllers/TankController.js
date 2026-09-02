@@ -12,7 +12,7 @@ export class TankController {
         this.tank = tank;
         this.inputHandler = inputHandler;
         this.socketClient = socketClient;
-        this.isEnabled = true;
+        this.isEnabled = false;
     }
 
     update() {

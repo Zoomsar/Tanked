@@ -413,8 +413,10 @@ io.on("connection", (socket) => {
 
     socket.on("move-player", (direction) => {
         const player = players.get(socket.id);
+        const lobbyCode = lobbyBySocket.get(socket.id);
+        const lobby = lobbies.get(lobbyCode);
 
-        if (!player || !player.isAlive) return;
+        if (!player || !player.isAlive || !lobby?.isGameActive) return;
 
         const wasMoving = player.direction.x !== 0 || player.direction.y !== 0;
 
@@ -427,8 +429,6 @@ io.on("connection", (socket) => {
 
         player.direction = nextDirection;
         if (wasMoving !== isMoving) {
-            const lobbyCode = lobbyBySocket.get(socket.id);
-
             if (lobbyCode) {
                 emitTankMovementChanged(lobbyCode, socket.id, isMoving);
             }
