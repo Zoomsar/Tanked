@@ -17,6 +17,7 @@ import { GameLoop } from "../core/GameLoop.js";
 import { loadHtml } from "../html/loadHtml.js";
 import { SettingsModal } from "./ui/SettingsModal.js";
 import { setupSettings } from "./ui/settings/setupSettings.js";
+import { SoundEffects } from "../audio/SoundEffects.js";
 
 // ===== APP initialization =====
 
@@ -38,6 +39,8 @@ const parts = await Promise.all([
 ]);
 
 app.innerHTML = parts.join("");
+
+const soundEffects = new SoundEffects();
 
 // ===== UI initialization =====
 
@@ -84,20 +87,10 @@ if (!(gameScreenElement instanceof HTMLElement)) {
 
 const gameScreen = new GameScreen(gameScreenElement);
 
-const gameOpener = /** @type {HTMLButtonElement} */ (
-    document.querySelector(`[data-action="open-game"]`)
-);
+const fpsCounter = document.querySelector(".fps-counter");
 
-if (!(gameOpener instanceof HTMLButtonElement)) {
-    throw new Error("Game button not found");
-}
-
-const gameEndButton = /** @type {HTMLButtonElement} */ (
-    document.querySelector(`[data-action="end-game"]`)
-);
-
-if (!(gameEndButton instanceof HTMLButtonElement)) {
-    throw new Error("End game button not found");
+if (!(fpsCounter instanceof HTMLOutputElement)) {
+    throw new Error("FPS counter not found");
 }
 
 const settingsModal = new SettingsModal(
@@ -116,7 +109,6 @@ function showScreen(screen) {
 function showMainMenu() {
     lobbyMenu.clearChatMessages();
     showScreen(mainMenu);
-    gameOpener.hidden = false;
     mainMenuOpener.hidden = true;
 }
 
@@ -159,15 +151,88 @@ socketClient.onPowerUpsUpdated((powerUps) => {
     gameScreen.gameMap.renderPowerUps(powerUps);
 });
 
+socketClient.onPowerUpCollected(() => {
+    soundEffects.play("power-up");
+});
+
+socketClient.onShootSound(() => {
+    soundEffects.play("shoot");
+});
+
+socketClient.onBulletBounced(() => {
+    soundEffects.play("bullet-bounce");
+});
+
+socketClient.onBulletDestroyed(() => {
+    soundEffects.play("bullet-destruction");
+});
+
+socketClient.onTankDestroyed(() => {
+    soundEffects.play("tank-destruction");
+});
+
+/** @type {Set<string>} */
+const movingTankIds = new Set();
+let movementSoundStopTimeoutId = null;
+
+function updateMovementSound() {
+    if (movingTankIds.size > 0) {
+        if (movementSoundStopTimeoutId !== null) {
+            window.clearTimeout(movementSoundStopTimeoutId);
+            movementSoundStopTimeoutId = null;
+        }
+
+        soundEffects.play("move");
+        return;
+    }
+
+    if (movementSoundStopTimeoutId !== null) {
+        return;
+    }
+
+    movementSoundStopTimeoutId = window.setTimeout(() => {
+        movementSoundStopTimeoutId = null;
+
+        if (movingTankIds.size === 0) {
+            soundEffects.stop("move");
+        }
+    }, 300);
+}
+
+socketClient.onTankMovementChanged(({ playerId, isMoving }) => {
+    if (isMoving) {
+        movingTankIds.add(playerId);
+    } else {
+        movingTankIds.delete(playerId);
+    }
+
+    updateMovementSound();
+});
+
 socketClient.onGameMapUpdated((mapId) => {
     gameScreen.gameMap.setMap(mapId);
 });
 
-socketClient.onGameEnded((result) => {
+/**
+ * @param {{winnerId: string | null, winnerIds?: string[], name: string | null, color: string | null, kills?: number | null, deaths?: number | null, isDraw?: boolean, isTeamGame?: boolean}} result
+ */
+function handleGameEnded(result) {
     gameScreen.gameHud.timer.stopCountdown();
     endGameSession();
+
+    if (!result.isDraw) {
+        const currentPlayerId = socketClient.getId();
+        const isWinner = result.winnerIds
+            ? result.winnerIds.includes(currentPlayerId)
+            : result.winnerId === currentPlayerId;
+
+        soundEffects.play(isWinner ? "game-win" : "game-loss");
+    }
+
     gameController.handleGameEnded(result);
-});
+}
+
+socketClient.onGameEnded(handleGameEnded);
 
 // ===== Controller initialization =====
 
@@ -192,13 +257,20 @@ function endGameSession() {
     isGameActive = false;
     tankController.isEnabled = false;
     gameScreen.gameMap.isEnabled = false;
+    movingTankIds.clear();
+
+    if (movementSoundStopTimeoutId !== null) {
+        window.clearTimeout(movementSoundStopTimeoutId);
+        movementSoundStopTimeoutId = null;
+    }
+
+    soundEffects.stop("move", 0.15);
 }
 
 function startGameSession(durationInSeconds = 180, maxLives = 5) {
     showScreen(gameScreen);
     currentMaxLives = maxLives;
     /** @type {HTMLButtonElement} */ (mainMenuOpener).hidden = false;
-    /** @type {HTMLButtonElement} */ (gameOpener).hidden = true;
     gameScreen.gameHud.playersStats.setMaxLives(maxLives);
     gameScreen.gameHud.timer.startCountdown(
         durationInSeconds,
@@ -208,9 +280,13 @@ function startGameSession(durationInSeconds = 180, maxLives = 5) {
             gameScreen.gameMap.isEnabled = false;
         },
         () => {
+            soundEffects.play("game-start");
             isGameActive = true;
             tankController.isEnabled = true;
             gameScreen.gameMap.isEnabled = true;
+        },
+        () => {
+            soundEffects.play("countdown-tick");
         },
     );
 }
@@ -252,6 +328,18 @@ const mockLobby = {
     ],
 };
 
+document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) {
+        return;
+    }
+
+    const button = event.target.closest("#main-menu button");
+
+    if (button) {
+        soundEffects.play("button-click");
+    }
+});
+
 mainMenu.onCreateLobby(async () => {
     if (!authController.isLoggedIn()) {
         authModal.show();
@@ -292,23 +380,6 @@ mainMenu.onSettings(() => {
 
 // ===== Game events =====
 
-gameOpener.addEventListener("click", () => {
-    // for dev purposes
-    gameScreen.gameMap.setMap("switchback"); // twin-forts, crossroads, switchback
-    showScreen(gameScreen);
-    mainMenuOpener.hidden = false;
-    gameOpener.hidden = true;
-});
-
-gameEndButton.addEventListener("click", () => {
-    gameController.handleGameEnded({
-        name: "Dev Player",
-        color: "#2ecc5f",
-        kills: 3,
-        deaths: 1,
-    });
-});
-
 // ===== Chat box events =====
 
 chatBox.onMinimize(() => {
@@ -340,9 +411,35 @@ pauseMenuModal.enableEscapeToggle();
 chatBox.hide();
 showScreen(mainMenu);
 chatToggle.hidden = false;
-setupSettings(settingsModal);
+setupSettings(settingsModal, soundEffects, fpsCounter);
 
 const game = new GameLoop();
+
+let framesSinceLastFpsUpdate = 0;
+let lastFpsUpdateAt = performance.now();
+
+game.add({
+    update() {
+        framesSinceLastFpsUpdate += 1;
+
+        const now = performance.now();
+        const elapsedMilliseconds = now - lastFpsUpdateAt;
+
+        if (elapsedMilliseconds < 1000) {
+            return;
+        }
+
+        const fps = Math.round(
+            (framesSinceLastFpsUpdate * 1000) / elapsedMilliseconds,
+        );
+
+        fpsCounter.value = `${fps} FPS`;
+        fpsCounter.textContent = `${fps} FPS`;
+
+        framesSinceLastFpsUpdate = 0;
+        lastFpsUpdateAt = now;
+    },
+});
 
 game.add(tankController);
 game.start();

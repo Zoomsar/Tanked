@@ -1,10 +1,4 @@
-<button class="game-open" data-action="open-game">game</button>
-
 <section id="game" hidden>
-    <button type="button" class="game-end-dev" data-action="end-game">
-        End game (dev)
-    </button>
-
     <dialog class="game-result-overlay">
         <div class="game-result-content">
             <h2 class="player-name"></h2>
@@ -34,6 +28,9 @@
     <div class="countdown-overlay" hidden>
         <div class="countdown-number">5</div>
     </div>
+
+    <output class="fps-counter" hidden>0 FPS</output>
+
     <div class="game-frame">
         <div class="game-hud game-hud-top">
             <div class="game-timer"></div>

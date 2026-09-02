@@ -2,12 +2,15 @@ import { SettingToggle } from "./SettingToggle.js";
 import { SettingSlider } from "./SettingSlider.js";
 import { SettingSelect } from "./SettingSelect.js";
 
-export function setupSettings(settingsModal) {
+export function setupSettings(settingsModal, soundEffects, fpsCounter) {
     settingsModal.addSetting(
         new SettingToggle("Show FPS", {
             firstValue: false,
             secondValue: true,
             defaultValue: false,
+            onChange: (shouldShowFps) => {
+                fpsCounter.hidden = !shouldShowFps;
+            },
         }),
     );
 
@@ -17,6 +20,7 @@ export function setupSettings(settingsModal) {
             maxValue: 100,
             defaultValue: 80,
             isPercentage: true,
+            onChange: (value) => soundEffects.setMasterVolume(value / 100),
         }),
     );
 }

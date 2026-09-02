@@ -108,4 +108,28 @@ export class SocketClient {
     onPowerUpsUpdated(callback) {
         this.socket.on("power-ups-updated", callback);
     }
+
+    onPowerUpCollected(callback) {
+        this.socket.on("power-up-collected", callback);
+    }
+
+    onShootSound(callback) {
+        this.socket.on("shoot-sound", callback);
+    }
+
+    onBulletBounced(callback) {
+        this.socket.on("bullet-bounced", callback);
+    }
+
+    onBulletDestroyed(callback) {
+        this.socket.on("bullet-destroyed", callback);
+    }
+
+    onTankDestroyed(callback) {
+        this.socket.on("tank-destroyed", callback);
+    }
+
+    onTankMovementChanged(callback) {
+        this.socket.on("tank-movement-changed", callback);
+    }
 }

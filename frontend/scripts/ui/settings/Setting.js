@@ -17,6 +17,7 @@ export class Setting {
     setValue(value) {
         this.value = value;
         this.update();
+        this.props.onChange?.(value);
     }
     update() {
         throw new Error("Setting.update() must be implemented");
