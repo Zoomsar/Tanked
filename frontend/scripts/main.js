@@ -408,6 +408,17 @@ pauseMenuModal.onOpenSettings(() => {
 
 // ===== App start =====
 
+const mockStatistics = [
+    { key: "totalKills", value: 128 },
+    { key: "totalDeaths", value: 47 },
+    { key: "totalPlayed", value: 63 },
+    { key: "totalWins", value: 31 },
+    { key: "totalDraws", value: 8 },
+    { key: "totalLosses", value: 24 },
+];
+
+statisticsModal.updateStatistics(mockStatistics);
+
 pauseMenuModal.enableEscapeToggle();
 chatBox.hide();
 showScreen(mainMenu);
