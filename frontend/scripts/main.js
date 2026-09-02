@@ -312,6 +312,7 @@ const lobbyMenuController = new LobbyMenuController(
     (gameTime, maxLives) => {
         startGameSession(gameTime, maxLives);
     },
+    soundEffects,
 );
 
 const joinLobbyController = new JoinLobbyController(

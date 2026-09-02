@@ -1,5 +1,6 @@
 import { SocketClient } from "../network/SocketClient.js";
 import { LobbyMenu } from "../ui/LobbyMenu.js";
+import { SoundEffects } from "../../audio/SoundEffects.js";
 
 export class LobbyMenuController {
     /**
@@ -7,12 +8,20 @@ export class LobbyMenuController {
      * @param {SocketClient} socketClient
      * @param {() => void} showMainMenu
      * @param {(gameTime?: number, lives?: number) => void} showGameScreen
+     * @param {SoundEffects} soundEffects
      */
-    constructor(lobbyMenu, socketClient, showMainMenu, showGameScreen) {
+    constructor(
+        lobbyMenu,
+        socketClient,
+        showMainMenu,
+        showGameScreen,
+        soundEffects,
+    ) {
         this.lobbyMenu = /** @type {LobbyMenu} */ (lobbyMenu);
         this.socketClient = /** @type {SocketClient} */ (socketClient);
         this.showMainMenu = showMainMenu;
         this.showGameScreen = showGameScreen;
+        this.soundEffects = soundEffects;
 
         this.lobby = null;
         this.currentPlayerId = null;
@@ -41,6 +50,7 @@ export class LobbyMenuController {
 
         this.socketClient.onLobbyChatMessage((message) => {
             this.lobbyMenu.addChatMessage(message);
+            this.soundEffects.play("message-notification");
         });
 
         this.socketClient.onLobbySystemMessage((message) => {
