@@ -46,14 +46,6 @@ const soundEffects = new SoundEffects();
 
 const mainMenu = new MainMenu(document.querySelector("#main-menu"));
 
-const mainMenuOpener = /** @type {HTMLButtonElement} */ (
-    document.querySelector(".open-main-menu")
-);
-
-if (!(mainMenuOpener instanceof HTMLButtonElement)) {
-    throw new Error("Main menu button not found");
-}
-
 const lobbyMenu = new LobbyMenu(document.querySelector("#create-lobby-menu"));
 
 const joinLobbyMenu = new JoinLobbyMenu(
@@ -109,7 +101,6 @@ function showScreen(screen) {
 function showMainMenu() {
     lobbyMenu.clearChatMessages();
     showScreen(mainMenu);
-    mainMenuOpener.hidden = true;
 }
 
 // Network <-> UI bindings
@@ -272,7 +263,6 @@ function endGameSession() {
 function startGameSession(durationInSeconds = 180, maxLives = 5) {
     showScreen(gameScreen);
     currentMaxLives = maxLives;
-    /** @type {HTMLButtonElement} */ (mainMenuOpener).hidden = false;
     gameScreen.gameHud.playersStats.setMaxLives(maxLives);
     gameScreen.gameHud.timer.startCountdown(
         durationInSeconds,
@@ -370,8 +360,6 @@ mainMenu.onJoinLobby(() => {
 
     showScreen(joinLobbyMenu);
 });
-
-mainMenuOpener.addEventListener("click", showMainMenu);
 
 mainMenu.onStats(() => {
     console.log("Stats opened");
