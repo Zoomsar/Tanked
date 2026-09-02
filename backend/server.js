@@ -540,7 +540,7 @@ io.on("connection", (socket) => {
                 name: `${hostName}'s Lobby`,
                 hostId: socket.id,
                 host: hostName,
-                mode: "teams",
+                mode: "ffa",
                 map: mapSelection,
                 activeMapId,
                 powerUp: createPowerUp(activeMapId),
