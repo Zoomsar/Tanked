@@ -61,10 +61,10 @@ export class StatisticsModal {
     }
 
     /**
-     * @param {Array<[string, number]>} statistics
+     * @param {{key: string, value: number}[]} statistics
      */
     updateStatistics(statistics) {
-        statistics.forEach(([key, value]) => {
+        statistics.forEach(({ key, value }) => {
             const field = this.statisticsFields.find(
                 (field) => field.key === key,
             );
