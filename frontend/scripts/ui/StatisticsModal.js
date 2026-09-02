@@ -73,6 +73,10 @@ export class StatisticsModal {
                 field.value = value;
             }
         });
+
+        if (this.element.open) {
+            this.renderStatistics();
+        }
     }
 
     onReset(callback) {
