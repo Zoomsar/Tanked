@@ -406,6 +406,13 @@ pauseMenuModal.onOpenSettings(() => {
     settingsModal.show();
 });
 
+// ===== Settings modal events =====
+
+statisticsModal.onReset(() => {
+    socketClient.resetStatistics();
+    console.log("Reset statistics");
+});
+
 // ===== App start =====
 
 const mockStatistics = [

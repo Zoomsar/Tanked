@@ -74,4 +74,8 @@ export class StatisticsModal {
             }
         });
     }
+
+    onReset(callback) {
+        this.resetButton.addEventListener("click", callback);
+    }
 }
