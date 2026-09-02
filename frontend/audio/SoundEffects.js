@@ -2,8 +2,9 @@ import { LoopingSound } from "./LoopingSound.js";
 
 export class SoundEffects {
     constructor() {
-        /** @type {Record<string, {audio: HTMLAudioElement, volume: number}>} */
         this.masterVolume = 0.8;
+
+        /** @type {Record<string, {audio: HTMLAudioElement, volume: number}>} */
         this.sounds = {
             "button-click": {
                 audio: new Audio("/assets/audio/button-click.ogg"),
