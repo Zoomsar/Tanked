@@ -220,7 +220,9 @@ function handleGameEnded(result) {
     gameScreen.gameHud.timer.stopCountdown();
     endGameSession();
 
-    if (!result.isDraw) {
+    if (result.isDraw) {
+        soundEffects.play("game-draw");
+    } else {
         const currentPlayerId = socketClient.getId();
         const isWinner = result.winnerIds
             ? result.winnerIds.includes(currentPlayerId)
@@ -298,6 +300,7 @@ const lobbyMenuController = new LobbyMenuController(
     (gameTime, maxLives) => {
         startGameSession(gameTime, maxLives);
     },
+    soundEffects,
 );
 
 const joinLobbyController = new JoinLobbyController(
@@ -333,9 +336,9 @@ document.addEventListener("click", (event) => {
         return;
     }
 
-    const button = event.target.closest("#main-menu button");
+    const button = event.target.closest("button");
 
-    if (button) {
+    if (button && button.dataset.sfx !== "none") {
         soundEffects.play("button-click");
     }
 });

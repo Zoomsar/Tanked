@@ -46,6 +46,14 @@ export class SoundEffects {
                 audio: new Audio("/assets/audio/game-loss.mp3"),
                 volume: 0.15,
             },
+            "game-draw": {
+                audio: new Audio("/assets/audio/game-draw.mp3"),
+                volume: 0.15,
+            },
+            "message-notification": {
+                audio: new Audio("/assets/audio/message-notification.mp3"),
+                volume: 0.1,
+            },
         };
 
         /** @type {Record<string, LoopingSound>} */
