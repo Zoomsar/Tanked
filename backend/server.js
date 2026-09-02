@@ -267,8 +267,15 @@ function endGame(lobby, reason) {
         winningTeam = winningTeams[0];
         winner = lobbyPlayers.find((player) => player.team === winningTeam);
     } else {
-        winner =
-            lobbyPlayers.find((player) => player.lives > 0) ?? lobbyPlayers[0];
+        const highestLives = Math.max(
+            ...lobbyPlayers.map((player) => player.lives ?? 0),
+        );
+        const leadingPlayers = lobbyPlayers.filter(
+            (player) => (player.lives ?? 0) === highestLives,
+        );
+
+        isDraw = reason === "timeout" && leadingPlayers.length > 1;
+        winner = isDraw ? null : (leadingPlayers[0] ?? null);
     }
 
     if (!winner && !isDraw) return;
