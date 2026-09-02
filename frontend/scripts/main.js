@@ -345,9 +345,9 @@ document.addEventListener("click", (event) => {
         return;
     }
 
-    const button = event.target.closest("#main-menu button");
+    const button = event.target.closest("button");
 
-    if (button) {
+    if (button && button.dataset.sfx !== "none") {
         soundEffects.play("button-click");
     }
 });
