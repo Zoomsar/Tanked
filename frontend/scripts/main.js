@@ -18,6 +18,7 @@ import { loadHtml } from "../html/loadHtml.js";
 import { SettingsModal } from "./ui/SettingsModal.js";
 import { setupSettings } from "./ui/settings/setupSettings.js";
 import { SoundEffects } from "../audio/SoundEffects.js";
+import { StatisticsModal } from "./ui/StatisticsModal.js";
 
 // ===== APP initialization =====
 
@@ -36,6 +37,7 @@ const parts = await Promise.all([
     loadHtml("/html/pause-menu.html"),
     loadHtml("/html/chat-box.html"),
     loadHtml("/html/settings-modal.html"),
+    loadHtml("/html/statistics-modal.html"),
 ]);
 
 app.innerHTML = parts.join("");
@@ -61,7 +63,9 @@ if (!(chatToggle instanceof HTMLButtonElement)) {
 
 const authModal = new AuthModal(document.querySelector("#auth-modal"));
 
-const authButton = document.querySelector(`[data-action="show-auth-modal"]`);
+const authButton = /** @type {HTMLButtonElement} */ (
+    document.querySelector(`[data-action="show-auth-modal"]`)
+);
 
 if (!(authButton instanceof HTMLButtonElement)) {
     throw new Error("Auth button not found");
@@ -87,6 +91,10 @@ if (!(fpsCounter instanceof HTMLOutputElement)) {
 
 const settingsModal = new SettingsModal(
     document.querySelector("#settings-modal"),
+);
+
+const statisticsModal = new StatisticsModal(
+    document.querySelector("#statistic-modal"),
 );
 
 const screens = [mainMenu, joinLobbyMenu, lobbyMenu, gameScreen];
@@ -364,7 +372,7 @@ mainMenu.onJoinLobby(() => {
 });
 
 mainMenu.onStats(() => {
-    console.log("Stats opened");
+    statisticsModal.show();
 });
 
 mainMenu.onSettings(() => {
