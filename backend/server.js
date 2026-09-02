@@ -44,6 +44,7 @@ const hostedLobbyBySocket = new Map();
 const lobbyBySocket = new Map();
 const LOBBY_PLAYER_COLORS = ["#2ecc5f", "#3498db", "#e74c3c", "#f1c40f"];
 const POWERUP_SIZE = 40;
+const PRE_GAME_COUNTDOWN_MS = 5000;
 
 const POWER_UP_TYPES = [
     "TANK_SPEED_BOOST",
@@ -195,6 +196,16 @@ function leaveLobby(socketId) {
     }
 
     if (lobby.players.length === 0) {
+        if (lobby.gameStartTimer) {
+            clearTimeout(lobby.gameStartTimer);
+            lobby.gameStartTimer = null;
+        }
+
+        if (lobby.gameEndTimer) {
+            clearTimeout(lobby.gameEndTimer);
+            lobby.gameEndTimer = null;
+        }
+
         lobbies.delete(code);
         broadcastLobbies();
         return;
@@ -242,6 +253,11 @@ function endGame(lobby, reason) {
     if (isTeamGame && !lobby.teamLives) return;
 
     lobby.isGameActive = false;
+
+    if (lobby.gameStartTimer) {
+        clearTimeout(lobby.gameStartTimer);
+        lobby.gameStartTimer = null;
+    }
 
     if (lobby.gameEndTimer) {
         clearTimeout(lobby.gameEndTimer);
@@ -450,10 +466,10 @@ io.on("connection", (socket) => {
 
     socket.on("shoot-player", () => {
         const player = players.get(socket.id);
-        if (!player || !player.isAlive) return;
-
         const lobbyCode = lobbyBySocket.get(socket.id);
-        if (!lobbyCode) return;
+        const lobby = lobbies.get(lobbyCode);
+
+        if (!player || !player.isAlive || !lobby?.isGameActive) return;
 
         const now = Date.now();
         if (player.spawnProtectedUntil && now < player.spawnProtectedUntil)
@@ -548,6 +564,7 @@ io.on("connection", (socket) => {
                 gameTime: 180,
                 lives: 5,
                 isGameActive: false,
+                gameStartTimer: null,
                 gameEndTimer: null,
                 players: [
                     {
@@ -694,7 +711,7 @@ io.on("connection", (socket) => {
         if (lobby.mode === "teams" && lobby.players.length !== 4) return;
 
         const initialLives = lobby.lives ?? GAME_CONSTANTS.PLAYERS.MAX_LIVES;
-        lobby.isGameActive = true;
+        lobby.isGameActive = false;
 
         if (lobby.mode === "teams") {
             lobby.teamLives = {
@@ -737,27 +754,38 @@ io.on("connection", (socket) => {
             }
         }
 
-        if (lobby.gameEndTimer) {
-            clearTimeout(lobby.gameEndTimer);
+        if (lobby.gameStartTimer) {
+            clearTimeout(lobby.gameStartTimer);
+            lobby.gameStartTimer = null;
         }
 
-        lobby.gameEndTimer = setTimeout(
-            () => {
-                endGame(lobby, "timeout");
-            },
-            (lobby.gameTime ?? 180) * 1000,
-        );
+        if (lobby.gameEndTimer) {
+            clearTimeout(lobby.gameEndTimer);
+            lobby.gameEndTimer = null;
+        }
+
+        io.to(code).emit("game-started", {
+            gameTime: lobby.gameTime ?? 180,
+            lives: initialLives,
+        });
+
+        lobby.gameStartTimer = setTimeout(() => {
+            lobby.gameStartTimer = null;
+            lobby.isGameActive = true;
+
+            lobby.gameEndTimer = setTimeout(
+                () => {
+                    endGame(lobby, "timeout");
+                },
+                (lobby.gameTime ?? 180) * 1000,
+            );
+        }, PRE_GAME_COUNTDOWN_MS);
 
         lobby.powerUp = createPowerUp(lobby.activeMapId);
         placePowerUp(lobby.powerUp);
 
         broadcastPlayers();
         broadcastPowerUp(lobby);
-
-        io.to(code).emit("game-started", {
-            gameTime: lobby.gameTime ?? 180,
-            lives: initialLives,
-        });
     });
 
     socket.on("disconnect", () => {
