@@ -87,6 +87,12 @@ if (!(gameScreenElement instanceof HTMLElement)) {
 
 const gameScreen = new GameScreen(gameScreenElement);
 
+const fpsCounter = document.querySelector(".fps-counter");
+
+if (!(fpsCounter instanceof HTMLOutputElement)) {
+    throw new Error("FPS counter not found");
+}
+
 const settingsModal = new SettingsModal(
     document.querySelector("#settings-modal"),
 );
@@ -405,9 +411,35 @@ pauseMenuModal.enableEscapeToggle();
 chatBox.hide();
 showScreen(mainMenu);
 chatToggle.hidden = false;
-setupSettings(settingsModal, soundEffects);
+setupSettings(settingsModal, soundEffects, fpsCounter);
 
 const game = new GameLoop();
+
+let framesSinceLastFpsUpdate = 0;
+let lastFpsUpdateAt = performance.now();
+
+game.add({
+    update() {
+        framesSinceLastFpsUpdate += 1;
+
+        const now = performance.now();
+        const elapsedMilliseconds = now - lastFpsUpdateAt;
+
+        if (elapsedMilliseconds < 1000) {
+            return;
+        }
+
+        const fps = Math.round(
+            (framesSinceLastFpsUpdate * 1000) / elapsedMilliseconds,
+        );
+
+        fpsCounter.value = `${fps} FPS`;
+        fpsCounter.textContent = `${fps} FPS`;
+
+        framesSinceLastFpsUpdate = 0;
+        lastFpsUpdateAt = now;
+    },
+});
 
 game.add(tankController);
 game.start();
