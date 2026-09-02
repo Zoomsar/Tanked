@@ -231,7 +231,9 @@ function handleGameEnded(result) {
     gameScreen.gameHud.timer.stopCountdown();
     endGameSession();
 
-    if (!result.isDraw) {
+    if (result.isDraw) {
+        soundEffects.play("game-draw");
+    } else {
         const currentPlayerId = socketClient.getId();
         const isWinner = result.winnerIds
             ? result.winnerIds.includes(currentPlayerId)
