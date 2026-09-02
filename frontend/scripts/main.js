@@ -441,7 +441,7 @@ pauseMenuModal.enableEscapeToggle();
 chatBox.hide();
 showScreen(mainMenu);
 chatToggle.hidden = false;
-setupSettings(settingsModal);
+setupSettings(settingsModal, soundEffects);
 
 const game = new GameLoop();
 

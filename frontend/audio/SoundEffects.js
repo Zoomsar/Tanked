@@ -3,6 +3,7 @@ import { LoopingSound } from "./LoopingSound.js";
 export class SoundEffects {
     constructor() {
         /** @type {Record<string, {audio: HTMLAudioElement, volume: number}>} */
+        this.masterVolume = 0.8;
         this.sounds = {
             "button-click": {
                 audio: new Audio("/assets/audio/button-click.ogg"),
@@ -55,6 +56,14 @@ export class SoundEffects {
         };
     }
 
+    setMasterVolume(volume) {
+        this.masterVolume = Math.max(0, Math.min(1, volume));
+
+        for (const loopingSound of Object.values(this.loopingSounds)) {
+            loopingSound.setMasterVolume(this.masterVolume);
+        }
+    }
+
     /**
      * @param {string} soundName
      */
@@ -75,7 +84,7 @@ export class SoundEffects {
         }
 
         sound.audio.currentTime = 0;
-        sound.audio.volume = sound.volume;
+        sound.audio.volume = sound.volume * this.masterVolume;
         void sound.audio.play().catch((error) => {
             console.warn("Could not play sound", error);
         });
@@ -85,6 +94,7 @@ export class SoundEffects {
      * @param {string} soundName
      * @param {number} [fadeSeconds]
      */
+
     stop(soundName, fadeSeconds = 0.3) {
         const loopingSound = this.loopingSounds[soundName];
 

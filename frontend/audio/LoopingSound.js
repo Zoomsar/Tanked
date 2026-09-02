@@ -18,6 +18,7 @@ export class LoopingSound {
         this.outputGain = null;
 
         this.isPlaying = false;
+        this.masterVolume = 1;
     }
 
     async loadBuffer() {
@@ -38,6 +39,11 @@ export class LoopingSound {
         return this.bufferPromise;
     }
 
+    setMasterVolume(masterVolume) {
+        this.masterVolume = Math.max(0, Math.min(1, masterVolume));
+        this.applyGain(this.volume * this.masterVolume, 0.015);
+    }
+
     async play() {
         if (this.isPlaying) {
             return true;
@@ -50,7 +56,7 @@ export class LoopingSound {
             await this.audioContext.resume();
 
             if (this.activeSource && this.outputGain) {
-                this.applyGain(this.volume, 0.015);
+                this.applyGain(this.volume * this.masterVolume, 0.015);
                 return true;
             }
 
@@ -76,7 +82,11 @@ export class LoopingSound {
             gain.connect(this.audioContext.destination);
 
             gain.gain.setValueAtTime(0, startTime);
-            gain.gain.setTargetAtTime(this.volume, startTime, 0.015);
+            gain.gain.setTargetAtTime(
+                this.volume * this.masterVolume,
+                startTime,
+                0.015,
+            );
 
             source.addEventListener("ended", () => {
                 source.disconnect();
