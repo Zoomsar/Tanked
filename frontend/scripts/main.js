@@ -96,6 +96,8 @@ function showScreen(screen) {
         screen.hide();
     });
     screen.show();
+
+    authButton.hidden = screen !== mainMenu;
 }
 
 function showMainMenu() {
