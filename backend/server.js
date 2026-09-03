@@ -312,7 +312,22 @@ async function endGame(lobby, reason) {
                 .map((player) => player.id)
           : [winner.id];
 
-    await recordMatchStatistics(lobbyPlayers, winnerIds, isDraw);
+    try {
+        await recordMatchStatistics(lobbyPlayers, winnerIds, isDraw);
+    } catch (error) {
+        console.error("Unable to record match statistics:", error);
+    }
+
+    for (const player of lobbyPlayers) {
+        const playerSocket = io.sockets.sockets.get(player.id);
+
+        if (!playerSocket) {
+            continue;
+        }
+
+        const statistics = await getPlayerStatistics(player.userId);
+        playerSocket.emit("statistics-updated", statistics);
+    }
 
     io.to(lobby.code).emit("game-ended", {
         winnerId: winner?.id ?? null,
