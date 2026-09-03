@@ -503,7 +503,7 @@ io.use(async (socket, next) => {
             return next(new Error("User not found"));
         }
 
-        socket.user = result.rows[0];
+        socket.data.user = result.rows[0];
         next();
     } catch (error) {
         next(new Error("Not authenticated"));
@@ -537,8 +537,8 @@ io.on("connection", (socket) => {
 
     players.set(socket.id, {
         id: socket.id,
-        userId: socket.user.id,
-        username: socket.user.username,
+        userId: socket.data.user.id,
+        username: socket.data.user.username,
         slot,
         spawnX: spawn.x,
         spawnY: spawn.y,
@@ -557,7 +557,7 @@ io.on("connection", (socket) => {
         spamRocketsUntil: null,
     });
 
-    getPlayerStatistics(socket.user.id)
+    getPlayerStatistics(socket.data.user.id)
         .then((statistics) => {
             socket.emit("statistics-updated", statistics);
         })
