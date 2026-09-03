@@ -279,7 +279,7 @@ function endGameSession() {
     soundEffects.stop("move", 0.15);
 }
 
-function startGameSession(durationInSeconds = 180, maxLives = 5) {
+function startGameSession(durationInSeconds = 180, maxLives = 5, gameEndsAt) {
     showScreen(gameScreen);
     currentMaxLives = maxLives;
     gameScreen.gameHud.playersStats.setMaxLives(maxLives);
@@ -299,6 +299,7 @@ function startGameSession(durationInSeconds = 180, maxLives = 5) {
         () => {
             soundEffects.play("countdown-tick");
         },
+        gameEndsAt,
     );
 }
 
@@ -306,8 +307,8 @@ const lobbyMenuController = new LobbyMenuController(
     lobbyMenu,
     socketClient,
     () => showScreen(mainMenu),
-    (gameTime, maxLives) => {
-        startGameSession(gameTime, maxLives);
+    (gameTime, maxLives, gameEndsAt) => {
+        startGameSession(gameTime, maxLives, gameEndsAt);
     },
     soundEffects,
 );

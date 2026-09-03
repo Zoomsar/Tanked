@@ -912,21 +912,27 @@ io.on("connection", (socket) => {
             lobby.gameEndTimer = null;
         }
 
+        const gameTime = lobby.gameTime ?? 180;
+        const gameStartsAt = Date.now() + PRE_GAME_COUNTDOWN_MS;
+        const gameEndsAt = gameStartsAt + gameTime * 1000;
+
+        lobby.gameStartsAt = gameStartsAt;
+        lobby.gameEndsAt = gameEndsAt;
+
         io.to(code).emit("game-started", {
-            gameTime: lobby.gameTime ?? 180,
+            gameTime,
             lives: initialLives,
+            gameStartsAt,
+            gameEndsAt,
         });
 
         lobby.gameStartTimer = setTimeout(() => {
             lobby.gameStartTimer = null;
             lobby.isGameActive = true;
 
-            lobby.gameEndTimer = setTimeout(
-                () => {
-                    endGame(lobby, "timeout");
-                },
-                (lobby.gameTime ?? 180) * 1000,
-            );
+            lobby.gameEndTimer = setTimeout(() => {
+                endGame(lobby, "timeout");
+            }, gameTime * 1000);
         }, PRE_GAME_COUNTDOWN_MS);
 
         lobby.powerUp = createPowerUp(lobby.activeMapId);
