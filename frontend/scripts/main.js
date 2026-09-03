@@ -18,6 +18,7 @@ import { loadHtml } from "../html/loadHtml.js";
 import { SettingsModal } from "./ui/SettingsModal.js";
 import { setupSettings } from "./ui/settings/setupSettings.js";
 import { SoundEffects } from "../audio/SoundEffects.js";
+import { StatisticsModal } from "./ui/StatisticsModal.js";
 
 // ===== APP initialization =====
 
@@ -36,6 +37,7 @@ const parts = await Promise.all([
     loadHtml("/html/pause-menu.html"),
     loadHtml("/html/chat-box.html"),
     loadHtml("/html/settings-modal.html"),
+    loadHtml("/html/statistics-modal.html"),
 ]);
 
 app.innerHTML = parts.join("");
@@ -61,7 +63,9 @@ if (!(chatToggle instanceof HTMLButtonElement)) {
 
 const authModal = new AuthModal(document.querySelector("#auth-modal"));
 
-const authButton = document.querySelector(`[data-action="show-auth-modal"]`);
+const authButton = /** @type {HTMLButtonElement} */ (
+    document.querySelector(`[data-action="show-auth-modal"]`)
+);
 
 if (!(authButton instanceof HTMLButtonElement)) {
     throw new Error("Auth button not found");
@@ -87,6 +91,10 @@ if (!(fpsCounter instanceof HTMLOutputElement)) {
 
 const settingsModal = new SettingsModal(
     document.querySelector("#settings-modal"),
+);
+
+const statisticsModal = new StatisticsModal(
+    document.querySelector("#statistic-modal"),
 );
 
 const screens = [mainMenu, joinLobbyMenu, lobbyMenu, gameScreen];
@@ -229,6 +237,15 @@ function handleGameEnded(result) {
 
 socketClient.onGameEnded(handleGameEnded);
 
+socketClient.onStatisticsUpdated((statistics) => {
+    statisticsModal.updateStatistics(
+        Object.entries(statistics).map(([key, value]) => ({
+            key,
+            value,
+        })),
+    );
+});
+
 // ===== Controller initialization =====
 
 const inputHandler = new InputHandler();
@@ -262,7 +279,7 @@ function endGameSession() {
     soundEffects.stop("move", 0.15);
 }
 
-function startGameSession(durationInSeconds = 180, maxLives = 5) {
+function startGameSession(durationInSeconds = 180, maxLives = 5, gameEndsAt) {
     showScreen(gameScreen);
     currentMaxLives = maxLives;
     gameScreen.gameHud.playersStats.setMaxLives(maxLives);
@@ -282,6 +299,7 @@ function startGameSession(durationInSeconds = 180, maxLives = 5) {
         () => {
             soundEffects.play("countdown-tick");
         },
+        gameEndsAt,
     );
 }
 
@@ -289,8 +307,8 @@ const lobbyMenuController = new LobbyMenuController(
     lobbyMenu,
     socketClient,
     () => showScreen(mainMenu),
-    (gameTime, maxLives) => {
-        startGameSession(gameTime, maxLives);
+    (gameTime, maxLives, gameEndsAt) => {
+        startGameSession(gameTime, maxLives, gameEndsAt);
     },
     soundEffects,
 );
@@ -364,7 +382,7 @@ mainMenu.onJoinLobby(() => {
 });
 
 mainMenu.onStats(() => {
-    console.log("Stats opened");
+    statisticsModal.show();
 });
 
 mainMenu.onSettings(() => {

@@ -20,12 +20,14 @@ export class Timer {
      * @param {() => void} [onStart]
      * @param {() => void} [onCountdownComplete]
      * @param {(seconds: number) => void} [onCountdownTick]
+     * @param {number} [gameEndsAt]
      */
     startCountdown(
         totalSeconds = 180,
         onStart,
         onCountdownComplete,
         onCountdownTick,
+        gameEndsAt,
     ) {
         this.stopCountdown();
         onStart?.(); // Disable inputs
@@ -55,19 +57,30 @@ export class Timer {
                     this.overlayElement.hidden = true;
                 }
                 onCountdownComplete?.(); // Enable inputs
-                this.runGameTimer(totalSeconds);
+                this.runGameTimerUntil(
+                    gameEndsAt ?? Date.now() + totalSeconds * 1000,
+                );
             }
         }, 1000);
     }
 
-    runGameTimer(totalSeconds) {
-        this.secondsRemaining = totalSeconds;
-        this.updateDisplay();
+    runGameTimerUntil(gameEndsAt) {
+        this.stopCountdown();
 
-        this.intervalId = setInterval(() => {
-            this.secondsRemaining--;
+        const updateTimer = () => {
+            const millisecondsRemaining = Math.max(0, gameEndsAt - Date.now());
+            const secondsRemaining = Math.ceil(millisecondsRemaining / 1000);
+
+            this.secondsRemaining = secondsRemaining;
             this.updateDisplay();
-        }, 1000);
+
+            if (millisecondsRemaining <= 0) {
+                this.stopCountdown();
+            }
+        };
+
+        updateTimer();
+        this.intervalId = setInterval(updateTimer, 250);
     }
 
     stopCountdown() {

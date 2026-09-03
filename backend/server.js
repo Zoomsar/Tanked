@@ -22,6 +22,8 @@ import {
     tankCollectsPowerUp,
     wallOverlap,
 } from "../shared/game/collision.js";
+import jwt from "jsonwebtoken";
+import pool from "./config/db.js";
 
 const app = express();
 const server = http.createServer(app);
@@ -245,14 +247,20 @@ function leaveLobby(socketId) {
     broadcastLobbies();
 }
 
-function endGame(lobby, reason) {
-    if (!lobby?.isGameActive) return;
+function getPlayerResult(player, winnerIds, isDraw) {
+    if (isDraw) return "draw";
+    return winnerIds.includes(player.id) ? "win" : "loss";
+}
+
+async function endGame(lobby, reason) {
+    if (!lobby?.isGameActive || lobby.statisticsRecorded) return;
+
+    lobby.statisticsRecorded = true;
+    lobby.isGameActive = false;
 
     const isTeamGame = lobby.mode === "teams";
 
     if (isTeamGame && !lobby.teamLives) return;
-
-    lobby.isGameActive = false;
 
     if (lobby.gameStartTimer) {
         clearTimeout(lobby.gameStartTimer);
@@ -321,6 +329,23 @@ function endGame(lobby, reason) {
         deaths: isDraw ? null : (winner.deaths ?? 0),
     });
 
+    try {
+        await recordMatchStatistics(lobbyPlayers, winnerIds, isDraw);
+
+        for (const player of lobbyPlayers) {
+            const playerSocket = io.sockets.sockets.get(player.id);
+
+            if (!playerSocket) {
+                continue;
+            }
+
+            const statistics = await getPlayerStatistics(player.userId);
+            playerSocket.emit("statistics-updated", statistics);
+        }
+    } catch (error) {
+        console.error("Unable to record or send match statistics:", error);
+    }
+
     broadcastPlayers();
 
     for (const lobbyPlayer of lobby.players) {
@@ -374,7 +399,117 @@ function placePowerUp(powerUp) {
     }
 }
 
+async function getPlayerStatistics(userId) {
+    const result = await pool.query(
+        `INSERT INTO player_statistics (user_id)
+         VALUES ($1)
+         ON CONFLICT (user_id) DO NOTHING
+         RETURNING user_id`,
+        [userId],
+    );
+
+    const statistics = await pool.query(
+        `SELECT
+            total_kills AS "totalKills",
+            total_deaths AS "totalDeaths",
+            total_played AS "totalPlayed",
+            total_wins AS "totalWins",
+            total_draws AS "totalDraws",
+            total_losses AS "totalLosses"
+         FROM player_statistics
+         WHERE user_id = $1`,
+        [userId],
+    );
+
+    return statistics.rows[0];
+}
+
+async function recordMatchStatistics(lobbyPlayers, winnerIds, isDraw) {
+    const client = await pool.connect();
+
+    try {
+        await client.query("BEGIN");
+
+        for (const player of lobbyPlayers) {
+            if (!player.userId) continue;
+
+            const result = getPlayerResult(player, winnerIds, isDraw);
+
+            await client.query(
+                `INSERT INTO player_statistics (
+                    user_id,
+                    total_kills,
+                    total_deaths,
+                    total_played,
+                    total_wins,
+                    total_draws,
+                    total_losses
+                )
+                VALUES ($1, $2, $3, 1, $4, $5, $6)
+                ON CONFLICT (user_id)
+                DO UPDATE SET
+                    total_kills = player_statistics.total_kills + EXCLUDED.total_kills,
+                    total_deaths = player_statistics.total_deaths + EXCLUDED.total_deaths,
+                    total_played = player_statistics.total_played + 1,
+                    total_wins = player_statistics.total_wins + EXCLUDED.total_wins,
+                    total_draws = player_statistics.total_draws + EXCLUDED.total_draws,
+                    total_losses = player_statistics.total_losses + EXCLUDED.total_losses`,
+                [
+                    player.userId,
+                    player.kills ?? 0,
+                    player.deaths ?? 0,
+                    result === "win" ? 1 : 0,
+                    result === "draw" ? 1 : 0,
+                    result === "loss" ? 1 : 0,
+                ],
+            );
+        }
+
+        await client.query("COMMIT");
+    } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+    } finally {
+        client.release();
+    }
+}
+
 // Socket
+io.use(async (socket, next) => {
+    try {
+        const cookieHeader = socket.handshake.headers.cookie ?? "";
+        const tokenCookie = cookieHeader
+            .split(";")
+            .map((cookie) => cookie.trim())
+            .find((cookie) => cookie.startsWith("token="));
+
+        if (!tokenCookie) {
+            return next(new Error("Not authenticated"));
+        }
+
+        const token = decodeURIComponent(tokenCookie.slice("token=".length));
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+        if (typeof decoded === "string" || !decoded.id) {
+            return next(new Error("Not authenticated"));
+        }
+
+        const result = await pool.query(
+            "SELECT id, username, email FROM users WHERE id = $1",
+            [decoded.id],
+        );
+
+        if (result.rows.length === 0) {
+            return next(new Error("User not found"));
+        }
+
+        socket.data.user = result.rows[0];
+        next();
+    } catch (error) {
+        next(new Error("Not authenticated"));
+    }
+});
+
 io.on("connection", (socket) => {
     function generateLobbyCode(length = 6) {
         const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
@@ -402,6 +537,8 @@ io.on("connection", (socket) => {
 
     players.set(socket.id, {
         id: socket.id,
+        userId: socket.data.user.id,
+        username: socket.data.user.username,
         slot,
         spawnX: spawn.x,
         spawnY: spawn.y,
@@ -419,6 +556,14 @@ io.on("connection", (socket) => {
         invincibilityUntil: null,
         spamRocketsUntil: null,
     });
+
+    getPlayerStatistics(socket.data.user.id)
+        .then((statistics) => {
+            socket.emit("statistics-updated", statistics);
+        })
+        .catch((error) => {
+            console.error("Unable to load player statistics:", error);
+        });
 
     broadcastConnectedCount();
     broadcastPlayers();
@@ -745,6 +890,8 @@ io.on("connection", (socket) => {
                 player.isAlive = true;
                 player.respawnAt = null;
                 player.spawnProtectedUntil = null;
+                player.x = player.spawnX;
+                player.y = player.spawnY;
                 player.direction = { x: 0, y: 0 };
                 player.bodyAngle = 0;
                 player.turretAngleRad = -Math.PI / 2;
@@ -767,21 +914,27 @@ io.on("connection", (socket) => {
             lobby.gameEndTimer = null;
         }
 
+        const gameTime = lobby.gameTime ?? 180;
+        const gameStartsAt = Date.now() + PRE_GAME_COUNTDOWN_MS;
+        const gameEndsAt = gameStartsAt + gameTime * 1000;
+
+        lobby.gameStartsAt = gameStartsAt;
+        lobby.gameEndsAt = gameEndsAt;
+
         io.to(code).emit("game-started", {
-            gameTime: lobby.gameTime ?? 180,
+            gameTime,
             lives: initialLives,
+            gameStartsAt,
+            gameEndsAt,
         });
 
         lobby.gameStartTimer = setTimeout(() => {
             lobby.gameStartTimer = null;
             lobby.isGameActive = true;
 
-            lobby.gameEndTimer = setTimeout(
-                () => {
-                    endGame(lobby, "timeout");
-                },
-                (lobby.gameTime ?? 180) * 1000,
-            );
+            lobby.gameEndTimer = setTimeout(() => {
+                endGame(lobby, "timeout");
+            }, gameTime * 1000);
         }, PRE_GAME_COUNTDOWN_MS);
 
         lobby.powerUp = createPowerUp(lobby.activeMapId);
