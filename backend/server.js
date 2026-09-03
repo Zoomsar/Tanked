@@ -853,6 +853,10 @@ io.on("connection", (socket) => {
 
         leaveLobby(socket.id);
     });
+
+    socket.on("latency-ping", (acknowledge) => {
+        acknowledge();
+    });
 });
 
 // Server tick

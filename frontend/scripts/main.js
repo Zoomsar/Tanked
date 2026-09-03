@@ -89,6 +89,14 @@ if (!(fpsCounter instanceof HTMLOutputElement)) {
     throw new Error("FPS counter not found");
 }
 
+const pingCounter = /** @type {HTMLOutputElement | null} */ (
+    document.querySelector(".ping-counter")
+);
+
+if (pingCounter === null) {
+    throw new Error("Ping counter not found");
+}
+
 const settingsModal = new SettingsModal(
     document.querySelector("#settings-modal"),
 );
@@ -422,7 +430,7 @@ pauseMenuModal.enableEscapeToggle();
 chatBox.hide();
 showScreen(mainMenu);
 chatToggle.hidden = false;
-setupSettings(settingsModal, soundEffects, fpsCounter);
+setupSettings(settingsModal, soundEffects, fpsCounter, pingCounter);
 
 const game = new GameLoop();
 
@@ -451,6 +459,17 @@ game.add({
         lastFpsUpdateAt = now;
     },
 });
+
+async function updatePingCounter() {
+    const ping = await socketClient.getPing();
+
+    const text = ping === null ? "Ping: -- ms" : `Ping: ${ping} ms`;
+    pingCounter.value = text;
+    pingCounter.textContent = text;
+}
+
+window.setInterval(updatePingCounter, 1000);
+updatePingCounter();
 
 game.add(tankController);
 game.start();

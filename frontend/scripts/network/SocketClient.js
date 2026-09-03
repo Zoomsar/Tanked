@@ -136,4 +136,14 @@ export class SocketClient {
     onStatisticsUpdated(callback) {
         this.socket.on("statistics-updated", callback);
     }
+
+    getPing() {
+        return new Promise((resolve) => {
+            const sentAt = performance.now();
+
+            this.socket.timeout(2000).emit("latency-ping", (error) => {
+                resolve(error ? null : Math.round(performance.now() - sentAt));
+            });
+        });
+    }
 }

@@ -2,7 +2,12 @@ import { SettingToggle } from "./SettingToggle.js";
 import { SettingSlider } from "./SettingSlider.js";
 import { SettingSelect } from "./SettingSelect.js";
 
-export function setupSettings(settingsModal, soundEffects, fpsCounter) {
+export function setupSettings(
+    settingsModal,
+    soundEffects,
+    fpsCounter,
+    pingCounter,
+) {
     settingsModal.addSetting(
         new SettingToggle("Show FPS", {
             firstValue: false,
@@ -10,6 +15,7 @@ export function setupSettings(settingsModal, soundEffects, fpsCounter) {
             defaultValue: false,
             onChange: (shouldShowFps) => {
                 fpsCounter.hidden = !shouldShowFps;
+                pingCounter.hidden = !shouldShowFps;
             },
         }),
     );

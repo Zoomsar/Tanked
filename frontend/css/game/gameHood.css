@@ -319,7 +319,8 @@
 
 /* ===== FPS counter ===== */
 
-.fps-counter {
+.fps-counter,
+.ping-counter {
     position: fixed;
     left: var(--spacing-md);
     bottom: var(--spacing-md);
@@ -336,6 +337,14 @@
     font-size: 12px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
+}
+
+.fps-counter {
+    bottom: calc(var(--spacing-md) + 28px);
+}
+
+.ping-counter {
+    bottom: var(--spacing-md);
 }
 
 /* ===== Bottom HUD ===== */
