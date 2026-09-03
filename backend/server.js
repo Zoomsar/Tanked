@@ -312,23 +312,6 @@ async function endGame(lobby, reason) {
                 .map((player) => player.id)
           : [winner.id];
 
-    try {
-        await recordMatchStatistics(lobbyPlayers, winnerIds, isDraw);
-    } catch (error) {
-        console.error("Unable to record match statistics:", error);
-    }
-
-    for (const player of lobbyPlayers) {
-        const playerSocket = io.sockets.sockets.get(player.id);
-
-        if (!playerSocket) {
-            continue;
-        }
-
-        const statistics = await getPlayerStatistics(player.userId);
-        playerSocket.emit("statistics-updated", statistics);
-    }
-
     io.to(lobby.code).emit("game-ended", {
         winnerId: winner?.id ?? null,
         winnerIds,
@@ -345,6 +328,23 @@ async function endGame(lobby, reason) {
         kills: isDraw ? null : (winner.kills ?? 0),
         deaths: isDraw ? null : (winner.deaths ?? 0),
     });
+
+    try {
+        await recordMatchStatistics(lobbyPlayers, winnerIds, isDraw);
+
+        for (const player of lobbyPlayers) {
+            const playerSocket = io.sockets.sockets.get(player.id);
+
+            if (!playerSocket) {
+                continue;
+            }
+
+            const statistics = await getPlayerStatistics(player.userId);
+            playerSocket.emit("statistics-updated", statistics);
+        }
+    } catch (error) {
+        console.error("Unable to record or send match statistics:", error);
+    }
 
     broadcastPlayers();
 
