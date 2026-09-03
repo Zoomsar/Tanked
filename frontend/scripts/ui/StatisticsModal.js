@@ -9,13 +9,9 @@ export class StatisticsModal {
         this.closeButton = element.querySelector(
             `[data-action="close-statistic"]`,
         );
-        this.resetButton = element.querySelector(
-            `[data-action="reset-statistic"]`,
-        );
 
         if (
             !(this.closeButton instanceof HTMLButtonElement) ||
-            !(this.resetButton instanceof HTMLButtonElement) ||
             !(this.content instanceof HTMLDivElement)
         ) {
             throw new Error("Statistics modal elements not found");
@@ -77,9 +73,5 @@ export class StatisticsModal {
         if (this.element.open) {
             this.renderStatistics();
         }
-    }
-
-    onReset(callback) {
-        this.resetButton.addEventListener("click", callback);
     }
 }

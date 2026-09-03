@@ -406,12 +406,7 @@ pauseMenuModal.onOpenSettings(() => {
     settingsModal.show();
 });
 
-// ===== Settings modal events =====
-
-statisticsModal.onReset(() => {
-    socketClient.resetStatistics();
-    console.log("Reset statistics");
-});
+// ===== Statistics modal events =====
 
 // ===== App start =====
 

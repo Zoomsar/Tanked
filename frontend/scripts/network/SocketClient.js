@@ -132,8 +132,4 @@ export class SocketClient {
     onTankMovementChanged(callback) {
         this.socket.on("tank-movement-changed", callback);
     }
-
-    resetStatistics() {
-        this.socket.emit("reset-statistics");
-    }
 }
