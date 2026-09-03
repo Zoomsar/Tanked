@@ -237,6 +237,15 @@ function handleGameEnded(result) {
 
 socketClient.onGameEnded(handleGameEnded);
 
+socketClient.onStatisticsUpdated((statistics) => {
+    statisticsModal.updateStatistics(
+        Object.entries(statistics).map(([key, value]) => ({
+            key,
+            value,
+        })),
+    );
+});
+
 // ===== Controller initialization =====
 
 const inputHandler = new InputHandler();
@@ -406,20 +415,7 @@ pauseMenuModal.onOpenSettings(() => {
     settingsModal.show();
 });
 
-// ===== Statistics modal events =====
-
 // ===== App start =====
-
-const mockStatistics = [
-    { key: "totalKills", value: 128 },
-    { key: "totalDeaths", value: 47 },
-    { key: "totalPlayed", value: 63 },
-    { key: "totalWins", value: 31 },
-    { key: "totalDraws", value: 8 },
-    { key: "totalLosses", value: 24 },
-];
-
-statisticsModal.updateStatistics(mockStatistics);
 
 pauseMenuModal.enableEscapeToggle();
 chatBox.hide();
