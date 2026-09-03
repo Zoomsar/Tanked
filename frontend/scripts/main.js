@@ -180,6 +180,10 @@ socketClient.onTankDestroyed(() => {
     soundEffects.play("tank-destruction");
 });
 
+socketClient.onCooldownStarted(({ playerId, cooldownMs }) => {
+    gameScreen.gameMap.startCooldown(playerId, cooldownMs);
+});
+
 /** @type {Set<string>} */
 const movingTankIds = new Set();
 let movementSoundStopTimeoutId = null;

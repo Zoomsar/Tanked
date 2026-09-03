@@ -191,6 +191,11 @@ export class GameMap {
         this.element.append(explosionView.applyAnimation(size));
     }
 
+    startCooldown(playerId, cooldownMs) {
+        const tankView = this.tanks.get(playerId);
+        tankView?.startCooldown(cooldownMs);
+    }
+
     renderBullets(bullets) {
         const scale = this.element.clientWidth / GAME_CONSTANTS.WORLD.WIDTH;
         const activeBulletIds = new Set();
