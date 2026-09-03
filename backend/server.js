@@ -223,11 +223,7 @@ function leaveLobby(socketId) {
             lobby.players
                 .map((lobbyPlayer) => players.get(lobbyPlayer.id))
                 .filter(
-                    (player) =>
-                        player &&
-                        (player.team
-                            ? lobby.teamLives?.[player.team] > 0
-                            : player.isAlive || player.lives > 0),
+                    (player) => player && (player.isAlive || player.lives > 0),
                 )
                 .map((player) => player.team ?? player.id),
         );
@@ -281,15 +277,20 @@ async function endGame(lobby, reason) {
     let winner = null;
 
     if (isTeamGame) {
-        const teamLives = lobby.teamLives;
-        const highestLives = Math.max(teamLives.red, teamLives.blue);
-        const winningTeams = ["red", "blue"].filter(
-            (team) => teamLives[team] === highestLives,
-        );
+        if (reason === "elimination") {
+            winner = lobbyPlayers.find((player) => player.isAlive);
+            winningTeam = winner?.team ?? null;
+        } else {
+            const teamLives = lobby.teamLives;
+            const highestLives = Math.max(teamLives.red, teamLives.blue);
+            const winningTeams = ["red", "blue"].filter(
+                (team) => teamLives[team] === highestLives,
+            );
 
-        isDraw = reason === "timeout" && winningTeams.length > 1;
-        winningTeam = winningTeams[0];
-        winner = lobbyPlayers.find((player) => player.team === winningTeam);
+            isDraw = winningTeams.length > 1;
+            winningTeam = winningTeams[0] ?? null;
+            winner = lobbyPlayers.find((player) => player.team === winningTeam);
+        }
     } else {
         const highestLives = Math.max(
             ...lobbyPlayers.map((player) => player.lives ?? 0),
@@ -1086,9 +1087,7 @@ setInterval(() => {
                             .filter(
                                 (player) =>
                                     player &&
-                                    (player.team
-                                        ? lobby.teamLives?.[player.team] > 0
-                                        : player.isAlive || player.lives > 0),
+                                    (player.isAlive || player.lives > 0),
                             )
                             .map((player) => player.team ?? player.id),
                     );
