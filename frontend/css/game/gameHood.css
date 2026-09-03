@@ -11,6 +11,12 @@
     padding: var(--spacing-lg);
 
     overflow: hidden;
+
+    user-select: none;
+}
+
+#game * {
+    user-select: none;
 }
 
 /* ===== Game result ===== */
