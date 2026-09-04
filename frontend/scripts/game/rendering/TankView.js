@@ -42,6 +42,9 @@ export class TankView {
             `${this.cooldownProgress}%`,
         );
         this.cooldownBar.hidden = this.cooldownProgress >= 100;
+        this.cooldownBar.addEventListener("animationend", () => {
+            this.cooldownBar.classList.remove("cooldown-bar-alert");
+        });
         this.cooldownAnimationId = null;
 
         this.explosion = document.createElement("div");
@@ -82,6 +85,8 @@ export class TankView {
         if (this.cooldownAnimationId !== null) {
             cancelAnimationFrame(this.cooldownAnimationId);
         }
+
+        this.cooldownBar.classList.remove("cooldown-bar-alert");
 
         const startedAt = performance.now();
 
