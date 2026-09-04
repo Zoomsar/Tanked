@@ -107,6 +107,18 @@ export class TankView {
         this.cooldownAnimationId = requestAnimationFrame(updateProgress);
     }
 
+    isCooldownActive() {
+        return this.cooldownAnimationId !== null;
+    }
+
+    flashCooldown() {
+        this.cooldownBar.classList.remove("cooldown-bar-alert");
+
+        void this.cooldownBar.offsetWidth;
+
+        this.cooldownBar.classList.add("cooldown-bar-alert");
+    }
+
     remove() {
         this.element.remove();
     }

@@ -35,6 +35,12 @@ export class GameMap {
             if (!(target instanceof Node)) return;
 
             if (!this.element.contains(target)) return;
+
+            const tankView = this.tanks.get(this.localPlayerId);
+
+            if (tankView?.isCooldownActive()) {
+                tankView.flashCooldown();
+            }
             this.socketClient?.shootPlayer();
         });
     }
