@@ -3,7 +3,6 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
-// fix type error
 const databasePort = process.env.DB_PORT
     ? Number(process.env.DB_PORT)
     : undefined;
