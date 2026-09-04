@@ -556,6 +556,10 @@ io.on("connection", (socket) => {
             lifespan: GAME_CONSTANTS.BULLET.LIFESPAN_SECONDS,
             ownerArmTime: GAME_CONSTANTS.BULLET.OWNER_ARM_TIME_SECONDS,
         });
+        io.to(lobbyCode).emit("cooldown-started", {
+            playerId: socket.id,
+            cooldownMs,
+        });
         io.to(lobbyCode).emit("shoot-sound");
     });
 

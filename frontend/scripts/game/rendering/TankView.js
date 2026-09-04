@@ -33,10 +33,24 @@ export class TankView {
             y: 0,
         };
 
+        this.cooldown = 0;
+        this.cooldownProgress = 100;
+        this.cooldownBar = document.createElement("div");
+        this.cooldownBar.classList.add("cooldown-bar");
+        this.cooldownBar.style.setProperty(
+            "--progress",
+            `${this.cooldownProgress}%`,
+        );
+        this.cooldownBar.hidden = this.cooldownProgress >= 100;
+        this.cooldownBar.addEventListener("animationend", () => {
+            this.cooldownBar.classList.remove("cooldown-bar-alert");
+        });
+        this.cooldownAnimationId = null;
+
         this.explosion = document.createElement("div");
         this.explosion.className = "tank-explosion";
 
-        this.element.append(this.visual, this.explosion);
+        this.element.append(this.visual, this.explosion, this.cooldownBar);
     }
 
     setPosition(x, y) {
@@ -65,6 +79,49 @@ export class TankView {
 
     setVisible(isVisible) {
         this.element.hidden = !isVisible;
+    }
+
+    startCooldown(cooldownInMs) {
+        if (this.cooldownAnimationId !== null) {
+            cancelAnimationFrame(this.cooldownAnimationId);
+        }
+
+        this.cooldownBar.classList.remove("cooldown-bar-alert");
+
+        const startedAt = performance.now();
+
+        this.cooldownBar.hidden = false;
+        this.cooldownBar.style.setProperty("--progress", "0%");
+
+        const updateProgress = (currentTime) => {
+            const elapsed = currentTime - startedAt;
+
+            const progress = Math.min((elapsed / cooldownInMs) * 100, 100);
+
+            this.cooldownBar.style.setProperty("--progress", `${progress}%`);
+
+            if (progress < 100) {
+                this.cooldownAnimationId =
+                    requestAnimationFrame(updateProgress);
+            } else {
+                this.cooldownBar.hidden = true;
+                this.cooldownAnimationId = null;
+            }
+        };
+
+        this.cooldownAnimationId = requestAnimationFrame(updateProgress);
+    }
+
+    isCooldownActive() {
+        return this.cooldownAnimationId !== null;
+    }
+
+    flashCooldown() {
+        this.cooldownBar.classList.remove("cooldown-bar-alert");
+
+        void this.cooldownBar.offsetWidth;
+
+        this.cooldownBar.classList.add("cooldown-bar-alert");
     }
 
     remove() {

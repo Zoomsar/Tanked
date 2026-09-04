@@ -146,4 +146,8 @@ export class SocketClient {
             });
         });
     }
+
+    onCooldownStarted(callback) {
+        this.socket.on("cooldown-started", callback);
+    }
 }
