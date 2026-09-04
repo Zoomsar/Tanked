@@ -157,8 +157,8 @@
     border-radius: var(--radius-md);
 }
 
-.lobby-player-slot.current-player {
-    border-color: var(--player-color, var(--color-success));
+.lobby-player-slot.occupied {
+    border-color: var(--ready-color, none);
 }
 
 .lobby-player-number {

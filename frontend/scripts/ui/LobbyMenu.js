@@ -186,6 +186,10 @@ export class LobbyMenu extends Menu {
         const isCurrentPlayer = player.id === this.currentPlayerId;
 
         playerSlot.style.setProperty("--player-color", player.color);
+        playerSlot.style.setProperty(
+            "--ready-color",
+            player.isReady ? "var(--color-success)" : "var(--color-danger)",
+        );
         playerSlot.classList.add("occupied");
 
         const lobbyPlayerInfo = playerSlot.querySelector(".lobby-player-info");
