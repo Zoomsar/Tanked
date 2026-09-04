@@ -181,7 +181,9 @@ socketClient.onTankDestroyed(() => {
 });
 
 socketClient.onCooldownStarted(({ playerId, cooldownMs }) => {
-    gameScreen.gameMap.startCooldown(playerId, cooldownMs);
+    if (playerId === socketClient.getId()) {
+        gameScreen.gameMap.startCooldown(playerId, cooldownMs);
+    }
 });
 
 /** @type {Set<string>} */
