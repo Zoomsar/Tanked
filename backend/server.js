@@ -173,7 +173,7 @@ function releaseSpawnSlot(socketId) {
     socketToSlot.delete(socketId);
 }
 
-function leaveLobby(socketId) {
+async function leaveLobby(socketId) {
     const code = lobbyBySocket.get(socketId);
     if (!code) return;
 
@@ -193,6 +193,22 @@ function leaveLobby(socketId) {
     const leavingPlayer = lobby.players.find(
         (player) => player.id === socketId,
     );
+    const leavingPlayerState = players.get(socketId);
+
+    if (
+        lobby.isGameActive &&
+        leavingPlayerState?.userId &&
+        !lobby.statisticsRecorded
+    ) {
+        try {
+            await recordMatchStatistics([leavingPlayerState], [], false);
+        } catch (error) {
+            console.error(
+                "Unable to record leaving player's statistics:",
+                error,
+            );
+        }
+    }
 
     lobby.players = lobby.players.filter((player) => player.id !== socketId);
 
@@ -742,7 +758,7 @@ io.on("connection", (socket) => {
         });
     });
 
-    socket.on("leave-lobby", () => leaveLobby(socket.id));
+    socket.on("leave-lobby", () => void leaveLobby(socket.id));
 
     socket.on("start-game", () => {
         const code = lobbyBySocket.get(socket.id);
@@ -841,12 +857,14 @@ io.on("connection", (socket) => {
         broadcastPowerUp(lobby);
     });
 
-    socket.on("disconnect", () => {
-        players.delete(socket.id);
+    socket.on("disconnect", async () => {
+        await leaveLobby(socket.id);
 
+        players.delete(socket.id);
         releaseSpawnSlot(socket.id);
         broadcastConnectedCount();
         broadcastPlayers();
+
         const lobbyCode = lobbyBySocket.get(socket.id);
         emitTankMovementChanged(lobbyCode, socket.id, false);
 
@@ -855,8 +873,6 @@ io.on("connection", (socket) => {
                 bullets.delete(id);
             }
         }
-
-        leaveLobby(socket.id);
     });
 
     socket.on("latency-ping", (acknowledge) => {
