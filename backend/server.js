@@ -570,10 +570,9 @@ io.on("connection", (socket) => {
         io.to(lobbyCode).emit("shoot-sound");
     });
 
-    socket.on("create-lobby", (payload, callback) => {
+    socket.on("create-lobby", async (payload, callback) => {
         const { maxPlayers, map = RANDOM_MAP_ID } = payload ?? {};
         const hostName = socket.data.user.username;
-
         const respond = typeof callback === "function" ? callback : () => {};
 
         const mapSelection = isMapSelection(map) ? map : RANDOM_MAP_ID;
@@ -595,6 +594,10 @@ io.on("connection", (socket) => {
             broadcastLobbyMap(existingLobby);
             respond({ lobby: existingLobby });
             return;
+        }
+
+        if (lobbyBySocket.has(socket.id)) {
+            await leaveLobby(socket.id);
         }
 
         const code = generateLobbyCode();
@@ -664,7 +667,7 @@ io.on("connection", (socket) => {
         }
     });
 
-    socket.on("join-lobby", (payload, callback) => {
+    socket.on("join-lobby", async (payload, callback) => {
         const { lobbyId } = payload ?? {};
         const playerName = socket.data.user.username;
         const respond = typeof callback === "function" ? callback : () => {};
@@ -702,6 +705,11 @@ io.on("connection", (socket) => {
         const color =
             PLAYER_COLORS.find((color) => !usedColors.has(color)) ??
             PLAYER_COLORS[0];
+        const currentLobbyCode = lobbyBySocket.get(socket.id);
+
+        if (currentLobbyCode && currentLobbyCode !== lobby.code) {
+            await leaveLobby(socket.id);
+        }
 
         lobby.players.push({
             id: socket.id,
