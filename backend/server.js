@@ -504,14 +504,16 @@ io.on("connection", (socket) => {
             }
         }
 
-        const isHorizontal = Math.abs(direction.x) > Math.abs(direction.y);
+        const isHorizontal =
+            Math.abs(nextDirection.x) > Math.abs(nextDirection.y);
 
         if (nextDirection.x !== 0 || nextDirection.y !== 0) {
             player.bodyAngle = isHorizontal ? 90 : 0;
         }
     });
 
-    socket.on("aim-player", ({ angleRad }) => {
+    socket.on("aim-player", (payload) => {
+        const { angleRad } = payload ?? {};
         const player = players.get(socket.id);
         if (!player || !player.isAlive) return;
         if (!Number.isFinite(angleRad)) return;
@@ -581,7 +583,10 @@ io.on("connection", (socket) => {
 
     socket.on(
         "create-lobby",
-        ({ hostName, maxPlayers, map = RANDOM_MAP_ID }, callback) => {
+        (payload, callback) => {
+            const { hostName, maxPlayers, map = RANDOM_MAP_ID } = payload ?? {};
+            const respond = typeof callback === "function" ? callback : () => {};
+
             const mapSelection = isMapSelection(map) ? map : RANDOM_MAP_ID;
             const existingCode = hostedLobbyBySocket.get(socket.id);
 
@@ -601,7 +606,7 @@ io.on("connection", (socket) => {
                 broadcastPowerUp(existingLobby);
                 broadcastLobbies();
                 broadcastLobbyMap(existingLobby);
-                callback({ lobby: existingLobby });
+                respond({ lobby: existingLobby });
                 return;
             }
 
@@ -643,29 +648,34 @@ io.on("connection", (socket) => {
             broadcastPowerUp(lobby);
             broadcastLobbies();
             broadcastLobbyMap(lobby);
-            callback({ lobby });
+            respond({ lobby });
         },
     );
 
     socket.on("get-lobbies", (callback) => {
-        callback(Array.from(lobbies.values()));
+        if (typeof callback === "function") {
+            callback(Array.from(lobbies.values()));
+        }
     });
 
-    socket.on("join-lobby", ({ lobbyId, playerName }, callback) => {
+    socket.on("join-lobby", (payload, callback) => {
+        const { lobbyId, playerName } = payload ?? {};
+        const respond = typeof callback === "function" ? callback : () => {};
+
         const lobby = lobbies.get(lobbyId);
 
         if (!lobby) {
-            callback({ error: "Lobby not found" });
+            respond({ error: "Lobby not found" });
             return;
         }
 
         if (lobby.players.some((player) => player.id === socket.id)) {
-            callback({ code: lobby.code });
+            respond({ code: lobby.code });
             return;
         }
 
         if (lobby.players.length >= lobby.maxPlayers) {
-            callback({ error: "Lobby is full" });
+            respond({ error: "Lobby is full" });
             return;
         }
 
@@ -694,7 +704,7 @@ io.on("connection", (socket) => {
         });
 
         broadcastLobbies();
-        callback({ lobby });
+        respond({ lobby });
     });
 
     socket.on("set-ready", (isReady) => {
@@ -876,7 +886,9 @@ io.on("connection", (socket) => {
     });
 
     socket.on("latency-ping", (acknowledge) => {
-        acknowledge();
+        if (typeof acknowledge === "function") {
+            acknowledge();
+        }
     });
 });
 
@@ -1218,6 +1230,10 @@ setInterval(() => {
 }, TICK_RATE_MS);
 
 instrument(io, { auth: false });
+
+process.on("uncaughtException", (error) => {
+    console.error("Uncaught exception:", error);
+});
 
 server.listen(3000, () => {
     console.log("Server running on http://localhost:3000");
