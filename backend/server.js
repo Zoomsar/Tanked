@@ -571,7 +571,9 @@ io.on("connection", (socket) => {
     });
 
     socket.on("create-lobby", (payload, callback) => {
-        const { hostName, maxPlayers, map = RANDOM_MAP_ID } = payload ?? {};
+        const { maxPlayers, map = RANDOM_MAP_ID } = payload ?? {};
+        const hostName = socket.data.user.username;
+
         const respond = typeof callback === "function" ? callback : () => {};
 
         const mapSelection = isMapSelection(map) ? map : RANDOM_MAP_ID;
@@ -663,7 +665,8 @@ io.on("connection", (socket) => {
     });
 
     socket.on("join-lobby", (payload, callback) => {
-        const { lobbyId, playerName } = payload ?? {};
+        const { lobbyId } = payload ?? {};
+        const playerName = socket.data.user.username;
         const respond = typeof callback === "function" ? callback : () => {};
 
         const lobby = lobbies.get(lobbyId);
@@ -675,6 +678,15 @@ io.on("connection", (socket) => {
 
         if (lobby.players.some((player) => player.id === socket.id)) {
             respond({ code: lobby.code });
+            return;
+        }
+
+        if (
+            Array.from(lobby.playerStates.values()).some(
+                (player) => player.userId === socket.data.user.id,
+            )
+        ) {
+            respond({ error: "You are already in this lobby." });
             return;
         }
 
