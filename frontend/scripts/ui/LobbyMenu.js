@@ -97,26 +97,11 @@ export class LobbyMenu extends Menu {
     }
 
     applyStartState(isHost) {
-        const hasRequiredTeamPlayers =
-            this.lobby.mode !== "teams" || this.lobby.players.length === 4;
+        const startState = this.getLobbyStartState(isHost);
 
-        const canStart = this.isLobbyReadyToStart() && hasRequiredTeamPlayers;
-        if (!isHost) {
-            this.startGameButton.disabled = true;
-            this.startHint.hidden = false;
-            this.startHint.textContent = "Only the host can start the game";
-        } else if (!hasRequiredTeamPlayers) {
-            this.startGameButton.disabled = true;
-            this.startHint.hidden = false;
-            this.startHint.textContent = "Teams mode requires 4 players";
-        } else if (!canStart) {
-            this.startGameButton.disabled = true;
-            this.startHint.hidden = false;
-            this.startHint.textContent = "All players have to be ready";
-        } else {
-            this.startGameButton.disabled = false;
-            this.startHint.hidden = true;
-        }
+        this.startGameButton.disabled = !startState.canStart;
+        this.startHint.hidden = startState.canStart;
+        this.startHint.textContent = startState.reason ?? "";
     }
 
     applyPlayers(players, maxPlayers) {
@@ -127,17 +112,48 @@ export class LobbyMenu extends Menu {
         });
     }
 
-    isLobbyReadyToStart() {
+    getLobbyStartState(isHost) {
         const playersCount = this.lobby.players.length;
         const maxPlayers = this.lobby.maxPlayers;
 
+        const isTeamsMode = this.lobby.mode === "teams";
+        const hasRequiredTeamPlayers = !isTeamsMode || playersCount === 4;
         const areSlotsFilled = playersCount === maxPlayers;
-
         const arePlayersReady =
-            this.lobby.players.length >= 2 &&
+            playersCount >= 2 &&
             this.lobby.players.every((player) => player.isReady);
 
-        return arePlayersReady && areSlotsFilled;
+        if (!isHost) {
+            return {
+                canStart: false,
+                reason: "Only the host can start the game",
+            };
+        }
+
+        if (!hasRequiredTeamPlayers) {
+            return {
+                canStart: false,
+                reason: "Teams mode requires 4 players",
+            };
+        }
+
+        if (!areSlotsFilled) {
+            return {
+                canStart: false,
+                reason: "Lobby has to be full",
+            };
+        }
+
+        if (!arePlayersReady) {
+            return {
+                canStart: false,
+                reason: "All players have to be ready",
+            };
+        }
+
+        return {
+            canStart: true,
+        };
     }
 
     settingKeyFor(setting) {
