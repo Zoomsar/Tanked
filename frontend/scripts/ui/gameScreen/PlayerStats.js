@@ -8,6 +8,17 @@ export class PlayerStats {
     constructor(element) {
         this.element = element;
         this.maxLives = GAME_CONSTANTS.PLAYERS.MAX_LIVES;
+
+        this.nameElement = document.createElement("span");
+        this.heartsWrapper = document.createElement("div");
+        this.fullHearts = document.createElement("span");
+        this.emptyHearts = document.createElement("span");
+
+        this.heartsWrapper.append(this.fullHearts, this.emptyHearts);
+        this.element.append(this.nameElement, this.heartsWrapper);
+
+        this.fullHearts.classList.add("hearts-full");
+        this.emptyHearts.classList.add("hearts-empty");
     }
 
     setMaxLives(maxLives) {
@@ -15,14 +26,14 @@ export class PlayerStats {
     }
 
     setPlayer(player) {
-        this.element.textContent = "";
-
-        this.position = player.position;
-        this.lives = player.lives ?? this.maxLives;
         const maxLives = player.maxLives ?? this.maxLives;
+        const currentLives = Math.max(
+            0,
+            Math.min(player.lives ?? maxLives, maxLives),
+        );
 
-        const colorIndex = Number.isInteger(this.position)
-            ? this.position - 1
+        const colorIndex = Number.isInteger(player.position)
+            ? player.position - 1
             : 0;
         const playerColor =
             player.color ??
@@ -31,38 +42,17 @@ export class PlayerStats {
 
         this.element.style.setProperty("--player-color", playerColor);
 
-        const playerName = document.createElement("span");
-        playerName.className = "player-stats-name";
-        playerName.textContent = player.name ?? `P${this.position}`;
-        playerName.title = playerName.textContent;
-
-        const heartsWrapper = document.createElement("div");
-        heartsWrapper.setAttribute("class", "hearts-wrapper");
-
-        const fullHearts = document.createElement("span");
-        const emptyHearts = document.createElement("span");
-
-        const currentLives = Math.max(0, this.lives);
-        fullHearts.textContent = "◆".repeat(currentLives);
-        emptyHearts.textContent = "◆".repeat(
+        this.nameElement.textContent = player.name;
+        this.fullHearts.textContent = "◆".repeat(currentLives);
+        this.emptyHearts.textContent = "◆".repeat(
             Math.max(0, maxLives - currentLives),
         );
-
-        fullHearts.classList.add("hearts-full");
-        emptyHearts.classList.add("hearts-empty");
-
-        heartsWrapper.appendChild(fullHearts);
-        heartsWrapper.appendChild(emptyHearts);
-
-        this.element.appendChild(playerName);
-        this.element.appendChild(heartsWrapper);
 
         this.element.hidden = false;
     }
 
     clear() {
         this.element.hidden = true;
-        this.element.textContent = "";
         this.element.style.removeProperty("--player-color");
     }
 }
