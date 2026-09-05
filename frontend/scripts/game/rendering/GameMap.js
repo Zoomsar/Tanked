@@ -43,10 +43,21 @@ export class GameMap {
             }
             this.socketClient?.shootPlayer();
         });
+
+        this.scale = 1;
+
+        window.addEventListener("resize", () => {
+            this.renderWalls();
+            this.updateScale();
+        });
     }
 
     bindSocket(socketClient) {
         this.socketClient = socketClient;
+    }
+
+    updateScale() {
+        this.scale = this.element.clientWidth / GAME_CONSTANTS.WORLD.WIDTH;
     }
 
     setMap(mapId) {
@@ -54,6 +65,8 @@ export class GameMap {
 
         this.mapId = mapLayout.id;
         this.element.dataset.mapId = mapLayout.id;
+
+        this.updateScale();
         this.renderWalls();
     }
 
@@ -80,7 +93,7 @@ export class GameMap {
     }
 
     renderWalls() {
-        const scale = this.element.clientWidth / GAME_CONSTANTS.WORLD.WIDTH;
+        const scale = this.scale;
         const activeWallIds = new Set();
 
         const mapLayout = getMapLayout(this.mapId);
@@ -115,9 +128,8 @@ export class GameMap {
 
     renderPlayers(players, localPlayerId) {
         this.localPlayerId = localPlayerId;
-        this.renderWalls();
 
-        const scale = this.element.clientWidth / GAME_CONSTANTS.WORLD.WIDTH;
+        const scale = this.scale;
         const activePlayerIds = new Set();
 
         for (const player of players) {
@@ -203,7 +215,7 @@ export class GameMap {
     }
 
     renderBullets(bullets) {
-        const scale = this.element.clientWidth / GAME_CONSTANTS.WORLD.WIDTH;
+        const scale = this.scale;
         const activeBulletIds = new Set();
 
         for (const bullet of bullets) {
