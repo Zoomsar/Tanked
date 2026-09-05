@@ -65,7 +65,14 @@ export class SocketClient {
 
     createLobby(lobbyData) {
         return new Promise((resolve) => {
-            this.socket.emit("create-lobby", lobbyData, resolve);
+            this.socket.emit(
+                "create-lobby",
+                {
+                    maxPlayers: lobbyData.maxPlayers,
+                    map: lobbyData.map,
+                },
+                resolve,
+            );
         });
     }
 
@@ -77,9 +84,9 @@ export class SocketClient {
         this.socket.emit("leave-lobby");
     }
 
-    joinLobby(lobbyId, playerName) {
+    joinLobby(lobbyId) {
         return new Promise((resolve) => {
-            this.socket.emit("join-lobby", { lobbyId, playerName }, resolve);
+            this.socket.emit("join-lobby", { lobbyId }, resolve);
         });
     }
 

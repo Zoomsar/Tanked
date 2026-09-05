@@ -28,10 +28,7 @@ export class JoinLobbyController {
 
         this.joinLobbyMenu.onJoinLobby(async (lobbyId) => {
             const playerName = this.getPlayerName();
-            const result = await this.socketClient.joinLobby(
-                lobbyId,
-                playerName,
-            );
+            const result = await this.socketClient.joinLobby(lobbyId);
 
             if (result.error) {
                 console.warn(result.error);
@@ -43,7 +40,7 @@ export class JoinLobbyController {
 
         this.joinLobbyMenu.onJoinByCode(async (code) => {
             const playerName = this.getPlayerName();
-            const result = await this.socketClient.joinLobby(code, playerName);
+            const result = await this.socketClient.joinLobby(code);
 
             if (result.error) {
                 this.joinLobbyMenu.applyCodeError(result.error);
