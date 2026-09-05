@@ -266,7 +266,7 @@ const inputHandler = new InputHandler();
 
 const playerTank = new Tank("local-player", { x: 100, y: 100 });
 
-const authController = new AuthController(authModal, authButton);
+const authController = new AuthController(authModal, authButton, socketClient);
 
 const gameController = new GameController(gameScreen, showMainMenu);
 

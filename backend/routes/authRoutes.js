@@ -56,8 +56,14 @@ router.post("/register", async (req, res) => {
             [username, email, passwordHash],
         );
 
+        const registeredUser = result.rows[0];
+        const token = generateToken(registeredUser.id);
+
+        res.cookie("token", token, cookieOptions);
+
         return res.status(201).json({
-            user: result.rows[0],
+            user: registeredUser,
+            message: "User registered successfully",
         });
     } catch (error) {
         console.error("Registration error:", error);
