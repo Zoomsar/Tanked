@@ -581,76 +581,71 @@ io.on("connection", (socket) => {
         io.to(lobbyCode).emit("shoot-sound");
     });
 
-    socket.on(
-        "create-lobby",
-        (payload, callback) => {
-            const { hostName, maxPlayers, map = RANDOM_MAP_ID } = payload ?? {};
-            const respond = typeof callback === "function" ? callback : () => {};
+    socket.on("create-lobby", (payload, callback) => {
+        const { hostName, maxPlayers, map = RANDOM_MAP_ID } = payload ?? {};
+        const respond = typeof callback === "function" ? callback : () => {};
 
-            const mapSelection = isMapSelection(map) ? map : RANDOM_MAP_ID;
-            const existingCode = hostedLobbyBySocket.get(socket.id);
+        const mapSelection = isMapSelection(map) ? map : RANDOM_MAP_ID;
+        const existingCode = hostedLobbyBySocket.get(socket.id);
 
-            if (existingCode && lobbies.has(existingCode)) {
-                const existingLobby = lobbies.get(existingCode);
-                existingLobby.host = hostName;
-                existingLobby.name = `${hostName}'s Lobby`;
-                existingLobby.maxPlayers = maxPlayers;
-                existingLobby.map = mapSelection;
-                existingLobby.activeMapId = resolveMapId(mapSelection);
-                existingLobby.powerUp = createPowerUp(
-                    existingLobby.activeMapId,
-                );
-                placePowerUp(existingLobby.powerUp);
-                socket.join(existingCode);
+        if (existingCode && lobbies.has(existingCode)) {
+            const existingLobby = lobbies.get(existingCode);
+            existingLobby.host = hostName;
+            existingLobby.name = `${hostName}'s Lobby`;
+            existingLobby.maxPlayers = maxPlayers;
+            existingLobby.map = mapSelection;
+            existingLobby.activeMapId = resolveMapId(mapSelection);
+            existingLobby.powerUp = createPowerUp(existingLobby.activeMapId);
+            placePowerUp(existingLobby.powerUp);
+            socket.join(existingCode);
 
-                broadcastPowerUp(existingLobby);
-                broadcastLobbies();
-                broadcastLobbyMap(existingLobby);
-                respond({ lobby: existingLobby });
-                return;
-            }
-
-            const code = generateLobbyCode();
-            const activeMapId = resolveMapId(mapSelection);
-
-            const lobby = {
-                id: code,
-                code,
-                name: `${hostName}'s Lobby`,
-                hostId: socket.id,
-                host: hostName,
-                mode: "ffa",
-                map: mapSelection,
-                activeMapId,
-                powerUp: createPowerUp(activeMapId),
-                maxPlayers,
-                gameTime: 180,
-                lives: 5,
-                isGameActive: false,
-                gameStartTimer: null,
-                gameEndTimer: null,
-                players: [
-                    {
-                        id: socket.id,
-                        name: hostName,
-                        color: PLAYER_COLORS[0],
-                        isReady: false,
-                    },
-                ],
-            };
-
-            lobbies.set(code, lobby);
-            placePowerUp(lobby.powerUp);
-            hostedLobbyBySocket.set(socket.id, code);
-            lobbyBySocket.set(socket.id, code);
-            socket.join(code);
-
-            broadcastPowerUp(lobby);
+            broadcastPowerUp(existingLobby);
             broadcastLobbies();
-            broadcastLobbyMap(lobby);
-            respond({ lobby });
-        },
-    );
+            broadcastLobbyMap(existingLobby);
+            respond({ lobby: existingLobby });
+            return;
+        }
+
+        const code = generateLobbyCode();
+        const activeMapId = resolveMapId(mapSelection);
+
+        const lobby = {
+            id: code,
+            code,
+            name: `${hostName}'s Lobby`,
+            hostId: socket.id,
+            host: hostName,
+            mode: "ffa",
+            map: mapSelection,
+            activeMapId,
+            powerUp: createPowerUp(activeMapId),
+            maxPlayers,
+            gameTime: 180,
+            lives: 5,
+            isGameActive: false,
+            gameStartTimer: null,
+            gameEndTimer: null,
+            players: [
+                {
+                    id: socket.id,
+                    name: hostName,
+                    color: PLAYER_COLORS[0],
+                    isReady: false,
+                },
+            ],
+        };
+
+        lobbies.set(code, lobby);
+        placePowerUp(lobby.powerUp);
+        hostedLobbyBySocket.set(socket.id, code);
+        lobbyBySocket.set(socket.id, code);
+        socket.join(code);
+
+        broadcastPowerUp(lobby);
+        broadcastLobbies();
+        broadcastLobbyMap(lobby);
+        respond({ lobby });
+    });
 
     socket.on("get-lobbies", (callback) => {
         if (typeof callback === "function") {
