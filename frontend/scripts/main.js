@@ -393,6 +393,7 @@ mainMenu.onJoinLobby(() => {
     }
 
     showScreen(joinLobbyMenu);
+    void joinLobbyController.refreshLobbies();
 });
 
 mainMenu.onStats(() => {

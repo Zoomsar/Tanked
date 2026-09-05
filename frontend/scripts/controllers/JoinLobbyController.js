@@ -57,11 +57,19 @@ export class JoinLobbyController {
             this.showMainMenu();
         });
 
-        this.joinLobbyMenu.onRefresh(async () => {
-            const lobbies = await this.socketClient.getLobbies();
-            this.joinLobbyMenu.applyLobbies(lobbies);
+        this.joinLobbyMenu.onRefresh(() => {
+            void this.refreshLobbies();
         });
 
-        this.joinLobbyMenu.applyLobbies([]);
+        this.refreshLobbies();
+    }
+
+    async refreshLobbies() {
+        try {
+            const lobbies = await this.socketClient.getLobbies();
+            this.joinLobbyMenu.applyLobbies(lobbies);
+        } catch (error) {
+            console.warn("Could not load lobbies", error);
+        }
     }
 }
