@@ -51,7 +51,9 @@ export class AuthController {
         try {
             const result = await register(userData);
 
-            console.log("Registered user:", result.user);
+            this.currentUser = result.user;
+            this.socketClient.connect();
+            this.updateAuthButtonText();
             this.authModal.hide();
         } catch (error) {
             this.authModal.showError(error.message);
