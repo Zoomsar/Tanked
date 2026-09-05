@@ -1,1 +1,1 @@
-declare function io(): any;
+declare function io(options?: { autoConnect?: boolean }): any;

@@ -3,9 +3,17 @@ import { register, login, logout, getCurrentUser } from "../api/authApi.js";
 import { validateRegister, validateLogin } from "../authValidation.js";
 
 export class AuthController {
-    constructor(authModal, authButton) {
+    constructor(authModal, authButton, socketClient) {
         this.authModal = /** @type {AuthModal} */ (authModal);
         this.authButton = /** @type {HTMLButtonElement} */ (authButton);
+        this.socketClient = socketClient;
+
+        this.socketClient.onConnectError((error) => {
+            this.authModal.show();
+            this.authModal.showError(
+                `Could not connect to the game server: ${error.message}`,
+            );
+        });
 
         this.currentUser = null;
 
@@ -65,6 +73,7 @@ export class AuthController {
             const result = await login(credentials);
 
             this.currentUser = result.user;
+            this.socketClient.connect();
             this.updateAuthButtonText();
             this.authModal.hide();
         } catch (error) {
@@ -77,6 +86,7 @@ export class AuthController {
         try {
             await logout();
 
+            this.socketClient.disconnect();
             this.currentUser = null;
             this.updateAuthButtonText();
         } catch (error) {
@@ -87,6 +97,11 @@ export class AuthController {
     async restoreSession() {
         try {
             this.currentUser = await getCurrentUser();
+
+            if (this.currentUser) {
+                this.socketClient.connect();
+            }
+
             this.updateAuthButtonText();
         } catch (error) {
             console.error("Could not restore session:", error);

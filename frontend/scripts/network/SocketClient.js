@@ -1,10 +1,26 @@
 export class SocketClient {
     constructor() {
-        this.socket = io();
+        this.socket = io({ autoConnect: false });
+
+        this.socket.on("connect_error", (error) => {
+            console.error("Socket connection failed:", error.message);
+        });
+    }
+
+    connect() {
+        this.socket.connect();
+    }
+
+    disconnect() {
+        this.socket.disconnect();
     }
 
     getId() {
         return this.socket.id;
+    }
+
+    onConnectError(callback) {
+        this.socket.on("connect_error", callback);
     }
 
     onConnectedCount(callback) {
