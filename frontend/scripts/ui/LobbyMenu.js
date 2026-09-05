@@ -114,14 +114,13 @@ export class LobbyMenu extends Menu {
 
     getLobbyStartState(isHost) {
         const playersCount = this.lobby.players.length;
-        const maxPlayers = this.lobby.maxPlayers;
 
         const isTeamsMode = this.lobby.mode === "teams";
         const hasRequiredTeamPlayers = !isTeamsMode || playersCount === 4;
-        const areSlotsFilled = playersCount === maxPlayers;
-        const arePlayersReady =
-            playersCount >= 2 &&
-            this.lobby.players.every((player) => player.isReady);
+        const hasRequiredPlayers = playersCount >= 2;
+        const arePlayersReady = this.lobby.players.every(
+            (player) => player.isReady,
+        );
 
         if (!isHost) {
             return {
@@ -137,10 +136,10 @@ export class LobbyMenu extends Menu {
             };
         }
 
-        if (!areSlotsFilled) {
+        if (!hasRequiredPlayers) {
             return {
                 canStart: false,
-                reason: "Lobby has to be full",
+                reason: "At least 2 players are required",
             };
         }
 
