@@ -32,8 +32,34 @@ export class GameMap {
 
         this.element.dataset.mapId = this.mapId;
 
+        this.pendingAim = null;
+        this.aimFrameId = null;
         document.addEventListener("mousemove", (event) => {
-            this.rotateLocalTurret(event);
+            if (!this.isEnabled) {
+                return;
+            }
+
+            this.pendingAim = {
+                x: event.clientX,
+                y: event.clientY,
+            };
+
+            if (this.aimFrameId !== null) {
+                return;
+            }
+
+            this.aimFrameId = requestAnimationFrame(() => {
+                this.aimFrameId = null;
+
+                if (!this.isEnabled || !this.pendingAim) {
+                    return;
+                }
+
+                const { x, y } = this.pendingAim;
+                this.pendingAim = null;
+
+                this.rotateLocalTurret(x, y);
+            });
         });
 
         document.addEventListener("mousedown", (event) => {
@@ -89,7 +115,11 @@ export class GameMap {
         this.renderWalls();
     }
 
-    rotateLocalTurret(event) {
+    rotateLocalTurret(mouseX, mouseY) {
+        if (!this.isEnabled) {
+            return;
+        }
+
         const tankView = this.tanks.get(this.localPlayerId);
 
         if (!tankView) {
@@ -97,11 +127,12 @@ export class GameMap {
         }
 
         const rect = tankView.element.getBoundingClientRect();
+
         const centerX = rect.left + rect.width / 2;
         const centerY = rect.top + rect.height / 2;
 
-        const deltaX = event.clientX - centerX;
-        const deltaY = event.clientY - centerY;
+        const deltaX = mouseX - centerX;
+        const deltaY = mouseY - centerY;
 
         const angleRad = Math.atan2(deltaY, deltaX);
         const angleDegree = angleRad * (180 / Math.PI);
@@ -326,5 +357,24 @@ export class GameMap {
                 this.powerUps.delete(powerUpId);
             }
         }
+    }
+
+    applyEndGame() {
+        this.isEnabled = false;
+        this.pendingAim = null;
+
+        if (this.aimFrameId !== null) {
+            cancelAnimationFrame(this.aimFrameId);
+            this.aimFrameId = null;
+        }
+    }
+
+    applyStartGame() {
+        this.isEnabled = true;
+        this.updateScale();
+        this.renderWalls();
+        this.renderPlayers(this.currentPlayers, this.localPlayerId);
+        this.renderBullets(this.currentBullets);
+        this.renderPowerUps(this.currentPowerUps);
     }
 }

@@ -282,7 +282,8 @@ let currentMaxLives = 5;
 function endGameSession() {
     isGameActive = false;
     tankController.isEnabled = false;
-    gameScreen.gameMap.isEnabled = false;
+    gameScreen.gameMap.applyEndGame();
+
     movingTankIds.clear();
 
     if (movementSoundStopTimeoutId !== null) {
@@ -297,7 +298,7 @@ function startGameSession(durationInSeconds = 180, maxLives = 5, gameEndsAt) {
     showScreen(gameScreen);
     currentMaxLives = maxLives;
     gameScreen.gameHud.playersStats.setMaxLives(maxLives);
-    gameScreen.gameMap.updateScale();
+    gameScreen.gameMap.applyStartGame();
     gameScreen.gameHud.timer.startCountdown(
         durationInSeconds,
         () => {
