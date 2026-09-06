@@ -99,7 +99,7 @@ export class PauseMenuModal {
         this.hide();
 
         this.hostActionButton?.remove();
-        this.applyPauseState({isPaused: false});
+        this.applyPauseState({ isPaused: false });
         this.hostActionButton = null;
     }
 
@@ -107,7 +107,7 @@ export class PauseMenuModal {
         this.hostPauseCallback = callback;
     }
 
-    applyPauseState({isPaused}) {
+    applyPauseState({ isPaused }) {
         this.pauseHeader.hidden = !isPaused;
     }
 
