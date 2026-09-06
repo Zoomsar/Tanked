@@ -120,13 +120,12 @@ export class LoopingSound {
         }
 
         const now = this.audioContext.currentTime;
+        const gain = this.outputGain.gain;
+        const currentValue = gain.value;
 
-        this.outputGain.gain.cancelAndHoldAtTime(now);
-        this.outputGain.gain.setTargetAtTime(
-            target,
-            now,
-            Math.max(timeConstant, 0.001),
-        );
+        gain.cancelScheduledValues(now);
+        gain.setValueAtTime(currentValue, now);
+        gain.setTargetAtTime(target, now, Math.max(timeConstant, 0.001));
     }
 
     /** @param {number} [fadeSeconds] */
