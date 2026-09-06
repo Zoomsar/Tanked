@@ -187,13 +187,13 @@ socketClient.onCooldownStarted(({ playerId, cooldownMs }) => {
 });
 
 socketClient.onGamePaused(() => {
-    pauseMenuModal.applyPauseState(true);
-    gameScreen.gameHud.applyPauseState(true)
+    pauseMenuModal.applyPauseState({ isPaused: true });
+    gameScreen.gameHud.applyPauseState({ isPaused: true });
 });
 
 socketClient.onGameResumed(() => {
-    pauseMenuModal.applyPauseState(false);
-    gameScreen.gameHud.applyPauseState(false);
+    pauseMenuModal.applyPauseState({ isPaused: false });
+    gameScreen.gameHud.applyPauseState({ isPaused: false });
     pauseMenuModal.hide();
 });
 
