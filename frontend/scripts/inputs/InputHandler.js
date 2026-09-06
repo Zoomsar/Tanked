@@ -3,11 +3,11 @@ export class InputHandler {
         this.pressedKeys = new Set();
 
         document.addEventListener("keydown", (event) => {
-            this.pressedKeys.add(event.key.toLowerCase());
+            this.pressedKeys.add(event.code);
         });
 
         document.addEventListener("keyup", (event) => {
-            this.pressedKeys.delete(event.key.toLowerCase());
+            this.pressedKeys.delete(event.code);
         });
 
         window.addEventListener("blur", () => {
@@ -25,19 +25,22 @@ export class InputHandler {
         let x = 0;
         let y = 0;
 
-        if (this.pressedKeys.has("d") || this.pressedKeys.has("arrowright")) {
+        if (
+            this.pressedKeys.has("KeyD") ||
+            this.pressedKeys.has("ArrowRight")
+        ) {
             x += 1;
         }
 
-        if (this.pressedKeys.has("a") || this.pressedKeys.has("arrowleft")) {
+        if (this.pressedKeys.has("KeyA") || this.pressedKeys.has("ArrowLeft")) {
             x -= 1;
         }
 
-        if (this.pressedKeys.has("s") || this.pressedKeys.has("arrowdown")) {
+        if (this.pressedKeys.has("KeyS") || this.pressedKeys.has("ArrowDown")) {
             y += 1;
         }
 
-        if (this.pressedKeys.has("w") || this.pressedKeys.has("arrowup")) {
+        if (this.pressedKeys.has("KeyW") || this.pressedKeys.has("ArrowUp")) {
             y -= 1;
         }
 
