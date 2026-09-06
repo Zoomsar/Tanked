@@ -186,6 +186,15 @@ socketClient.onCooldownStarted(({ playerId, cooldownMs }) => {
     }
 });
 
+socketClient.onGamePaused(() => {
+    pauseMenuModal.applyPauseState(true);
+});
+
+socketClient.onGameResumed(() => {
+    pauseMenuModal.applyPauseState(false);
+    pauseMenuModal.hide();
+});
+
 /** @type {Set<string>} */
 const movingTankIds = new Set();
 let movementSoundStopTimeoutId = null;
@@ -268,7 +277,11 @@ const playerTank = new Tank("local-player", { x: 100, y: 100 });
 
 const authController = new AuthController(authModal, authButton, socketClient);
 
-const gameController = new GameController(gameScreen, showMainMenu);
+const gameController = new GameController(
+    gameScreen,
+    showMainMenu,
+    pauseMenuModal,
+);
 
 const tankController = new TankController(
     playerTank,
@@ -282,6 +295,7 @@ let currentMaxLives = 5;
 function endGameSession() {
     isGameActive = false;
     tankController.isEnabled = false;
+    pauseMenuModal.endGame();
     gameScreen.gameMap.applyEndGame();
 
     movingTankIds.clear();
@@ -321,6 +335,7 @@ function startGameSession(durationInSeconds = 180, maxLives = 5, gameEndsAt) {
 
 const lobbyMenuController = new LobbyMenuController(
     lobbyMenu,
+    pauseMenuModal,
     socketClient,
     () => showScreen(mainMenu),
     (gameTime, maxLives, gameEndsAt) => {
@@ -421,6 +436,10 @@ chatToggle.addEventListener("click", () => {
 });
 
 // ===== Pause menu events =====
+
+pauseMenuModal.onHostPause(() => {
+    socketClient.pauseGame();
+});
 
 pauseMenuModal.onLeaveGame(() => {
     pauseMenuModal.hide();
