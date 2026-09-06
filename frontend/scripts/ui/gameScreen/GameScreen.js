@@ -16,6 +16,9 @@ export class GameScreen {
         const resultOverlayElement = this.element.querySelector(
             ".game-result-overlay",
         );
+        const connectionOverlayElement = this.element.querySelector(
+            ".connection-overlay",
+        );
 
         if (!(topHudElement instanceof HTMLDivElement)) {
             throw new Error("Top game HUD not found");
@@ -33,6 +36,28 @@ export class GameScreen {
             throw new Error("Game result overlay not found");
         }
 
+        if (!(connectionOverlayElement instanceof HTMLDivElement)) {
+            throw new Error("Connection overlay not found");
+        }
+
+        const connectionTitle = connectionOverlayElement.querySelector(
+            ".connection-title",
+        );
+        const connectionMessage = connectionOverlayElement.querySelector(
+            ".connection-message",
+        );
+        const connectionBackButton = connectionOverlayElement.querySelector(
+            '[data-action="connection-back-to-menu"]',
+        );
+
+        if (
+            !(connectionTitle instanceof HTMLHeadingElement) ||
+            !(connectionMessage instanceof HTMLParagraphElement) ||
+            !(connectionBackButton instanceof HTMLButtonElement)
+        ) {
+            throw new Error("Connection overlay elements not found");
+        }
+
         this.gameHud = new GameHud(
             topHudElement,
             bottomHudElement,
@@ -40,6 +65,14 @@ export class GameScreen {
         );
         this.gameMap = new GameMap(gameMapElement);
         this.gameResultOverlay = new GameResultOverlay(resultOverlayElement);
+        this.connectionOverlay = connectionOverlayElement;
+        this.connectionTitle = connectionTitle;
+        this.connectionMessage = connectionMessage;
+        this.connectionBackCallback = null;
+
+        connectionBackButton.addEventListener("click", () => {
+            this.connectionBackCallback?.();
+        });
     }
 
     show() {
@@ -71,6 +104,28 @@ export class GameScreen {
 
     hideResult() {
         this.gameResultOverlay.hide();
+    }
+
+    showConnectionLost() {
+        this.connectionTitle.textContent = "Connection lost";
+        this.connectionMessage.textContent =
+            "The connection to the game server was lost.";
+        this.connectionOverlay.hidden = false;
+    }
+
+    showConnectionRestored() {
+        this.connectionTitle.textContent = "Connection restored";
+        this.connectionMessage.textContent =
+            "Return to the main menu to start or join a game again.";
+        this.connectionOverlay.hidden = false;
+    }
+
+    hideConnectionStatus() {
+        this.connectionOverlay.hidden = true;
+    }
+
+    onConnectionBack(callback) {
+        this.connectionBackCallback = callback;
     }
 
     onBackToMenu(callback) {

@@ -278,10 +278,37 @@ const tankController = new TankController(
 
 let isGameActive = false;
 let currentMaxLives = 5;
+let connectionLostDuringGame = false;
+
+function handleConnectionLost() {
+    if (!isGameActive) {
+        return;
+    }
+
+    connectionLostDuringGame = true;
+    tankController.isEnabled = false;
+    gameScreen.gameMap.isEnabled = false;
+    gameScreen.gameHud.timer.stopCountdown();
+
+    movingTankIds.clear();
+    soundEffects.stop("move", 0.15);
+    gameScreen.showConnectionLost();
+}
+
+socketClient.onDisconnected(handleConnectionLost);
+socketClient.onConnectError(handleConnectionLost);
+
+socketClient.onReconnected(() => {
+    if (connectionLostDuringGame) {
+        gameScreen.showConnectionRestored();
+    }
+});
 
 function endGameSession() {
     isGameActive = false;
+    connectionLostDuringGame = false;
     tankController.isEnabled = false;
+    gameScreen.gameHud.timer.stopCountdown();
     gameScreen.gameMap.applyEndGame();
 
     movingTankIds.clear();
@@ -293,6 +320,13 @@ function endGameSession() {
 
     soundEffects.stop("move", 0.15);
 }
+
+gameScreen.onConnectionBack(() => {
+    endGameSession();
+    socketClient.leaveLobby();
+    gameScreen.hideConnectionStatus();
+    showMainMenu();
+});
 
 function startGameSession(durationInSeconds = 180, maxLives = 5, gameEndsAt) {
     showScreen(gameScreen);
