@@ -14,42 +14,61 @@ export class GameMap {
      */
     constructor(element) {
         this.element = element;
+
         this.tanks = new Map();
-        this.localPlayerId = null;
-        this.socketClient = null;
         this.bullets = new Map();
         this.powerUps = new Map();
         this.walls = new Map();
+
+        this.currentPlayers = [];
+        this.currentBullets = [];
+        this.currentPowerUps = [];
+
+        this.localPlayerId = null;
+        this.socketClient = null;
         this.mapId = DEFAULT_MAP_ID;
-        this.element.dataset.mapId = this.mapId;
+        this.scale = 1;
         this.isEnabled = true;
+
+        this.element.dataset.mapId = this.mapId;
 
         document.addEventListener("mousemove", (event) => {
             this.rotateLocalTurret(event);
         });
 
         document.addEventListener("mousedown", (event) => {
-            if (!this.isEnabled) return;
-            if (event.button !== 0) return;
-            const target = event.target;
-            if (!(target instanceof Node)) return;
+            if (!this.isEnabled || event.button !== 0) {
+                return;
+            }
 
-            if (!this.element.contains(target)) return;
+            const target = event.target;
+
+            if (!(target instanceof Node)) {
+                return;
+            }
+
+            if (!this.element.contains(target)) {
+                return;
+            }
 
             const tankView = this.tanks.get(this.localPlayerId);
 
             if (tankView?.isCooldownActive()) {
                 tankView.flashCooldown();
             }
+
             this.socketClient?.shootPlayer();
         });
 
-        this.scale = 1;
-
-        window.addEventListener("resize", () => {
-            this.renderWalls();
+        this.resizeObserver = new ResizeObserver(() => {
             this.updateScale();
+            this.renderWalls();
+            this.renderPlayers(this.currentPlayers, this.localPlayerId);
+            this.renderBullets(this.currentBullets);
+            this.renderPowerUps(this.currentPowerUps);
         });
+
+        this.resizeObserver.observe(this.element);
     }
 
     bindSocket(socketClient) {
@@ -78,7 +97,6 @@ export class GameMap {
         }
 
         const rect = tankView.element.getBoundingClientRect();
-
         const centerX = rect.left + rect.width / 2;
         const centerY = rect.top + rect.height / 2;
 
@@ -93,9 +111,7 @@ export class GameMap {
     }
 
     renderWalls() {
-        const scale = this.scale;
         const activeWallIds = new Set();
-
         const mapLayout = getMapLayout(this.mapId);
 
         for (const wall of mapLayout.walls) {
@@ -106,15 +122,17 @@ export class GameMap {
                 wallView = document.createElement("div");
                 wallView.className = "wall";
                 wallView.setAttribute("aria-hidden", "true");
+
                 this.element.append(wallView);
                 this.walls.set(wallId, wallView);
             }
 
             wallView.dataset.wallVariant = wall.variant;
-            wallView.style.left = `${wall.x * scale}px`;
-            wallView.style.top = `${wall.y * scale}px`;
-            wallView.style.width = `${wall.width * scale}px`;
-            wallView.style.height = `${wall.height * scale}px`;
+            wallView.style.left = `${wall.x * this.scale}px`;
+            wallView.style.top = `${wall.y * this.scale}px`;
+            wallView.style.width = `${wall.width * this.scale}px`;
+            wallView.style.height = `${wall.height * this.scale}px`;
+
             activeWallIds.add(wallId);
         }
 
@@ -127,15 +145,22 @@ export class GameMap {
     }
 
     renderPlayers(players, localPlayerId) {
+        this.currentPlayers = players;
         this.localPlayerId = localPlayerId;
 
-        const scale = this.scale;
         const activePlayerIds = new Set();
 
         for (const player of players) {
             activePlayerIds.add(player.id);
 
             let tankView = this.tanks.get(player.id);
+
+            if (!tankView) {
+                tankView = new TankView(player.id);
+                this.tanks.set(player.id, tankView);
+                this.element.append(tankView.element);
+            }
+
             const turretAngleDegree =
                 ((player.turretAngleRad ?? -Math.PI / 2) * 180) / Math.PI - 90;
 
@@ -147,29 +172,23 @@ export class GameMap {
                     Date.now() < player.invincibilityUntil),
             );
 
-            if (!tankView) {
-                tankView = new TankView(player.id);
-
-                this.tanks.set(player.id, tankView);
-                this.element.append(tankView.element);
-            }
-
-            tankView.element.dataset.team = player.team ?? "";
-
             const wasAlive = tankView.isAlive;
             const wasDestroyed = wasAlive === true && isAlive === false;
 
             if (wasDestroyed) {
                 const centerX =
-                    (player.x + GAME_CONSTANTS.TANK.WIDTH / 2) * scale;
+                    (player.x + GAME_CONSTANTS.TANK.WIDTH / 2) * this.scale;
 
                 const centerY =
-                    (player.y + GAME_CONSTANTS.TANK.HEIGHT / 2) * scale;
+                    (player.y + GAME_CONSTANTS.TANK.HEIGHT / 2) * this.scale;
+
+                const tankWidth = GAME_CONSTANTS.TANK.WIDTH * this.scale;
+                const tankHeight = GAME_CONSTANTS.TANK.HEIGHT * this.scale;
 
                 this.createExplosion(
                     centerX,
                     centerY,
-                    GAME_CONSTANTS.TANK.WIDTH,
+                    Math.max(tankWidth, tankHeight),
                 );
             }
 
@@ -177,13 +196,20 @@ export class GameMap {
             tankView.setVisible(isAlive);
             tankView.setProtected(isProtected);
 
-            tankView.element.style.width = `${GAME_CONSTANTS.TANK.WIDTH * scale}px`;
-            tankView.element.style.height = `${GAME_CONSTANTS.TANK.HEIGHT * scale}px`;
+            tankView.element.style.width = `${
+                GAME_CONSTANTS.TANK.WIDTH * this.scale
+            }px`;
 
-            tankView.setPosition(player.x * scale, player.y * scale);
+            tankView.element.style.height = `${
+                GAME_CONSTANTS.TANK.HEIGHT * this.scale
+            }px`;
+
+            tankView.setPosition(player.x * this.scale, player.y * this.scale);
+
             const playerPosition =
                 player.position ??
                 (player.slot !== undefined ? player.slot + 1 : 1);
+
             const playerColor =
                 player.color ??
                 PLAYER_COLORS[(playerPosition - 1) % PLAYER_COLORS.length];
@@ -202,10 +228,8 @@ export class GameMap {
     }
 
     createExplosion(x, y, size) {
-        const explosionView = new ExplosionView({
-            x: x,
-            y: y,
-        });
+        const explosionView = new ExplosionView({ x, y });
+
         this.element.append(explosionView.applyAnimation(size));
     }
 
@@ -215,7 +239,8 @@ export class GameMap {
     }
 
     renderBullets(bullets) {
-        const scale = this.scale;
+        this.currentBullets = bullets;
+
         const activeBulletIds = new Set();
 
         for (const bullet of bullets) {
@@ -229,10 +254,13 @@ export class GameMap {
                 this.element.append(bulletView.element);
             }
 
-            const size = GAME_CONSTANTS.BULLET.RADIUS * 2 * scale;
+            const size = GAME_CONSTANTS.BULLET.RADIUS * 2 * this.scale;
 
             bulletView.setSize(size);
-            bulletView.setPosition(bullet.x * scale, bullet.y * scale);
+            bulletView.setPosition(
+                bullet.x * this.scale,
+                bullet.y * this.scale,
+            );
             bulletView.setDirection(bullet.vx, bullet.vy);
         }
 
@@ -243,6 +271,7 @@ export class GameMap {
                     bulletView.y,
                     bulletView.size * 2,
                 );
+
                 bulletView.remove();
                 this.bullets.delete(bulletId);
             }
@@ -250,7 +279,9 @@ export class GameMap {
     }
 
     renderPowerUps(powerUps) {
-        const POWER_UP_EMOJIS = {
+        this.currentPowerUps = powerUps;
+
+        const powerUpEmojis = {
             TANK_SPEED_BOOST: "💨",
             BULLET_SPEED_BOOST: "🚀",
             INVINCIBILITY: "🛡️",
@@ -268,27 +299,25 @@ export class GameMap {
             if (!powerUpElement) {
                 powerUpElement = document.createElement("div");
                 powerUpElement.className = "power-up";
+
                 this.element.append(powerUpElement);
                 this.powerUps.set(powerUpId, powerUpElement);
             }
 
-            powerUpElement.textContent = POWER_UP_EMOJIS[powerUp.type] ?? "";
+            const powerUpSize =
+                Math.min(powerUp.width, powerUp.height) * this.scale;
 
-            powerUpElement.style.left = `${
-                (powerUp.x / GAME_CONSTANTS.WORLD.WIDTH) * 100
-            }%`;
+            powerUpElement.textContent = powerUpEmojis[powerUp.type] ?? "";
 
-            powerUpElement.style.top = `${
-                (powerUp.y / GAME_CONSTANTS.WORLD.HEIGHT) * 100
-            }%`;
+            powerUpElement.style.left = `${powerUp.x * this.scale}px`;
 
-            powerUpElement.style.width = `${
-                (powerUp.width / GAME_CONSTANTS.WORLD.WIDTH) * 100
-            }%`;
+            powerUpElement.style.top = `${powerUp.y * this.scale}px`;
 
-            powerUpElement.style.height = `${
-                (powerUp.height / GAME_CONSTANTS.WORLD.HEIGHT) * 100
-            }%`;
+            powerUpElement.style.width = `${powerUp.width * this.scale}px`;
+
+            powerUpElement.style.height = `${powerUp.height * this.scale}px`;
+
+            powerUpElement.style.fontSize = `${powerUpSize * 0.7}px`;
         }
 
         for (const [powerUpId, powerUpElement] of this.powerUps) {
