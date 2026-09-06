@@ -297,6 +297,7 @@ function startGameSession(durationInSeconds = 180, maxLives = 5, gameEndsAt) {
     showScreen(gameScreen);
     currentMaxLives = maxLives;
     gameScreen.gameHud.playersStats.setMaxLives(maxLives);
+    gameScreen.gameMap.updateScale();
     gameScreen.gameHud.timer.startCountdown(
         durationInSeconds,
         () => {
