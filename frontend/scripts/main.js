@@ -188,10 +188,12 @@ socketClient.onCooldownStarted(({ playerId, cooldownMs }) => {
 
 socketClient.onGamePaused(() => {
     pauseMenuModal.applyPauseState(true);
+    gameScreen.gameHud.applyPauseState(true)
 });
 
 socketClient.onGameResumed(() => {
     pauseMenuModal.applyPauseState(false);
+    gameScreen.gameHud.applyPauseState(false);
     pauseMenuModal.hide();
 });
 
