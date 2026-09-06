@@ -132,10 +132,16 @@ export class LoopingSound {
     stop(fadeSeconds = 0.3) {
         this.isPlaying = false;
 
-        if (!this.activeSource || !this.outputGain) {
+        if (!this.activeSource || !this.outputGain || !this.audioContext) {
             return;
         }
 
-        this.applyGain(0, Math.max(fadeSeconds, 0) / 5);
+        const now = this.audioContext.currentTime;
+        const fadeDuration = Math.max(fadeSeconds, 0);
+        const source = this.activeSource;
+
+        this.applyGain(0, Math.max(fadeDuration / 5, 0.001));
+
+        source.stop(now + fadeDuration);
     }
 }
