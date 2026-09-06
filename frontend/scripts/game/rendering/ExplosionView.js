@@ -18,24 +18,39 @@ export class ExplosionView {
     }
 
     applyAnimation(size) {
-        console.log("animation started");
-
         this.element = document.createElement("img");
+
         this.element.style.width = `${size * 1.75}px`;
         this.element.style.height = `${size * 1.75}px`;
+        
         this.element.className = "explosion";
         this.element.style.transform = `translate(${this.position.x}px, ${this.position.y}px) translate(-50%, -50%)`;
-        for (let index = 0; index < this.frames.length; index++) {
-            setTimeout(() => {
-                this.element.src = this.frames[index].src;
-            }, this.framesDelay * index);
-        }
-        setTimeout(
-            () => {
+        
+        let frameIndex = 0;
+        let previousTime = 0;
+        const frameDuration = 100;
+
+        const animate = (currentTime) => {
+            if (!previousTime) {
+                previousTime = currentTime;
+            }
+
+            if (currentTime - previousTime >= frameDuration) {
+                frameIndex += 1;
+                previousTime = currentTime;
+            }
+
+            if (frameIndex >= this.frames.length) {
                 this.element.remove();
-            },
-            this.framesDelay * this.frames.length + 100,
-        );
+                return;
+            }
+
+            this.element.src = this.frames[frameIndex].src;
+            this.animationId = requestAnimationFrame(animate);
+        };
+
+        this.animationId = requestAnimationFrame(animate);
+
         return this.element;
     }
 }
