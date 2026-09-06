@@ -9,6 +9,16 @@ export class InputHandler {
         document.addEventListener("keyup", (event) => {
             this.pressedKeys.delete(event.key.toLowerCase());
         });
+
+        window.addEventListener("blur", () => {
+            this.pressedKeys.clear();
+        });
+
+        document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "hidden") {
+                this.pressedKeys.clear();
+            }
+        });
     }
 
     getDirection() {
