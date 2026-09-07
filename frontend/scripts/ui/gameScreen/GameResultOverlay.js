@@ -38,6 +38,23 @@ export class GameResultOverlay {
         this.deathElement = deathsElement;
         this.backToMenuButton = backToMenuButton;
         this.statsElement = statsElement;
+
+        document.addEventListener(
+            "keydown",
+            (event) => {
+                if (event.key !== "Escape" || !this.element.open) {
+                    return;
+                }
+
+                event.preventDefault();
+                event.stopImmediatePropagation();
+            },
+            true,
+        );
+        
+        this.element.addEventListener("cancel", (event) => {
+            event.preventDefault();
+        });
     }
 
     show() {
