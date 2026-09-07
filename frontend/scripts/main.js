@@ -187,11 +187,20 @@ socketClient.onCooldownStarted(({ playerId, cooldownMs }) => {
 });
 
 socketClient.onGamePaused(() => {
+    isGameActive = false;
+    tankController.isEnabled = false;
+    gameScreen.gameMap.isEnabled = false;
+
     pauseMenuModal.applyPauseState({ isPaused: true });
     gameScreen.gameHud.applyPauseState({ isPaused: true });
 });
 
-socketClient.onGameResumed(() => {
+socketClient.onGameResumed(({ gameEndsAt }) => {
+    isGameActive = true;
+    tankController.isEnabled = true;
+    gameScreen.gameMap.isEnabled = true;
+    gameScreen.gameHud.timer.runGameTimerUntil(gameEndsAt);
+
     pauseMenuModal.applyPauseState({ isPaused: false });
     gameScreen.gameHud.applyPauseState({ isPaused: false });
     pauseMenuModal.hide();

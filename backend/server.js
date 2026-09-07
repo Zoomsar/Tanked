@@ -502,7 +502,7 @@ io.on("connection", (socket) => {
         const lobby = lobbies.get(lobbyCode);
         const player = lobby?.playerStates.get(socket.id);
 
-        if (!player || !player.isAlive  || lobby.isPaused) return;
+        if (!player || !player.isAlive  || !lobby?.isGameActive || lobby.isPaused) return;
         if (!Number.isFinite(angleRad)) return;
         player.turretAngleRad = angleRad;
     });
