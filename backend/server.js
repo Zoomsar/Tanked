@@ -69,7 +69,7 @@ function broadcastConnectedCount() {
 
 function broadcastPlayers() {
     for (const lobby of lobbies.values()) {
-        if (!lobby.isGameActive) {
+        if (!lobby.isGameActive || lobby.isPaused) {
             continue;
         }
 
@@ -951,7 +951,7 @@ io.on("connection", (socket) => {
 
         if (!lobby?.isGameActive) return;
         if (lobby.hostId !== socket.id) return;
-        if (lobby.isPaused) return;
+        if (lobby.isPaused || lobby.hasUsedPause) return;
 
         lobby.isPaused = true;
         lobby.hasUsedPause = true;
@@ -1337,7 +1337,7 @@ setInterval(() => {
     broadcastPlayers();
 
     for (const lobby of lobbies.values()) {
-        if (!lobby.isGameActive) {
+        if (!lobby.isGameActive || lobby.isPaused) {
             continue;
         }
 
