@@ -192,6 +192,7 @@ socketClient.onGamePaused(({ pauseEndsAt }) => {
     gameScreen.gameMap.isEnabled = false;
     gameScreen.gameMap.applyPauseState(true);
     gameScreen.gameHud.timer.runGameTimerUntil(pauseEndsAt);
+    pauseMenuModal.disableHostPause();
 
     pauseMenuModal.applyPauseState({ isPaused: true });
     gameScreen.gameHud.applyPauseState({ isPaused: true });

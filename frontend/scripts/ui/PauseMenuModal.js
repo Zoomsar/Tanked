@@ -111,6 +111,12 @@ export class PauseMenuModal {
         this.pauseHeader.hidden = !isPaused;
     }
 
+    disableHostPause() {
+        if (this.hostActionButton) {
+            this.hostActionButton.disabled = true;
+        }
+    }
+
     onLeaveGame(callback) {
         this.leaveGameButton.addEventListener("click", () => {
             this.endGame();

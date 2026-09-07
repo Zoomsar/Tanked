@@ -637,6 +637,7 @@ io.on("connection", (socket) => {
             gameStartTimer: null,
             gameEndTimer: null,
             pauseTimer: null,
+            hasUsedPause: false,
             players: [
                 {
                     id: socket.id,
@@ -826,6 +827,8 @@ io.on("connection", (socket) => {
 
         const initialLives = lobby.lives ?? GAME_CONSTANTS.PLAYERS.MAX_LIVES;
         lobby.isGameActive = false;
+        lobby.isPaused = false;
+        lobby.hasUsedPause = false;
 
         if (lobby.mode === "teams") {
             lobby.teamLives = {
@@ -936,6 +939,7 @@ io.on("connection", (socket) => {
         if (lobby.isPaused) return;
 
         lobby.isPaused = true;
+        lobby.hasUsedPause = true;
 
         const remainingGameTimeMs = Math.max(0, lobby.gameEndsAt - Date.now());
 
