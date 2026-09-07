@@ -148,6 +148,16 @@ socketClient.onUsersUpdated((users) => {
 });
 
 socketClient.onPlayersUpdated((players) => {
+    const localPlayer = players.find(
+        (player) => player.id === socketClient.getId(),
+    );
+
+    if (localPlayer?.isAlive && !wasLocalPlayerAlive) {
+        tankController.resetDirection();
+    }
+
+    wasLocalPlayerAlive = localPlayer?.isAlive ?? false;
+
     gameScreen.gameMap.renderPlayers(players, socketClient.getId());
     gameScreen.gameHud.playersStats.setPlayers(players);
 });
@@ -307,6 +317,7 @@ const tankController = new TankController(
 let isGameActive = false;
 let currentMaxLives = 5;
 let connectionLostDuringGame = false;
+let wasLocalPlayerAlive = false;
 
 function handleConnectionLost() {
     if (!isGameActive) {
@@ -335,6 +346,7 @@ socketClient.onReconnected(() => {
 function endGameSession() {
     isGameActive = false;
     connectionLostDuringGame = false;
+    wasLocalPlayerAlive = false;
     tankController.isEnabled = false;
     gameScreen.gameHud.timer.stopCountdown();
     pauseMenuModal.endGame();
@@ -372,6 +384,7 @@ function startGameSession(durationInSeconds = 180, maxLives = 5, gameEndsAt) {
         () => {
             soundEffects.play("game-start");
             isGameActive = true;
+            tankController.resetDirection();
             tankController.isEnabled = true;
             gameScreen.gameMap.isEnabled = true;
         },
