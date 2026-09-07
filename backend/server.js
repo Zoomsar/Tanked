@@ -950,6 +950,10 @@ setInterval(() => {
     const now = Date.now();
 
     for (const lobby of lobbies.values()) {
+        if (lobby.isPaused) {
+            continue;
+        }
+
         const powerUp = lobby.powerUp;
 
         if (
