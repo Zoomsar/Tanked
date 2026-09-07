@@ -5,12 +5,12 @@ export class GameController {
     /**
      * @param {GameScreen} gameScreen
      * @param {() => void} showMainMenu
-     * @param {PauseMenuModal} pauseMenuModal 
+     * @param {PauseMenuModal} pauseMenuModal
      */
     constructor(gameScreen, showMainMenu, pauseMenuModal) {
         this.gameScreen = gameScreen;
         this.showMainMenu = showMainMenu;
-        this.pauseMenuModal = pauseMenuModal
+        this.pauseMenuModal = pauseMenuModal;
 
         this.gameScreen.onBackToMenu(() => {
             this.gameScreen.hideResult();
@@ -22,7 +22,7 @@ export class GameController {
      * @param {{winnerId: string | null, winnerIds?: string[], name: string | null, color: string | null, kills?: number | null, deaths?: number | null, isDraw?: boolean, isTeamGame?: boolean}} result
      */
     handleGameEnded(result) {
-        this.pauseMenuModal.endGame()
+        this.pauseMenuModal.endGame();
         this.gameScreen.showResult(result);
     }
 }

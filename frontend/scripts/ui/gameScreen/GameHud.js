@@ -27,7 +27,7 @@ export class GameHud {
         );
     }
 
-    applyPauseState({isPaused}) {
+    applyPauseState({ isPaused }) {
         this.timerElement.hidden = isPaused;
         this.pauseIndicator.hidden = !isPaused;
     }

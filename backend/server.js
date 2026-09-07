@@ -22,8 +22,6 @@ import {
     tankCollectsPowerUp,
     wallOverlap,
 } from "../shared/game/collision.js";
-import jwt from "jsonwebtoken";
-import pool from "./config/db.js";
 import {
     getPlayerStatistics,
     recordMatchStatistics,
@@ -617,8 +615,10 @@ io.on("connection", (socket) => {
             gameTime: 180,
             lives: 5,
             isGameActive: false,
+            isPaused: false,
             gameStartTimer: null,
             gameEndTimer: null,
+            pauseTimer: null,
             players: [
                 {
                     id: socket.id,
@@ -906,6 +906,18 @@ io.on("connection", (socket) => {
         if (typeof acknowledge === "function") {
             acknowledge();
         }
+    });
+
+    socket.on("pause-game", () => {
+        const code = lobbyBySocket.get(socket.id);
+        const lobby = lobbies.get(code);
+
+        if (!lobby?.isGameActive) return;
+        if (lobby.hostId !== socket.id) return;
+        if (lobby.isPaused) return;
+
+        lobby.isPaused = true;
+        io.to(code).emit("game-paused");
     });
 });
 

@@ -22,10 +22,10 @@ export class ExplosionView {
 
         this.element.style.width = `${size * 1.75}px`;
         this.element.style.height = `${size * 1.75}px`;
-        
+
         this.element.className = "explosion";
         this.element.style.transform = `translate(${this.position.x}px, ${this.position.y}px) translate(-50%, -50%)`;
-        
+
         let frameIndex = 0;
         let previousTime = 0;
         const frameDuration = 100;
