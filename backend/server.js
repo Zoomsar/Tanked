@@ -469,7 +469,7 @@ io.on("connection", (socket) => {
         const lobby = lobbies.get(lobbyCode);
         const player = lobby?.playerStates.get(socket.id);
 
-        if (!player || !player.isAlive || !lobby?.isGameActive) return;
+        if (!player || !player.isAlive || !lobby?.isGameActive || lobby.isPaused) return;
 
         const wasMoving = player.direction.x !== 0 || player.direction.y !== 0;
 
@@ -502,7 +502,7 @@ io.on("connection", (socket) => {
         const lobby = lobbies.get(lobbyCode);
         const player = lobby?.playerStates.get(socket.id);
 
-        if (!player || !player.isAlive) return;
+        if (!player || !player.isAlive  || lobby.isPaused) return;
         if (!Number.isFinite(angleRad)) return;
         player.turretAngleRad = angleRad;
     });
@@ -512,7 +512,7 @@ io.on("connection", (socket) => {
         const lobby = lobbies.get(lobbyCode);
         const player = lobby?.playerStates.get(socket.id);
 
-        if (!player || !player.isAlive || !lobby?.isGameActive) return;
+        if (!player || !player.isAlive || !lobby?.isGameActive || lobby.isPaused) return;
 
         const now = Date.now();
         if (player.spawnProtectedUntil && now < player.spawnProtectedUntil)
