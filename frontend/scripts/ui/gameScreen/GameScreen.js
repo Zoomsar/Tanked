@@ -1,6 +1,7 @@
 import { GameHud } from "./GameHud.js";
 import { GameMap } from "../../game/rendering/GameMap.js";
 import { GameResultOverlay } from "./GameResultOverlay.js";
+import { GameNotifications } from "./GameNotifications.js";
 
 export class GameScreen {
     /**
@@ -18,6 +19,9 @@ export class GameScreen {
         );
         const connectionOverlayElement = this.element.querySelector(
             ".connection-overlay",
+        );
+        const gameNotificationsElement = this.element.querySelector(
+            ".game-system-messages",
         );
 
         if (!(topHudElement instanceof HTMLDivElement)) {
@@ -57,6 +61,9 @@ export class GameScreen {
             throw new Error("Connection overlay elements not found");
         }
 
+        if (!(gameNotificationsElement instanceof HTMLDivElement)) {
+            throw new Error("Game notifications element not found");
+        }
         this.gameHud = new GameHud(
             topHudElement,
             bottomHudElement,
@@ -72,6 +79,9 @@ export class GameScreen {
         connectionBackButton.addEventListener("click", () => {
             this.connectionBackCallback?.();
         });
+        this.gameNotifications = new GameNotifications(
+            gameNotificationsElement,
+        );
     }
 
     show() {
