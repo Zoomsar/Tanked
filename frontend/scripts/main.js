@@ -190,6 +190,7 @@ socketClient.onGamePaused(({ pauseEndsAt }) => {
     isGameActive = false;
     tankController.isEnabled = false;
     gameScreen.gameMap.isEnabled = false;
+    gameScreen.gameMap.applyPauseState(true);
     gameScreen.gameHud.timer.runGameTimerUntil(pauseEndsAt);
 
     pauseMenuModal.applyPauseState({ isPaused: true });
@@ -200,6 +201,7 @@ socketClient.onGameResumed(({ gameEndsAt }) => {
     isGameActive = true;
     tankController.isEnabled = true;
     gameScreen.gameMap.isEnabled = true;
+    gameScreen.gameMap.applyPauseState(false);
     gameScreen.gameHud.timer.runGameTimerUntil(gameEndsAt);
 
     pauseMenuModal.applyPauseState({ isPaused: false });
