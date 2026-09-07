@@ -32,4 +32,8 @@ export class TankController {
         this.previousDirection = { ...direction };
         this.socketClient.movePlayer(direction);
     }
+
+    resetDirection() {
+        this.previousDirection = { x: 0, y: 0 };
+    }
 }
