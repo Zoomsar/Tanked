@@ -186,10 +186,11 @@ socketClient.onCooldownStarted(({ playerId, cooldownMs }) => {
     }
 });
 
-socketClient.onGamePaused(() => {
+socketClient.onGamePaused(({ pauseEndsAt }) => {
     isGameActive = false;
     tankController.isEnabled = false;
     gameScreen.gameMap.isEnabled = false;
+    gameScreen.gameHud.timer.runGameTimerUntil(pauseEndsAt);
 
     pauseMenuModal.applyPauseState({ isPaused: true });
     gameScreen.gameHud.applyPauseState({ isPaused: true });

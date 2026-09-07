@@ -469,7 +469,13 @@ io.on("connection", (socket) => {
         const lobby = lobbies.get(lobbyCode);
         const player = lobby?.playerStates.get(socket.id);
 
-        if (!player || !player.isAlive || !lobby?.isGameActive || lobby.isPaused) return;
+        if (
+            !player ||
+            !player.isAlive ||
+            !lobby?.isGameActive ||
+            lobby.isPaused
+        )
+            return;
 
         const wasMoving = player.direction.x !== 0 || player.direction.y !== 0;
 
@@ -502,7 +508,13 @@ io.on("connection", (socket) => {
         const lobby = lobbies.get(lobbyCode);
         const player = lobby?.playerStates.get(socket.id);
 
-        if (!player || !player.isAlive  || !lobby?.isGameActive || lobby.isPaused) return;
+        if (
+            !player ||
+            !player.isAlive ||
+            !lobby?.isGameActive ||
+            lobby.isPaused
+        )
+            return;
         if (!Number.isFinite(angleRad)) return;
         player.turretAngleRad = angleRad;
     });
@@ -512,7 +524,13 @@ io.on("connection", (socket) => {
         const lobby = lobbies.get(lobbyCode);
         const player = lobby?.playerStates.get(socket.id);
 
-        if (!player || !player.isAlive || !lobby?.isGameActive || lobby.isPaused) return;
+        if (
+            !player ||
+            !player.isAlive ||
+            !lobby?.isGameActive ||
+            lobby.isPaused
+        )
+            return;
 
         const now = Date.now();
         if (player.spawnProtectedUntil && now < player.spawnProtectedUntil)
@@ -911,6 +929,7 @@ io.on("connection", (socket) => {
     socket.on("pause-game", () => {
         const code = lobbyBySocket.get(socket.id);
         const lobby = lobbies.get(code);
+        const PAUSE_DURATION_MS = 15_000;
 
         if (!lobby?.isGameActive) return;
         if (lobby.hostId !== socket.id) return;
@@ -926,8 +945,11 @@ io.on("connection", (socket) => {
         }
 
         lobby.pausedGameTimeMs = remainingGameTimeMs;
+        lobby.pauseEndsAt = Date.now() + PAUSE_DURATION_MS;
 
-        io.to(code).emit("game-paused");
+        io.to(code).emit("game-paused", {
+            pauseEndsAt: lobby.pauseEndsAt,
+        });
 
         lobby.pauseTimer = setTimeout(() => {
             lobby.pauseTimer = null;
@@ -941,7 +963,7 @@ io.on("connection", (socket) => {
             io.to(code).emit("game-resumed", {
                 gameEndsAt: lobby.gameEndsAt,
             });
-        }, 15_000);
+        }, PAUSE_DURATION_MS);
     });
 });
 
