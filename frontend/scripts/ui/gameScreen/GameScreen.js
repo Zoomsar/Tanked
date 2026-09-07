@@ -40,9 +40,8 @@ export class GameScreen {
             throw new Error("Connection overlay not found");
         }
 
-        const connectionTitle = connectionOverlayElement.querySelector(
-            ".connection-title",
-        );
+        const connectionTitle =
+            connectionOverlayElement.querySelector(".connection-title");
         const connectionMessage = connectionOverlayElement.querySelector(
             ".connection-message",
         );

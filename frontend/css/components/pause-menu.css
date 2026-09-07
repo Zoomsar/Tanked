@@ -39,6 +39,33 @@
     text-align: center;
 }
 
+.pause-pause-game {
+    background-color: var(--color-surface-secondary);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+}
+
+.pause-pause-game:hover {
+    background-color: var(--color-surface-hover);
+}
+
+.pause-pause-game:disabled {
+    background-color: var(--color-surface-secondary);
+    color: var(--color-text-secondary);
+    border-color: var(--color-border);
+    opacity: 0.5;
+}
+
+#pause-menu button:disabled,
+#pause-menu button:disabled:hover {
+    cursor: not-allowed;
+    transform: translateY(0);
+}
+
+.pause-pause-game:focus {
+    outline: none;
+}
+
 .pause-resume-button {
     background-color: var(--color-success);
     color: var(--color-button-text);

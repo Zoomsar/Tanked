@@ -1,13 +1,16 @@
 import { GameScreen } from "../ui/gameScreen/GameScreen.js";
+import { PauseMenuModal } from "../ui/PauseMenuModal.js";
 
 export class GameController {
     /**
      * @param {GameScreen} gameScreen
      * @param {() => void} showMainMenu
+     * @param {PauseMenuModal} pauseMenuModal
      */
-    constructor(gameScreen, showMainMenu) {
+    constructor(gameScreen, showMainMenu, pauseMenuModal) {
         this.gameScreen = gameScreen;
         this.showMainMenu = showMainMenu;
+        this.pauseMenuModal = pauseMenuModal;
 
         this.gameScreen.onBackToMenu(() => {
             this.gameScreen.hideResult();
@@ -16,10 +19,10 @@ export class GameController {
     }
 
     /**
-     * Temporary public entry point for the future game-ended socket event.
      * @param {{winnerId: string | null, winnerIds?: string[], name: string | null, color: string | null, kills?: number | null, deaths?: number | null, isDraw?: boolean, isTeamGame?: boolean}} result
      */
     handleGameEnded(result) {
+        this.pauseMenuModal.endGame();
         this.gameScreen.showResult(result);
     }
 }

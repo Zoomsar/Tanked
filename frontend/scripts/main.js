@@ -186,6 +186,30 @@ socketClient.onCooldownStarted(({ playerId, cooldownMs }) => {
     }
 });
 
+socketClient.onGamePaused(({ pauseEndsAt }) => {
+    isGameActive = false;
+    tankController.isEnabled = false;
+    gameScreen.gameMap.isEnabled = false;
+    gameScreen.gameMap.applyPauseState(true);
+    gameScreen.gameHud.timer.runGameTimerUntil(pauseEndsAt);
+    pauseMenuModal.disableHostPause();
+
+    pauseMenuModal.applyPauseState({ isPaused: true });
+    gameScreen.gameHud.applyPauseState({ isPaused: true });
+});
+
+socketClient.onGameResumed(({ gameEndsAt }) => {
+    isGameActive = true;
+    tankController.isEnabled = true;
+    gameScreen.gameMap.isEnabled = true;
+    gameScreen.gameMap.applyPauseState(false);
+    gameScreen.gameHud.timer.runGameTimerUntil(gameEndsAt);
+
+    pauseMenuModal.applyPauseState({ isPaused: false });
+    gameScreen.gameHud.applyPauseState({ isPaused: false });
+    pauseMenuModal.hide();
+});
+
 /** @type {Set<string>} */
 const movingTankIds = new Set();
 let movementSoundStopTimeoutId = null;
@@ -268,7 +292,11 @@ const playerTank = new Tank("local-player", { x: 100, y: 100 });
 
 const authController = new AuthController(authModal, authButton, socketClient);
 
-const gameController = new GameController(gameScreen, showMainMenu);
+const gameController = new GameController(
+    gameScreen,
+    showMainMenu,
+    pauseMenuModal,
+);
 
 const tankController = new TankController(
     playerTank,
@@ -309,6 +337,7 @@ function endGameSession() {
     connectionLostDuringGame = false;
     tankController.isEnabled = false;
     gameScreen.gameHud.timer.stopCountdown();
+    pauseMenuModal.endGame();
     gameScreen.gameMap.applyEndGame();
 
     movingTankIds.clear();
@@ -355,6 +384,7 @@ function startGameSession(durationInSeconds = 180, maxLives = 5, gameEndsAt) {
 
 const lobbyMenuController = new LobbyMenuController(
     lobbyMenu,
+    pauseMenuModal,
     socketClient,
     () => showScreen(mainMenu),
     (gameTime, maxLives, gameEndsAt) => {
@@ -455,6 +485,10 @@ chatToggle.addEventListener("click", () => {
 });
 
 // ===== Pause menu events =====
+
+pauseMenuModal.onHostPause(() => {
+    socketClient.pauseGame();
+});
 
 pauseMenuModal.onLeaveGame(() => {
     pauseMenuModal.hide();

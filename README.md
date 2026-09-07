@@ -1,6 +1,6 @@
 # Tanked! 🪖
 
-"Tanked!" is a multiplayer game with tanks. The game is similar to Wii Plays "Tanks!" minigame and also Ataris "Combat".
+"Tanked!" is a multiplayer tank game. It is similar to the "Tanks!" minigame from Wii Play and Atari's "Combat".
 
 ## Tech stack
 
@@ -24,19 +24,19 @@
 
 - 2-4 players
 - variable maps
-- the tanks bullets ricochet of walls
+- tank bullets ricochet off walls
 - FFA and teams mode
-- WASD for moving tank, mouse for shooting and aiming
-- time limit and player lives set by lobby host
+- WASD or arrow keys for moving tanks; mouse for aiming and shooting
+- time limit and player lives set by the lobby host
 - custom power-ups
 
-## Main UI fetaures
+## Main UI features
 
-- create and join game through main menu
-- see players list in lobbies
-- users must login and have different usernames
-- jank free and minimum 60 FPS
-- open menu while in-game and be able to quit game and change settings
+- create and join games through the main menu
+- see the player list in lobbies
+- users must log in and have unique usernames
+- smooth gameplay targeting 60 FPS
+- open the in-game menu to quit or change settings
 - no use of the `<canvas>` element
 - player stats are saved (wins, losses)
 
@@ -68,11 +68,21 @@ To run the project on your own computer:
 1. Clone the repository and open the project folder.
 2. Install the dependencies with `npm install`.
 3. Open psql, pgAdmin or another PostgreSQL client and create a database.
-4. Create a .env file and enter your db information (take a look at .env.example).
-5. Create the db tables by inserting setup.sql (in backend folder) into your query tool.
-6. Then finally, in terminal, run `npm run dev`.
+4. Create a `.env` file and enter your database information (see `.env.example`).
+5. Create the database tables by running `backend/sql/setup.sql` in your query tool.
+6. Run `npm run dev` in the terminal.
 
-(For review team: the game can also be tested online, so project setup is not needed. Contact project leader to get game link.)
+Game link (project leader must start server): https://smirk-scribble-confider.ngrok-free.dev/
+
+## How to play
+
+1. Create an account or log in from the main menu.
+2. Select **Create lobby** to host a game, or select **Join lobby** to enter an available game.
+3. The host chooses the map, game mode, player limit, time limit, and lives. All players mark themselves ready before the host starts the game.
+4. Move with `W`, `A`, `S`, and `D` or the arrow keys. Aim with the mouse and left-click inside the game map to fire.
+5. Bullets bounce off walls, and collected power-ups provide temporary advantages. Eliminate opponents or have the highest number of remaining lives when the timer ends to win.
+6. Press `Escape` to open the pause menu. The host can pause a game once for 15 seconds; the pause countdown is shown in the HUD, and movement, aiming, and shooting are disabled until play resumes.
+7. Use the pause menu to change settings or leave the game. Your results update your saved win/loss statistics.
 
 ## Full project structure
 

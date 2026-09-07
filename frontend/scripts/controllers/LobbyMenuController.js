@@ -1,10 +1,12 @@
 import { SocketClient } from "../network/SocketClient.js";
 import { LobbyMenu } from "../ui/LobbyMenu.js";
 import { SoundEffects } from "../../audio/SoundEffects.js";
+import { PauseMenuModal } from "../ui/PauseMenuModal.js";
 
 export class LobbyMenuController {
     /**
      * @param {LobbyMenu} lobbyMenu
+     * @param {PauseMenuModal} pauseMenuModal 
      * @param {SocketClient} socketClient
      * @param {() => void} showMainMenu
      * @param {(gameTime?: number, lives?: number, gameEndsAt?: number) => void} showGameScreen
@@ -13,12 +15,14 @@ export class LobbyMenuController {
      */
     constructor(
         lobbyMenu,
+        pauseMenuModal,
         socketClient,
         showMainMenu,
         showGameScreen,
         soundEffects,
     ) {
         this.lobbyMenu = /** @type {LobbyMenu} */ (lobbyMenu);
+        this.pauseMenuModal = pauseMenuModal;
         this.socketClient = /** @type {SocketClient} */ (socketClient);
         this.showMainMenu = showMainMenu;
         this.showGameScreen = showGameScreen;
@@ -62,6 +66,9 @@ export class LobbyMenuController {
             const gameTime = data?.gameTime ?? this.lobby?.gameTime ?? 180;
             const lives = data?.lives ?? this.lobby?.lives ?? 5;
             const gameEndsAt = data?.gameEndsAt;
+            this.pauseMenuModal.startGame({
+                isHost: this.socketClient.getId() === this.lobby.hostId,
+            });
             this.showGameScreen?.(gameTime, lives, gameEndsAt);
         });
     }

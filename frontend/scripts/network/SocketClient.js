@@ -189,4 +189,16 @@ export class SocketClient {
     onCooldownStarted(callback) {
         this.socket.on("cooldown-started", callback);
     }
+
+    pauseGame() {
+        this.socket.emit("pause-game");
+    }
+
+    onGamePaused(callback) {
+        this.socket.on("game-paused", callback);
+    }
+
+    onGameResumed(callback) {
+        this.socket.on("game-resumed", callback);
+    }
 }
