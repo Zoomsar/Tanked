@@ -143,6 +143,23 @@ socketClient.onMessage((message) => {
     chatBox.addMessage(message);
 });
 
+socketClient.onLobbySystemMessage((message) => {
+    if (
+        !isGameSessionActive ||
+        typeof message?.playerName !== "string" ||
+        typeof message.playerColor !== "string" ||
+        typeof message.reason !== "string"
+    ) {
+        return;
+    }
+    gameScreen.gameNotifications.addMessage({
+        playerName: message.playerName,
+        playerColor: message.playerColor,
+        messageText: message.reason,
+        timestamp: Date.now(),
+    });
+});
+
 socketClient.onUsersUpdated((users) => {
     chatBox.renderUsers(users);
 });
@@ -186,7 +203,11 @@ socketClient.onCooldownStarted(({ playerId, cooldownMs }) => {
     }
 });
 
-socketClient.onGamePaused(({ pauseEndsAt }) => {
+socketClient.onGamePaused(({ pauseEndsAt, playerName, playerColor }) => {
+    if (!isGameSessionActive || connectionLostDuringGame) {
+        return;
+    }
+
     isGameActive = false;
     tankController.isEnabled = false;
     gameScreen.gameMap.isEnabled = false;
@@ -196,9 +217,20 @@ socketClient.onGamePaused(({ pauseEndsAt }) => {
 
     pauseMenuModal.applyPauseState({ isPaused: true });
     gameScreen.gameHud.applyPauseState({ isPaused: true });
+
+    gameScreen.gameNotifications.addMessage({
+        playerName,
+        playerColor,
+        messageText: "paused the game",
+        timestamp: Date.now(),
+    });
 });
 
-socketClient.onGameResumed(({ gameEndsAt }) => {
+socketClient.onGameResumed(({ gameEndsAt, playerName, playerColor }) => {
+    if (!isGameSessionActive || connectionLostDuringGame) {
+        return;
+    }
+
     isGameActive = true;
     tankController.isEnabled = true;
     gameScreen.gameMap.isEnabled = true;
@@ -208,6 +240,13 @@ socketClient.onGameResumed(({ gameEndsAt }) => {
     pauseMenuModal.applyPauseState({ isPaused: false });
     gameScreen.gameHud.applyPauseState({ isPaused: false });
     pauseMenuModal.hide();
+
+    gameScreen.gameNotifications.addMessage({
+        playerName,
+        playerColor,
+        messageText: "resumed the game",
+        timestamp: Date.now(),
+    });
 });
 
 /** @type {Set<string>} */
@@ -305,15 +344,18 @@ const tankController = new TankController(
 );
 
 let isGameActive = false;
+let isGameSessionActive = false;
 let currentMaxLives = 5;
 let connectionLostDuringGame = false;
 
 function handleConnectionLost() {
-    if (!isGameActive) {
+    if (!isGameSessionActive) {
         return;
     }
 
     connectionLostDuringGame = true;
+    isGameActive = false;
+    pauseMenuModal.endGame();
     tankController.isEnabled = false;
     gameScreen.gameMap.isEnabled = false;
     gameScreen.gameHud.timer.stopCountdown();
@@ -333,6 +375,7 @@ socketClient.onReconnected(() => {
 });
 
 function endGameSession() {
+    isGameSessionActive = false;
     isGameActive = false;
     connectionLostDuringGame = false;
     tankController.isEnabled = false;
@@ -358,6 +401,9 @@ gameScreen.onConnectionBack(() => {
 });
 
 function startGameSession(durationInSeconds = 180, maxLives = 5, gameEndsAt) {
+    isGameSessionActive = true;
+    connectionLostDuringGame = false;
+    gameScreen.hideConnectionStatus();
     showScreen(gameScreen);
     currentMaxLives = maxLives;
     gameScreen.gameHud.playersStats.setMaxLives(maxLives);
