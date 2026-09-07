@@ -51,7 +51,7 @@ export class GameResultOverlay {
             },
             true,
         );
-        
+
         this.element.addEventListener("cancel", (event) => {
             event.preventDefault();
         });

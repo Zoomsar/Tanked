@@ -825,6 +825,17 @@ io.on("connection", (socket) => {
         if (lobby.hostId !== socket.id) return;
         if (lobby.mode === "teams" && lobby.players.length !== 4) return;
 
+        if (
+            lobby.mode === "ffa" &&
+            (lobby.players.length < 2 || lobby.players.length > 4)
+        ) {
+            return;
+        }
+
+        if (!lobby.players.every((player) => player.isReady)) {
+            return;
+        }
+
         const initialLives = lobby.lives ?? GAME_CONSTANTS.PLAYERS.MAX_LIVES;
         lobby.isGameActive = false;
         lobby.isPaused = false;
