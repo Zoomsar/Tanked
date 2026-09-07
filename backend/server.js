@@ -917,7 +917,31 @@ io.on("connection", (socket) => {
         if (lobby.isPaused) return;
 
         lobby.isPaused = true;
+
+        const remainingGameTimeMs = Math.max(0, lobby.gameEndsAt - Date.now());
+
+        if (lobby.gameEndTimer) {
+            clearTimeout(lobby.gameEndTimer);
+            lobby.gameEndTimer = null;
+        }
+
+        lobby.pausedGameTimeMs = remainingGameTimeMs;
+
         io.to(code).emit("game-paused");
+
+        lobby.pauseTimer = setTimeout(() => {
+            lobby.pauseTimer = null;
+            lobby.isPaused = false;
+
+            lobby.gameEndsAt = Date.now() + lobby.pausedGameTimeMs;
+            lobby.gameEndTimer = setTimeout(() => {
+                endGame(lobby, "timeout");
+            }, lobby.pausedGameTimeMs);
+
+            io.to(code).emit("game-resumed", {
+                gameEndsAt: lobby.gameEndsAt,
+            });
+        }, 15_000);
     });
 });
 
