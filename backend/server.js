@@ -69,6 +69,10 @@ function broadcastConnectedCount() {
 
 function broadcastPlayers() {
     for (const lobby of lobbies.values()) {
+        if (!lobby.isGameActive) {
+            continue;
+        }
+
         io.to(lobby.code).emit(
             "players-updated",
             Array.from(lobby.playerStates.values()),
@@ -987,7 +991,7 @@ setInterval(() => {
     const now = Date.now();
 
     for (const lobby of lobbies.values()) {
-        if (lobby.isPaused) {
+        if (!lobby.isGameActive || lobby.isPaused) {
             continue;
         }
 
@@ -1333,6 +1337,10 @@ setInterval(() => {
     broadcastPlayers();
 
     for (const lobby of lobbies.values()) {
+        if (!lobby.isGameActive) {
+            continue;
+        }
+
         broadcastBullets(lobby);
     }
 }, TICK_RATE_MS);
