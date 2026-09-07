@@ -39,6 +39,10 @@ export class SocketClient {
         this.socket.on("users-updated", callback);
     }
 
+    onGameStateUpdated(callback) {
+        this.socket.on("game-state-updated", callback);
+    }
+
     onPlayersUpdated(callback) {
         this.socket.on("players-updated", callback);
     }

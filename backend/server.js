@@ -29,6 +29,7 @@ import {
     recordMatchStatistics,
 } from "./services/statisticService.js";
 import { socketAuthMiddleware } from "./middleware/socketAuthMiddleware.js";
+import { SocketClient } from "../frontend/scripts/network/SocketClient.js";
 
 const app = express();
 const server = http.createServer(app);
@@ -41,6 +42,7 @@ const io = new Server(server, {
     transports: ["websocket", "polling"],
 });
 const TICK_RATE_MS = GAME_CONSTANTS.SERVER.TICK_INTERVAL_MS;
+let serverTick = 0;
 const lobbies = new Map();
 const hostedLobbyBySocket = new Map();
 const lobbyBySocket = new Map();
@@ -67,6 +69,15 @@ app.get("/", (req, res) => {
 // Helper funcs
 function broadcastConnectedCount() {
     io.emit("connected-count", io.sockets.sockets.size);
+}
+
+function broadcastGameState({ lobby, tick, serverTime }) {
+    io.to(lobby.code).emit("game-state-updated", {
+        tick,
+        serverTime,
+        players: Array.from(lobby.playerStates.values()),
+        bullets: Array.from(lobby.bullets.values()),
+    });
 }
 
 function broadcastPlayers() {
@@ -911,6 +922,7 @@ io.on("connection", (socket) => {
 
 // Server tick
 setInterval(() => {
+    serverTick += 1;
     const now = Date.now();
 
     for (const lobby of lobbies.values()) {
@@ -1254,6 +1266,10 @@ setInterval(() => {
     }
 
     broadcastPlayers();
+
+    for (const lobby of lobbies.values()) {
+        broadcastGameState({ lobby: lobby, tick: serverTick, serverTime: now });
+    }
 
     for (const lobby of lobbies.values()) {
         broadcastBullets(lobby);

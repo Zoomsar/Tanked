@@ -147,6 +147,13 @@ socketClient.onUsersUpdated((users) => {
     chatBox.renderUsers(users);
 });
 
+socketClient.onGameStateUpdated(({ tick, serverTime, players, bullets }) => {
+    console.log(`Server tick: ${tick} \n
+                 Server time: ${serverTime} \n
+                 Players: ${players} \n
+                 Bullets: ${bullets}`);
+});
+
 socketClient.onPlayersUpdated((players) => {
     gameScreen.gameMap.renderPlayers(players, socketClient.getId());
     gameScreen.gameHud.playersStats.setPlayers(players);
