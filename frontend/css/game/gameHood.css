@@ -177,6 +177,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
+    gap: var(--spacing-sm);
 }
 
 .game-timer {
@@ -187,6 +188,12 @@
     font-variant-numeric: tabular-nums;
 
     line-height: 1;
+}
+
+.pause-indicator {
+    color: var(--color-warning);
+    font-weight: 700;
+    font-size: larger;
 }
 
 /* ===== Map ===== */

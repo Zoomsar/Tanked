@@ -29,6 +29,7 @@ export class GameMap {
         this.mapId = DEFAULT_MAP_ID;
         this.scale = 1;
         this.isEnabled = true;
+        this.isPaused = false;
 
         this.element.dataset.mapId = this.mapId;
 
@@ -197,6 +198,7 @@ export class GameMap {
 
             const isAlive = player.isAlive ?? true;
             const isProtected = Boolean(
+                this.isPaused ||
                 (player.spawnProtectedUntil &&
                     Date.now() < player.spawnProtectedUntil) ||
                 (player.invincibilityUntil &&
@@ -376,5 +378,10 @@ export class GameMap {
         this.renderPlayers(this.currentPlayers, this.localPlayerId);
         this.renderBullets(this.currentBullets);
         this.renderPowerUps(this.currentPowerUps);
+    }
+
+    applyPauseState(isPaused) {
+        this.isPaused = isPaused;
+        this.renderPlayers(this.currentPlayers, this.localPlayerId);
     }
 }

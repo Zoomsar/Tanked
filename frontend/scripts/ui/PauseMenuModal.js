@@ -4,6 +4,12 @@ export class PauseMenuModal {
      */
     constructor(element) {
         this.element = element;
+        this.canBeOpened = false;
+
+        this.pauseHeader = element.querySelector(".pause-title");
+        if (!(this.pauseHeader instanceof HTMLHeadingElement)) {
+            throw new Error("Pause header not found");
+        }
 
         this.resumeButton = element.querySelector(`[data-action="resume"]`);
         this.settingsButton = element.querySelector(
@@ -29,6 +35,9 @@ export class PauseMenuModal {
             event.preventDefault();
             this.hide();
         });
+
+        this.hostActionButton = null;
+        this.hostPauseCallback = null;
     }
 
     show() {
@@ -44,12 +53,18 @@ export class PauseMenuModal {
     }
 
     toggle() {
+        if (!this.canBeOpened) {
+            return;
+        }
         this.isOpen() ? this.hide() : this.show();
     }
 
     enableEscapeToggle() {
         document.addEventListener("keydown", (event) => {
             if (event.key === "Escape") {
+                if (!this.canBeOpened) {
+                    return;
+                }
                 event.preventDefault();
                 this.toggle();
             }
@@ -60,7 +75,52 @@ export class PauseMenuModal {
         this.settingsButton.addEventListener("click", callback);
     }
 
+    startGame({ isHost }) {
+        this.canBeOpened = true;
+
+        if (!isHost || this.hostActionButton) {
+            return;
+        }
+
+        this.hostActionButton = document.createElement("button");
+        this.hostActionButton.type = "button";
+        this.hostActionButton.className = "pause-pause-game";
+        this.hostActionButton.textContent = "Pause game";
+
+        this.hostActionButton.addEventListener("click", () => {
+            this.hostPauseCallback?.();
+        });
+
+        this.element.insertBefore(this.hostActionButton, this.resumeButton);
+    }
+
+    endGame() {
+        this.canBeOpened = false;
+        this.hide();
+
+        this.hostActionButton?.remove();
+        this.applyPauseState({ isPaused: false });
+        this.hostActionButton = null;
+    }
+
+    onHostPause(callback) {
+        this.hostPauseCallback = callback;
+    }
+
+    applyPauseState({ isPaused }) {
+        this.pauseHeader.hidden = !isPaused;
+    }
+
+    disableHostPause() {
+        if (this.hostActionButton) {
+            this.hostActionButton.disabled = true;
+        }
+    }
+
     onLeaveGame(callback) {
-        this.leaveGameButton.addEventListener("click", callback);
+        this.leaveGameButton.addEventListener("click", () => {
+            this.endGame();
+            callback();
+        });
     }
 }

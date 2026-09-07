@@ -22,8 +22,6 @@ import {
     tankCollectsPowerUp,
     wallOverlap,
 } from "../shared/game/collision.js";
-import jwt from "jsonwebtoken";
-import pool from "./config/db.js";
 import {
     getPlayerStatistics,
     recordMatchStatistics,
@@ -471,7 +469,13 @@ io.on("connection", (socket) => {
         const lobby = lobbies.get(lobbyCode);
         const player = lobby?.playerStates.get(socket.id);
 
-        if (!player || !player.isAlive || !lobby?.isGameActive) return;
+        if (
+            !player ||
+            !player.isAlive ||
+            !lobby?.isGameActive ||
+            lobby.isPaused
+        )
+            return;
 
         const wasMoving = player.direction.x !== 0 || player.direction.y !== 0;
 
@@ -504,7 +508,13 @@ io.on("connection", (socket) => {
         const lobby = lobbies.get(lobbyCode);
         const player = lobby?.playerStates.get(socket.id);
 
-        if (!player || !player.isAlive) return;
+        if (
+            !player ||
+            !player.isAlive ||
+            !lobby?.isGameActive ||
+            lobby.isPaused
+        )
+            return;
         if (!Number.isFinite(angleRad)) return;
         player.turretAngleRad = angleRad;
     });
@@ -514,7 +524,13 @@ io.on("connection", (socket) => {
         const lobby = lobbies.get(lobbyCode);
         const player = lobby?.playerStates.get(socket.id);
 
-        if (!player || !player.isAlive || !lobby?.isGameActive) return;
+        if (
+            !player ||
+            !player.isAlive ||
+            !lobby?.isGameActive ||
+            lobby.isPaused
+        )
+            return;
 
         const now = Date.now();
         if (player.spawnProtectedUntil && now < player.spawnProtectedUntil)
@@ -617,8 +633,11 @@ io.on("connection", (socket) => {
             gameTime: 180,
             lives: 5,
             isGameActive: false,
+            isPaused: false,
             gameStartTimer: null,
             gameEndTimer: null,
+            pauseTimer: null,
+            hasUsedPause: false,
             players: [
                 {
                     id: socket.id,
@@ -808,6 +827,8 @@ io.on("connection", (socket) => {
 
         const initialLives = lobby.lives ?? GAME_CONSTANTS.PLAYERS.MAX_LIVES;
         lobby.isGameActive = false;
+        lobby.isPaused = false;
+        lobby.hasUsedPause = false;
 
         if (lobby.mode === "teams") {
             lobby.teamLives = {
@@ -907,6 +928,47 @@ io.on("connection", (socket) => {
             acknowledge();
         }
     });
+
+    socket.on("pause-game", () => {
+        const code = lobbyBySocket.get(socket.id);
+        const lobby = lobbies.get(code);
+        const PAUSE_DURATION_MS = 15_000;
+
+        if (!lobby?.isGameActive) return;
+        if (lobby.hostId !== socket.id) return;
+        if (lobby.isPaused) return;
+
+        lobby.isPaused = true;
+        lobby.hasUsedPause = true;
+
+        const remainingGameTimeMs = Math.max(0, lobby.gameEndsAt - Date.now());
+
+        if (lobby.gameEndTimer) {
+            clearTimeout(lobby.gameEndTimer);
+            lobby.gameEndTimer = null;
+        }
+
+        lobby.pausedGameTimeMs = remainingGameTimeMs;
+        lobby.pauseEndsAt = Date.now() + PAUSE_DURATION_MS;
+
+        io.to(code).emit("game-paused", {
+            pauseEndsAt: lobby.pauseEndsAt,
+        });
+
+        lobby.pauseTimer = setTimeout(() => {
+            lobby.pauseTimer = null;
+            lobby.isPaused = false;
+
+            lobby.gameEndsAt = Date.now() + lobby.pausedGameTimeMs;
+            lobby.gameEndTimer = setTimeout(() => {
+                endGame(lobby, "timeout");
+            }, lobby.pausedGameTimeMs);
+
+            io.to(code).emit("game-resumed", {
+                gameEndsAt: lobby.gameEndsAt,
+            });
+        }, PAUSE_DURATION_MS);
+    });
 });
 
 // Server tick
@@ -914,6 +976,10 @@ setInterval(() => {
     const now = Date.now();
 
     for (const lobby of lobbies.values()) {
+        if (lobby.isPaused) {
+            continue;
+        }
+
         const powerUp = lobby.powerUp;
 
         if (
