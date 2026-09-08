@@ -1,5 +1,7 @@
 /** @typedef {import("../../../../shared/types.js").GameSnapshot} GameSnapshot */
 
+import { GAME_CONSTANTS } from "../../../../shared/constants/gameConstants.js";
+import { predictBullets } from "./predictBullets.js";
 import { predictPlayerPosition } from "./predictPlayerPosition.js";
 
 /**
@@ -32,5 +34,14 @@ export function predictedSnapshot({ snapshot, walls }) {
         return { ...player, ...predictedPlayerPosition };
     });
 
-    return predictedSnapshot;
+    const updatedBullets = predictBullets({ bullets, walls });
+
+    return {
+        ...predictedSnapshot,
+        players: updatedPlayers,
+        bullets: updatedBullets,
+        tick: snapshot.tick + 1,
+        serverTime:
+            snapshot.serverTime + GAME_CONSTANTS.SERVER.TICK_INTERVAL_MS,
+    };
 }
