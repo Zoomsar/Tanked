@@ -140,6 +140,7 @@ function toPublicLobby(lobby) {
         gameTime: lobby.gameTime,
         lives: lobby.lives,
         isGameActive: lobby.isGameActive,
+        isStarting: Boolean(lobby.gameStartTimer),
         isPaused: lobby.isPaused,
         hasUsedPause: lobby.hasUsedPause,
         gameStartsAt: lobby.gameStartsAt ?? null,
@@ -752,6 +753,11 @@ io.on("connection", (socket) => {
 
         if (!lobby) {
             respond({ error: "Lobby not found" });
+            return;
+        }
+
+        if (lobby.isGameActive || lobby.gameStartTimer) {
+            respond({ error: "Game already started" });
             return;
         }
 
