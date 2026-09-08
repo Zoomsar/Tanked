@@ -123,7 +123,35 @@ function broadcastPowerUp(lobby) {
 }
 
 function broadcastLobbies() {
-    io.emit("lobbies-updated", Array.from(lobbies.values()));
+    io.emit("lobbies-updated", Array.from(lobbies.values(), toPublicLobby));
+}
+
+function toPublicLobby(lobby) {
+    return {
+        id: lobby.id,
+        code: lobby.code,
+        name: lobby.name,
+        hostId: lobby.hostId,
+        host: lobby.host,
+        mode: lobby.mode,
+        map: lobby.map,
+        activeMapId: lobby.activeMapId,
+        maxPlayers: lobby.maxPlayers,
+        gameTime: lobby.gameTime,
+        lives: lobby.lives,
+        isGameActive: lobby.isGameActive,
+        isPaused: lobby.isPaused,
+        hasUsedPause: lobby.hasUsedPause,
+        gameStartsAt: lobby.gameStartsAt ?? null,
+        gameEndsAt: lobby.gameEndsAt ?? null,
+        pauseEndsAt: lobby.pauseEndsAt ?? null,
+        players: lobby.players.map((player) => ({
+            id: player.id,
+            name: player.name,
+            color: player.color,
+            isReady: player.isReady,
+        })),
+    };
 }
 
 function broadcastLobbyMap(lobby) {
@@ -146,7 +174,13 @@ function emitTankMovementChanged(lobbyCode, playerId, isMoving) {
     });
 }
 
-async function leaveLobby({ socketId, reason }) {
+async function leaveLobby(payload) {
+    if (!payload || typeof payload !== "object") {
+        return;
+    }
+
+    const { socketId, reason } = payload;
+
     const code = lobbyBySocket.get(socketId);
     if (!code) return;
 
@@ -198,7 +232,6 @@ async function leaveLobby({ socketId, reason }) {
         io.to(code).emit("lobby-system-message", {
             text: `${leavingPlayer.name} left the lobby.`,
             playerName: leavingPlayer.name,
-            playerColor: leavingPlayer.color,
             reason,
         });
     }
@@ -212,6 +245,11 @@ async function leaveLobby({ socketId, reason }) {
         if (lobby.gameEndTimer) {
             clearTimeout(lobby.gameEndTimer);
             lobby.gameEndTimer = null;
+        }
+
+        if (lobby.pauseTimer) {
+            clearTimeout(lobby.pauseTimer);
+            lobby.pauseTimer = null;
         }
 
         lobbies.delete(code);
@@ -621,12 +659,15 @@ io.on("connection", (socket) => {
             broadcastPowerUp(existingLobby);
             broadcastLobbies();
             broadcastLobbyMap(existingLobby);
-            respond({ lobby: existingLobby });
+            respond({ lobby: toPublicLobby(existingLobby) });
             return;
         }
 
         if (lobbyBySocket.has(socket.id)) {
-            await leaveLobby({ socketId: socket.id, reason: "left" });
+            await leaveLobby({
+                socketId: socket.id,
+                reason: "left",
+            });
         }
 
         const code = generateLobbyCode();
@@ -690,12 +731,12 @@ io.on("connection", (socket) => {
         broadcastPowerUp(lobby);
         broadcastLobbies();
         broadcastLobbyMap(lobby);
-        respond({ lobby });
+        respond({ lobby: toPublicLobby(lobby) });
     });
 
     socket.on("get-lobbies", (callback) => {
         if (typeof callback === "function") {
-            callback(Array.from(lobbies.values()));
+            callback(Array.from(lobbies.values(), toPublicLobby));
         }
     });
 
@@ -742,7 +783,10 @@ io.on("connection", (socket) => {
         const currentLobbyCode = lobbyBySocket.get(socket.id);
 
         if (currentLobbyCode && currentLobbyCode !== lobby.code) {
-            await leaveLobby({ socketId: socket.id, reason: "left" });
+            await leaveLobby({
+                socketId: socket.id,
+                reason: "left",
+            });
         }
 
         lobby.players.push({
@@ -766,7 +810,7 @@ io.on("connection", (socket) => {
         });
 
         broadcastLobbies();
-        respond({ lobby });
+        respond({ lobby: toPublicLobby(lobby) });
     });
 
     socket.on("set-ready", (isReady) => {
@@ -838,7 +882,11 @@ io.on("connection", (socket) => {
 
     socket.on(
         "leave-lobby",
-        () => void leaveLobby({ socketId: socket.id, reason: "left" }),
+        () =>
+            void leaveLobby({
+                socketId: socket.id,
+                reason: "left",
+            }),
     );
 
     socket.on("start-game", () => {
@@ -952,7 +1000,10 @@ io.on("connection", (socket) => {
     });
 
     socket.on("disconnect", async () => {
-        await leaveLobby({ socketId: socket.id, reason: "disconnected" });
+        await leaveLobby({
+            socketId: socket.id,
+            reason: "disconnect",
+        });
 
         broadcastConnectedCount();
         broadcastPlayers();
