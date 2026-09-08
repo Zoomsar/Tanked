@@ -232,6 +232,7 @@ async function leaveLobby(payload) {
         io.to(code).emit("lobby-system-message", {
             text: `${leavingPlayer.name} left the lobby.`,
             playerName: leavingPlayer.name,
+            playerColor: leavingPlayer.color,
             reason,
         });
     }
@@ -1002,7 +1003,7 @@ io.on("connection", (socket) => {
     socket.on("disconnect", async () => {
         await leaveLobby({
             socketId: socket.id,
-            reason: "disconnect",
+            reason: "disconnected",
         });
 
         broadcastConnectedCount();
