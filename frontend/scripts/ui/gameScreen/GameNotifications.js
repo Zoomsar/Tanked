@@ -41,7 +41,7 @@ export class GameNotifications {
 
         setTimeout(() => {
             this.fadeMessage(messageElement);
-        }, 5000);
+        }, 10000);
     }
 
     fadeMessage(messageElement) {
