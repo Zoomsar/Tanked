@@ -151,9 +151,20 @@ socketClient.onUsersUpdated((users) => {
 
 /** @type {GameSnapshot[]} */
 const snapshots = [];
+const MAX_SNAPSHOTS = 30;
 
 socketClient.onGameStateUpdated((snapshot) => {
+    const lastSnapshot = snapshots.at(-1);
+
+    if (lastSnapshot && snapshot.tick <= lastSnapshot.tick) {
+        return;
+    }
+
     snapshots.push(snapshot);
+
+    if (snapshots.length > MAX_SNAPSHOTS) {
+        snapshots.shift();
+    }
 });
 
 socketClient.onPlayersUpdated((players) => {
@@ -304,6 +315,8 @@ function endGameSession() {
 }
 
 function startGameSession(durationInSeconds = 180, maxLives = 5, gameEndsAt) {
+    snapshots.length = 0;
+
     showScreen(gameScreen);
     currentMaxLives = maxLives;
     gameScreen.gameHud.playersStats.setMaxLives(maxLives);
