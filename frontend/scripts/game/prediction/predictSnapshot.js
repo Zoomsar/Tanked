@@ -19,6 +19,9 @@ export function predictedSnapshot({ snapshot, walls }) {
     const bullets = snapshot.bullets;
 
     const updatedPlayers = predictedSnapshot.players.map((player) => {
+        if (!player.isAlive) {
+            return player;
+        }
         const predictedPlayerPosition = predictPlayerPosition({
             player,
             players,
