@@ -999,6 +999,8 @@ io.on("connection", (socket) => {
             }, gameTime * 1000);
         }, PRE_GAME_COUNTDOWN_MS);
 
+        broadcastLobbies();
+
         lobby.powerUp = createPowerUp(lobby.activeMapId);
         placePowerUp(lobby.powerUp);
 
