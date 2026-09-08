@@ -20,6 +20,8 @@ import { setupSettings } from "./ui/settings/setupSettings.js";
 import { SoundEffects } from "../audio/SoundEffects.js";
 import { StatisticsModal } from "./ui/StatisticsModal.js";
 
+/** @typedef {import("../../shared/types.js").GameSnapshot} GameSnapshot */
+
 // ===== APP initialization =====
 
 const app = document.querySelector("#app");
@@ -147,11 +149,11 @@ socketClient.onUsersUpdated((users) => {
     chatBox.renderUsers(users);
 });
 
-socketClient.onGameStateUpdated(({ tick, serverTime, players, bullets }) => {
-    console.log(`Server tick: ${tick} \n
-                 Server time: ${serverTime} \n
-                 Players: ${players} \n
-                 Bullets: ${bullets}`);
+/** @type {GameSnapshot[]} */
+const snapshots = [];
+
+socketClient.onGameStateUpdated((snapshot) => {
+    snapshots.push(snapshot);
 });
 
 socketClient.onPlayersUpdated((players) => {

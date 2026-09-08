@@ -31,6 +31,8 @@ import {
 import { socketAuthMiddleware } from "./middleware/socketAuthMiddleware.js";
 import { SocketClient } from "../frontend/scripts/network/SocketClient.js";
 
+/** @typedef {import("../shared/types.js").GameSnapshot} GameSnapshot */
+
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server, {
@@ -70,14 +72,23 @@ app.get("/", (req, res) => {
 function broadcastConnectedCount() {
     io.emit("connected-count", io.sockets.sockets.size);
 }
-
+/**
+ * @typedef {Object} GameNotification
+ * @property {string} playerName
+ * @property {string} playerColor
+ * @property {string} messageText
+ * @property {number} timestamp
+ */
 function broadcastGameState({ lobby, tick, serverTime }) {
-    io.to(lobby.code).emit("game-state-updated", {
+    /** @type {GameSnapshot} */
+    const snapshot = {
         tick,
         serverTime,
         players: Array.from(lobby.playerStates.values()),
         bullets: Array.from(lobby.bullets.values()),
-    });
+    };
+
+    io.to(lobby.code).emit("game-state-updated", snapshot);
 }
 
 function broadcastPlayers() {
