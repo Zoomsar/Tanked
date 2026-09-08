@@ -241,6 +241,7 @@
 /* ===== Top HUD / Timer ===== */
 
 .game-hud-top {
+    position: relative;
     min-height: 32px;
 
     display: flex;
@@ -263,6 +264,80 @@
     color: var(--color-warning);
     font-weight: 700;
     font-size: larger;
+}
+
+/* Notifications stay separate from the centered match timer. */
+.game-system-messages {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    z-index: 20;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    width: min(360px, calc(50% - 60px));
+    height: min(140px, 25vh);
+    justify-content: flex-end;
+    mask-image: linear-gradient(to bottom, transparent, black 45%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, black 45%);
+    overflow: hidden;
+    pointer-events: none;
+    text-align: left;
+}
+
+.notification-message {
+    flex-shrink: 0;
+    max-width: 100%;
+    padding: 6px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    background: rgba(10, 13, 17, 0.82);
+    color: var(--color-text);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.notification-message > span:first-child {
+    margin-right: 4px;
+    color: #a4adb8;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+}
+
+.fade-out {
+    animation: fade-out 1500ms ease-out both;
+}
+
+@keyframes fade-out {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-15px);
+    }
+}
+
+.notification-message.hidden {
+    display: none;
+}
+
+@media (max-width: 600px) {
+    .game-system-messages {
+        width: calc(50% - 48px);
+        gap: 3px;
+    }
+
+    .notification-message {
+        flex-shrink: 0;
+        padding: 4px 8px;
+        font-size: 11px;
+    }
 }
 
 /* ===== Map ===== */
@@ -530,6 +605,7 @@
     }
 
     .game-hud-top {
+        position: relative;
         min-height: 26px;
     }
 

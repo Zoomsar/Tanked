@@ -146,7 +146,7 @@ function emitTankMovementChanged(lobbyCode, playerId, isMoving) {
     });
 }
 
-async function leaveLobby(socketId) {
+async function leaveLobby({ socketId, reason }) {
     const code = lobbyBySocket.get(socketId);
     if (!code) return;
 
@@ -197,6 +197,9 @@ async function leaveLobby(socketId) {
     if (leavingPlayer) {
         io.to(code).emit("lobby-system-message", {
             text: `${leavingPlayer.name} left the lobby.`,
+            playerName: leavingPlayer.name,
+            playerColor: leavingPlayer.color,
+            reason,
         });
     }
 
@@ -623,7 +626,7 @@ io.on("connection", (socket) => {
         }
 
         if (lobbyBySocket.has(socket.id)) {
-            await leaveLobby(socket.id);
+            await leaveLobby({ socketId: socket.id, reason: "left" });
         }
 
         const code = generateLobbyCode();
@@ -739,7 +742,7 @@ io.on("connection", (socket) => {
         const currentLobbyCode = lobbyBySocket.get(socket.id);
 
         if (currentLobbyCode && currentLobbyCode !== lobby.code) {
-            await leaveLobby(socket.id);
+            await leaveLobby({ socketId: socket.id, reason: "left" });
         }
 
         lobby.players.push({
@@ -833,7 +836,10 @@ io.on("connection", (socket) => {
         });
     });
 
-    socket.on("leave-lobby", () => void leaveLobby(socket.id));
+    socket.on(
+        "leave-lobby",
+        () => void leaveLobby({ socketId: socket.id, reason: "left" }),
+    );
 
     socket.on("start-game", () => {
         const code = lobbyBySocket.get(socket.id);
@@ -946,7 +952,7 @@ io.on("connection", (socket) => {
     });
 
     socket.on("disconnect", async () => {
-        await leaveLobby(socket.id);
+        await leaveLobby({ socketId: socket.id, reason: "disconnected" });
 
         broadcastConnectedCount();
         broadcastPlayers();
@@ -967,6 +973,10 @@ io.on("connection", (socket) => {
         if (lobby.hostId !== socket.id) return;
         if (lobby.isPaused || lobby.hasUsedPause) return;
 
+        const hostPlayer = lobby.players.find(
+            (player) => player.id === socket.id,
+        );
+
         lobby.isPaused = true;
         lobby.hasUsedPause = true;
 
@@ -982,6 +992,8 @@ io.on("connection", (socket) => {
 
         io.to(code).emit("game-paused", {
             pauseEndsAt: lobby.pauseEndsAt,
+            playerName: hostPlayer?.name ?? "Unknown",
+            playerColor: hostPlayer?.color ?? "#fff",
         });
 
         lobby.pauseTimer = setTimeout(() => {
@@ -995,6 +1007,8 @@ io.on("connection", (socket) => {
 
             io.to(code).emit("game-resumed", {
                 gameEndsAt: lobby.gameEndsAt,
+                playerName: hostPlayer?.name ?? "Unknown",
+                playerColor: hostPlayer?.color ?? "#fff",
             });
         }, PAUSE_DURATION_MS);
     });
