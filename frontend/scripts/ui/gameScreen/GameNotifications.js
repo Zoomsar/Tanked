@@ -38,6 +38,22 @@ export class GameNotifications {
         messageElement.replaceChildren(timestamp, name, messageText);
 
         this.element.appendChild(messageElement);
+
+        setTimeout(() => {
+            this.fadeMessage(messageElement);
+        }, 5000);
+    }
+
+    fadeMessage(messageElement) {
+        messageElement.addEventListener(
+            "animationend",
+            () => {
+                messageElement.remove();
+            },
+            { once: true },
+        );
+
+        messageElement.classList.add("fade-out");
     }
 
     clear() {

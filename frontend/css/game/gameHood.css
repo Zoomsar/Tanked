@@ -308,6 +308,21 @@
     font-variant-numeric: tabular-nums;
 }
 
+.fade-out {
+    animation: fade-out 1500ms ease-out both;
+}
+
+@keyframes fade-out {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-15px);
+    }
+}
+
 .notification-message.hidden {
     display: none;
 }
