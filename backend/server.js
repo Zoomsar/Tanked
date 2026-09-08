@@ -469,6 +469,8 @@ io.on("connection", (socket) => {
     });
 
     socket.on("move-player", (direction) => {
+        if (!direction || typeof direction !== "object") return;
+
         const lobbyCode = lobbyBySocket.get(socket.id);
         const lobby = lobbies.get(lobbyCode);
         const player = lobby?.playerStates.get(socket.id);
@@ -484,8 +486,8 @@ io.on("connection", (socket) => {
         const wasMoving = player.direction.x !== 0 || player.direction.y !== 0;
 
         const nextDirection = {
-            x: Number.isFinite(direction?.x) ? direction.x : 0,
-            y: Number.isFinite(direction?.y) ? direction.y : 0,
+            x: Number.isFinite(direction.x) ? direction.x : 0,
+            y: Number.isFinite(direction.y) ? direction.y : 0,
         };
 
         const isMoving = nextDirection.x !== 0 || nextDirection.y !== 0;
@@ -506,7 +508,9 @@ io.on("connection", (socket) => {
     });
 
     socket.on("aim-player", (payload) => {
-        const { angleRad } = payload ?? {};
+        if (!payload || typeof payload !== "object") return;
+
+        const { angleRad } = payload;
 
         const lobbyCode = lobbyBySocket.get(socket.id);
         const lobby = lobbies.get(lobbyCode);
@@ -591,7 +595,9 @@ io.on("connection", (socket) => {
     });
 
     socket.on("create-lobby", async (payload, callback) => {
-        const { maxPlayers, map = RANDOM_MAP_ID } = payload ?? {};
+        if (!payload || typeof payload !== "object") return;
+
+        const { maxPlayers, map = RANDOM_MAP_ID } = payload;
         const hostName = socket.data.user.username;
         const respond = typeof callback === "function" ? callback : () => {};
 
@@ -691,7 +697,9 @@ io.on("connection", (socket) => {
     });
 
     socket.on("join-lobby", async (payload, callback) => {
-        const { lobbyId } = payload ?? {};
+        if (!payload || typeof payload !== "object") return;
+
+        const { lobbyId } = payload;
         const playerName = socket.data.user.username;
         const respond = typeof callback === "function" ? callback : () => {};
 
@@ -759,6 +767,8 @@ io.on("connection", (socket) => {
     });
 
     socket.on("set-ready", (isReady) => {
+        if (typeof isReady !== "boolean") return;
+
         const code = lobbyBySocket.get(socket.id);
         const lobby = lobbies.get(code);
         if (!lobby) return;
@@ -766,11 +776,13 @@ io.on("connection", (socket) => {
         const player = lobby.players.find((player) => player.id === socket.id);
         if (!player) return;
 
-        player.isReady = Boolean(isReady);
+        player.isReady = isReady;
         broadcastLobbies();
     });
 
     socket.on("update-lobby-settings", (settings) => {
+        if (!settings || typeof settings !== "object") return;
+
         const code = lobbyBySocket.get(socket.id);
         const lobby = lobbies.get(code);
         if (!lobby) return;
@@ -805,6 +817,8 @@ io.on("connection", (socket) => {
     });
 
     socket.on("lobby-chat-message", (text) => {
+        if (typeof text !== "string" || text.trim().length === 0) return;
+
         const code = lobbyBySocket.get(socket.id);
         const lobby = lobbies.get(code);
         if (!lobby) return;
