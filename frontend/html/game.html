@@ -29,12 +29,26 @@
         <div class="countdown-number">5</div>
     </div>
 
+    <div class="connection-overlay" hidden>
+        <div class="connection-overlay-content">
+            <h2 class="connection-title">Connection lost</h2>
+            <p class="connection-message">
+                The connection to the game server was lost.
+            </p>
+            <button type="button" data-action="connection-back-to-menu">
+                Back to main menu
+            </button>
+        </div>
+    </div>
+
     <output class="fps-counter" hidden>0 FPS</output>
     <output class="ping-counter" hidden>-- ms</output>
 
     <div class="game-frame">
         <div class="game-hud game-hud-top">
+            <div class="game-system-messages"></div>
             <div class="game-timer"></div>
+            <span class="pause-indicator" hidden>Game paused!</span>
         </div>
 
         <div class="game-map"></div>

@@ -25,6 +25,22 @@ export class SocketClient {
         this.socket.on("connect_error", callback);
     }
 
+    /**
+     * @param {(reason: string) => void} callback
+     */
+    onDisconnected(callback) {
+        this.socket.on("disconnect", callback);
+    }
+
+    /**
+     * Called after Socket.IO restores a lost connection.
+     *
+     * @param {() => void} callback
+     */
+    onReconnected(callback) {
+        this.socket.io.on("reconnect", callback);
+    }
+
     onConnectedCount(callback) {
         this.socket.on("connected-count", callback);
     }
@@ -181,5 +197,17 @@ export class SocketClient {
 
     onCooldownStarted(callback) {
         this.socket.on("cooldown-started", callback);
+    }
+
+    pauseGame() {
+        this.socket.emit("pause-game");
+    }
+
+    onGamePaused(callback) {
+        this.socket.on("game-paused", callback);
+    }
+
+    onGameResumed(callback) {
+        this.socket.on("game-resumed", callback);
     }
 }

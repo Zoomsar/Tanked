@@ -22,8 +22,6 @@ import {
     tankCollectsPowerUp,
     wallOverlap,
 } from "../shared/game/collision.js";
-import jwt from "jsonwebtoken";
-import pool from "./config/db.js";
 import {
     getPlayerStatistics,
     recordMatchStatistics,
@@ -93,6 +91,10 @@ function broadcastGameState({ lobby, tick, serverTime }) {
 
 function broadcastPlayers() {
     for (const lobby of lobbies.values()) {
+        if (!lobby.isGameActive || lobby.isPaused) {
+            continue;
+        }
+
         io.to(lobby.code).emit(
             "players-updated",
             Array.from(lobby.playerStates.values()),
@@ -143,7 +145,36 @@ function broadcastPowerUp(lobby) {
 }
 
 function broadcastLobbies() {
-    io.emit("lobbies-updated", Array.from(lobbies.values()));
+    io.emit("lobbies-updated", Array.from(lobbies.values(), toPublicLobby));
+}
+
+function toPublicLobby(lobby) {
+    return {
+        id: lobby.id,
+        code: lobby.code,
+        name: lobby.name,
+        hostId: lobby.hostId,
+        host: lobby.host,
+        mode: lobby.mode,
+        map: lobby.map,
+        activeMapId: lobby.activeMapId,
+        maxPlayers: lobby.maxPlayers,
+        gameTime: lobby.gameTime,
+        lives: lobby.lives,
+        isGameActive: lobby.isGameActive,
+        isStarting: Boolean(lobby.gameStartTimer),
+        isPaused: lobby.isPaused,
+        hasUsedPause: lobby.hasUsedPause,
+        gameStartsAt: lobby.gameStartsAt ?? null,
+        gameEndsAt: lobby.gameEndsAt ?? null,
+        pauseEndsAt: lobby.pauseEndsAt ?? null,
+        players: lobby.players.map((player) => ({
+            id: player.id,
+            name: player.name,
+            color: player.color,
+            isReady: player.isReady,
+        })),
+    };
 }
 
 function broadcastLobbyMap(lobby) {
@@ -166,7 +197,13 @@ function emitTankMovementChanged(lobbyCode, playerId, isMoving) {
     });
 }
 
-async function leaveLobby(socketId) {
+async function leaveLobby(payload) {
+    if (!payload || typeof payload !== "object") {
+        return;
+    }
+
+    const { socketId, reason } = payload;
+
     const code = lobbyBySocket.get(socketId);
     if (!code) return;
 
@@ -217,6 +254,9 @@ async function leaveLobby(socketId) {
     if (leavingPlayer) {
         io.to(code).emit("lobby-system-message", {
             text: `${leavingPlayer.name} left the lobby.`,
+            playerName: leavingPlayer.name,
+            playerColor: leavingPlayer.color,
+            reason,
         });
     }
 
@@ -229,6 +269,11 @@ async function leaveLobby(socketId) {
         if (lobby.gameEndTimer) {
             clearTimeout(lobby.gameEndTimer);
             lobby.gameEndTimer = null;
+        }
+
+        if (lobby.pauseTimer) {
+            clearTimeout(lobby.pauseTimer);
+            lobby.pauseTimer = null;
         }
 
         lobbies.delete(code);
@@ -489,17 +534,25 @@ io.on("connection", (socket) => {
     });
 
     socket.on("move-player", (direction) => {
+        if (!direction || typeof direction !== "object") return;
+
         const lobbyCode = lobbyBySocket.get(socket.id);
         const lobby = lobbies.get(lobbyCode);
         const player = lobby?.playerStates.get(socket.id);
 
-        if (!player || !player.isAlive || !lobby?.isGameActive) return;
+        if (
+            !player ||
+            !player.isAlive ||
+            !lobby?.isGameActive ||
+            lobby.isPaused
+        )
+            return;
 
         const wasMoving = player.direction.x !== 0 || player.direction.y !== 0;
 
         const nextDirection = {
-            x: Number.isFinite(direction?.x) ? direction.x : 0,
-            y: Number.isFinite(direction?.y) ? direction.y : 0,
+            x: Number.isFinite(direction.x) ? direction.x : 0,
+            y: Number.isFinite(direction.y) ? direction.y : 0,
         };
 
         const isMoving = nextDirection.x !== 0 || nextDirection.y !== 0;
@@ -520,13 +573,21 @@ io.on("connection", (socket) => {
     });
 
     socket.on("aim-player", (payload) => {
-        const { angleRad } = payload ?? {};
+        if (!payload || typeof payload !== "object") return;
+
+        const { angleRad } = payload;
 
         const lobbyCode = lobbyBySocket.get(socket.id);
         const lobby = lobbies.get(lobbyCode);
         const player = lobby?.playerStates.get(socket.id);
 
-        if (!player || !player.isAlive) return;
+        if (
+            !player ||
+            !player.isAlive ||
+            !lobby?.isGameActive ||
+            lobby.isPaused
+        )
+            return;
         if (!Number.isFinite(angleRad)) return;
         player.turretAngleRad = angleRad;
     });
@@ -536,7 +597,13 @@ io.on("connection", (socket) => {
         const lobby = lobbies.get(lobbyCode);
         const player = lobby?.playerStates.get(socket.id);
 
-        if (!player || !player.isAlive || !lobby?.isGameActive) return;
+        if (
+            !player ||
+            !player.isAlive ||
+            !lobby?.isGameActive ||
+            lobby.isPaused
+        )
+            return;
 
         const now = Date.now();
         if (player.spawnProtectedUntil && now < player.spawnProtectedUntil)
@@ -593,7 +660,9 @@ io.on("connection", (socket) => {
     });
 
     socket.on("create-lobby", async (payload, callback) => {
-        const { maxPlayers, map = RANDOM_MAP_ID } = payload ?? {};
+        if (!payload || typeof payload !== "object") return;
+
+        const { maxPlayers, map = RANDOM_MAP_ID } = payload;
         const hostName = socket.data.user.username;
         const respond = typeof callback === "function" ? callback : () => {};
 
@@ -614,12 +683,15 @@ io.on("connection", (socket) => {
             broadcastPowerUp(existingLobby);
             broadcastLobbies();
             broadcastLobbyMap(existingLobby);
-            respond({ lobby: existingLobby });
+            respond({ lobby: toPublicLobby(existingLobby) });
             return;
         }
 
         if (lobbyBySocket.has(socket.id)) {
-            await leaveLobby(socket.id);
+            await leaveLobby({
+                socketId: socket.id,
+                reason: "left",
+            });
         }
 
         const code = generateLobbyCode();
@@ -639,8 +711,11 @@ io.on("connection", (socket) => {
             gameTime: 180,
             lives: 5,
             isGameActive: false,
+            isPaused: false,
             gameStartTimer: null,
             gameEndTimer: null,
+            pauseTimer: null,
+            hasUsedPause: false,
             players: [
                 {
                     id: socket.id,
@@ -680,17 +755,19 @@ io.on("connection", (socket) => {
         broadcastPowerUp(lobby);
         broadcastLobbies();
         broadcastLobbyMap(lobby);
-        respond({ lobby });
+        respond({ lobby: toPublicLobby(lobby) });
     });
 
     socket.on("get-lobbies", (callback) => {
         if (typeof callback === "function") {
-            callback(Array.from(lobbies.values()));
+            callback(Array.from(lobbies.values(), toPublicLobby));
         }
     });
 
     socket.on("join-lobby", async (payload, callback) => {
-        const { lobbyId } = payload ?? {};
+        if (!payload || typeof payload !== "object") return;
+
+        const { lobbyId } = payload;
         const playerName = socket.data.user.username;
         const respond = typeof callback === "function" ? callback : () => {};
 
@@ -698,6 +775,11 @@ io.on("connection", (socket) => {
 
         if (!lobby) {
             respond({ error: "Lobby not found" });
+            return;
+        }
+
+        if (lobby.isGameActive || lobby.gameStartTimer) {
+            respond({ error: "Game already started" });
             return;
         }
 
@@ -730,7 +812,10 @@ io.on("connection", (socket) => {
         const currentLobbyCode = lobbyBySocket.get(socket.id);
 
         if (currentLobbyCode && currentLobbyCode !== lobby.code) {
-            await leaveLobby(socket.id);
+            await leaveLobby({
+                socketId: socket.id,
+                reason: "left",
+            });
         }
 
         lobby.players.push({
@@ -754,10 +839,12 @@ io.on("connection", (socket) => {
         });
 
         broadcastLobbies();
-        respond({ lobby });
+        respond({ lobby: toPublicLobby(lobby) });
     });
 
     socket.on("set-ready", (isReady) => {
+        if (typeof isReady !== "boolean") return;
+
         const code = lobbyBySocket.get(socket.id);
         const lobby = lobbies.get(code);
         if (!lobby) return;
@@ -765,11 +852,13 @@ io.on("connection", (socket) => {
         const player = lobby.players.find((player) => player.id === socket.id);
         if (!player) return;
 
-        player.isReady = Boolean(isReady);
+        player.isReady = isReady;
         broadcastLobbies();
     });
 
     socket.on("update-lobby-settings", (settings) => {
+        if (!settings || typeof settings !== "object") return;
+
         const code = lobbyBySocket.get(socket.id);
         const lobby = lobbies.get(code);
         if (!lobby) return;
@@ -804,6 +893,8 @@ io.on("connection", (socket) => {
     });
 
     socket.on("lobby-chat-message", (text) => {
+        if (typeof text !== "string" || text.trim().length === 0) return;
+
         const code = lobbyBySocket.get(socket.id);
         const lobby = lobbies.get(code);
         if (!lobby) return;
@@ -818,7 +909,14 @@ io.on("connection", (socket) => {
         });
     });
 
-    socket.on("leave-lobby", () => void leaveLobby(socket.id));
+    socket.on(
+        "leave-lobby",
+        () =>
+            void leaveLobby({
+                socketId: socket.id,
+                reason: "left",
+            }),
+    );
 
     socket.on("start-game", () => {
         const code = lobbyBySocket.get(socket.id);
@@ -828,8 +926,21 @@ io.on("connection", (socket) => {
         if (lobby.hostId !== socket.id) return;
         if (lobby.mode === "teams" && lobby.players.length !== 4) return;
 
+        if (
+            lobby.mode === "ffa" &&
+            (lobby.players.length < 2 || lobby.players.length > 4)
+        ) {
+            return;
+        }
+
+        if (!lobby.players.every((player) => player.isReady)) {
+            return;
+        }
+
         const initialLives = lobby.lives ?? GAME_CONSTANTS.PLAYERS.MAX_LIVES;
         lobby.isGameActive = false;
+        lobby.isPaused = false;
+        lobby.hasUsedPause = false;
 
         if (lobby.mode === "teams") {
             lobby.teamLives = {
@@ -910,6 +1021,8 @@ io.on("connection", (socket) => {
             }, gameTime * 1000);
         }, PRE_GAME_COUNTDOWN_MS);
 
+        broadcastLobbies();
+
         lobby.powerUp = createPowerUp(lobby.activeMapId);
         placePowerUp(lobby.powerUp);
 
@@ -918,7 +1031,10 @@ io.on("connection", (socket) => {
     });
 
     socket.on("disconnect", async () => {
-        await leaveLobby(socket.id);
+        await leaveLobby({
+            socketId: socket.id,
+            reason: "disconnected",
+        });
 
         broadcastConnectedCount();
         broadcastPlayers();
@@ -929,6 +1045,55 @@ io.on("connection", (socket) => {
             acknowledge();
         }
     });
+
+    socket.on("pause-game", () => {
+        const code = lobbyBySocket.get(socket.id);
+        const lobby = lobbies.get(code);
+        const PAUSE_DURATION_MS = 15_000;
+
+        if (!lobby?.isGameActive) return;
+        if (lobby.hostId !== socket.id) return;
+        if (lobby.isPaused || lobby.hasUsedPause) return;
+
+        const hostPlayer = lobby.players.find(
+            (player) => player.id === socket.id,
+        );
+
+        lobby.isPaused = true;
+        lobby.hasUsedPause = true;
+
+        const remainingGameTimeMs = Math.max(0, lobby.gameEndsAt - Date.now());
+
+        if (lobby.gameEndTimer) {
+            clearTimeout(lobby.gameEndTimer);
+            lobby.gameEndTimer = null;
+        }
+
+        lobby.pausedGameTimeMs = remainingGameTimeMs;
+        lobby.pauseEndsAt = Date.now() + PAUSE_DURATION_MS;
+
+        io.to(code).emit("game-paused", {
+            pauseEndsAt: lobby.pauseEndsAt,
+            playerName: hostPlayer?.name ?? "Unknown",
+            playerColor: hostPlayer?.color ?? "#fff",
+        });
+
+        lobby.pauseTimer = setTimeout(() => {
+            lobby.pauseTimer = null;
+            lobby.isPaused = false;
+
+            lobby.gameEndsAt = Date.now() + lobby.pausedGameTimeMs;
+            lobby.gameEndTimer = setTimeout(() => {
+                endGame(lobby, "timeout");
+            }, lobby.pausedGameTimeMs);
+
+            io.to(code).emit("game-resumed", {
+                gameEndsAt: lobby.gameEndsAt,
+                playerName: hostPlayer?.name ?? "Unknown",
+                playerColor: hostPlayer?.color ?? "#fff",
+            });
+        }, PAUSE_DURATION_MS);
+    });
 });
 
 // Server tick
@@ -937,6 +1102,10 @@ setInterval(() => {
     const now = Date.now();
 
     for (const lobby of lobbies.values()) {
+        if (!lobby.isGameActive || lobby.isPaused) {
+            continue;
+        }
+
         const powerUp = lobby.powerUp;
 
         if (
@@ -1279,10 +1448,16 @@ setInterval(() => {
     broadcastPlayers();
 
     for (const lobby of lobbies.values()) {
-        broadcastGameState({ lobby: lobby, tick: serverTick, serverTime: now });
-    }
+        if (!lobby.isGameActive || lobby.isPaused) {
+            continue;
+        }
 
-    for (const lobby of lobbies.values()) {
+        broadcastGameState({
+            lobby,
+            tick: serverTick,
+            serverTime: now,
+        });
+
         broadcastBullets(lobby);
     }
 }, TICK_RATE_MS);

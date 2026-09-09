@@ -62,7 +62,12 @@ export class JoinLobbyMenu extends Menu {
      * @param {Array} lobbies
      */
     applyLobbies(lobbies) {
-        this.lobbies = Array.isArray(lobbies) ? lobbies : [];
+        this.lobbies = Array.isArray(lobbies)
+            ? lobbies.filter(
+                  (lobby) => !lobby.isGameActive && !lobby.isStarting,
+              )
+            : [];
+
         this.updateDisplayedLobbies();
     }
 

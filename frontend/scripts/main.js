@@ -150,6 +150,23 @@ socketClient.onMessage((message) => {
     chatBox.addMessage(message);
 });
 
+socketClient.onLobbySystemMessage((message) => {
+    if (
+        !isGameSessionActive ||
+        typeof message?.playerName !== "string" ||
+        typeof message.playerColor !== "string" ||
+        typeof message.reason !== "string"
+    ) {
+        return;
+    }
+    gameScreen.gameNotifications.addMessage({
+        playerName: message.playerName,
+        playerColor: message.playerColor,
+        messageText: message.reason,
+        timestamp: Date.now(),
+    });
+});
+
 socketClient.onUsersUpdated((users) => {
     chatBox.renderUsers(users);
 });
@@ -170,15 +187,24 @@ socketClient.onGameStateUpdated((snapshot) => {
     if (snapshots.length > MAX_SNAPSHOTS) {
         snapshots.shift();
     }
-    if (!isGameActive || !gameStateRenderer) {
-        return;
-    }
+
+    if (!isGameActive || !gameStateRenderer) return;
 
     const { walls } = getMapLayout(gameScreen.gameMap.mapId);
     gameStateRenderer.acceptSnapshot({ snapshot, walls });
 });
 
 socketClient.onPlayersUpdated((players) => {
+    const localPlayer = players.find(
+        (player) => player.id === socketClient.getId(),
+    );
+
+    if (localPlayer?.isAlive && !wasLocalPlayerAlive) {
+        tankController.resetDirection();
+    }
+
+    wasLocalPlayerAlive = localPlayer?.isAlive ?? false;
+
     gameScreen.gameHud.playersStats.setPlayers(players);
 });
 
@@ -210,6 +236,52 @@ socketClient.onCooldownStarted(({ playerId, cooldownMs }) => {
     if (playerId === socketClient.getId()) {
         gameScreen.gameMap.startCooldown(playerId, cooldownMs);
     }
+});
+
+socketClient.onGamePaused(({ pauseEndsAt, playerName, playerColor }) => {
+    if (!isGameSessionActive || connectionLostDuringGame) {
+        return;
+    }
+
+    isGameActive = false;
+    tankController.isEnabled = false;
+    gameScreen.gameMap.isEnabled = false;
+    gameScreen.gameMap.applyPauseState(true);
+    gameScreen.gameHud.timer.runGameTimerUntil(pauseEndsAt);
+    pauseMenuModal.disableHostPause();
+
+    pauseMenuModal.applyPauseState({ isPaused: true });
+    gameScreen.gameHud.applyPauseState({ isPaused: true });
+
+    gameScreen.gameNotifications.addMessage({
+        playerName,
+        playerColor,
+        messageText: "paused the game",
+        timestamp: Date.now(),
+    });
+});
+
+socketClient.onGameResumed(({ gameEndsAt, playerName, playerColor }) => {
+    if (!isGameSessionActive || connectionLostDuringGame) {
+        return;
+    }
+
+    isGameActive = true;
+    tankController.isEnabled = true;
+    gameScreen.gameMap.isEnabled = true;
+    gameScreen.gameMap.applyPauseState(false);
+    gameScreen.gameHud.timer.runGameTimerUntil(gameEndsAt);
+
+    pauseMenuModal.applyPauseState({ isPaused: false });
+    gameScreen.gameHud.applyPauseState({ isPaused: false });
+    pauseMenuModal.hide();
+
+    gameScreen.gameNotifications.addMessage({
+        playerName,
+        playerColor,
+        messageText: "resumed the game",
+        timestamp: Date.now(),
+    });
 });
 
 /** @type {Set<string>} */
@@ -294,7 +366,11 @@ const playerTank = new Tank("local-player", { x: 100, y: 100 });
 
 const authController = new AuthController(authModal, authButton, socketClient);
 
-const gameController = new GameController(gameScreen, showMainMenu);
+const gameController = new GameController(
+    gameScreen,
+    showMainMenu,
+    pauseMenuModal,
+);
 
 const tankController = new TankController(
     playerTank,
@@ -303,11 +379,45 @@ const tankController = new TankController(
 );
 
 let isGameActive = false;
+let isGameSessionActive = false;
 let currentMaxLives = 5;
+let connectionLostDuringGame = false;
+let wasLocalPlayerAlive = false;
+
+function handleConnectionLost() {
+    if (!isGameSessionActive) {
+        return;
+    }
+
+    connectionLostDuringGame = true;
+    isGameActive = false;
+    pauseMenuModal.endGame();
+    tankController.isEnabled = false;
+    gameScreen.gameMap.isEnabled = false;
+    gameScreen.gameHud.timer.stopCountdown();
+
+    movingTankIds.clear();
+    soundEffects.stop("move", 0.15);
+    gameScreen.showConnectionLost();
+}
+
+socketClient.onDisconnected(handleConnectionLost);
+socketClient.onConnectError(handleConnectionLost);
+
+socketClient.onReconnected(() => {
+    if (connectionLostDuringGame) {
+        gameScreen.showConnectionRestored();
+    }
+});
 
 function endGameSession() {
+    isGameSessionActive = false;
     isGameActive = false;
+    connectionLostDuringGame = false;
+    wasLocalPlayerAlive = false;
     tankController.isEnabled = false;
+    gameScreen.gameHud.timer.stopCountdown();
+    pauseMenuModal.endGame();
     gameScreen.gameMap.applyEndGame();
 
     movingTankIds.clear();
@@ -320,10 +430,20 @@ function endGameSession() {
     soundEffects.stop("move", 0.15);
 }
 
+gameScreen.onConnectionBack(() => {
+    endGameSession();
+    socketClient.leaveLobby();
+    gameScreen.hideConnectionStatus();
+    showMainMenu();
+});
+
 function startGameSession(durationInSeconds = 180, maxLives = 5, gameEndsAt) {
     gameStateRenderer = new GameStateRenderer(gameScreen.gameMap);
     snapshots.length = 0;
 
+    isGameSessionActive = true;
+    connectionLostDuringGame = false;
+    gameScreen.hideConnectionStatus();
     showScreen(gameScreen);
     currentMaxLives = maxLives;
     gameScreen.gameHud.playersStats.setMaxLives(maxLives);
@@ -338,6 +458,7 @@ function startGameSession(durationInSeconds = 180, maxLives = 5, gameEndsAt) {
         () => {
             soundEffects.play("game-start");
             isGameActive = true;
+            tankController.resetDirection();
             tankController.isEnabled = true;
             gameScreen.gameMap.isEnabled = true;
         },
@@ -350,6 +471,7 @@ function startGameSession(durationInSeconds = 180, maxLives = 5, gameEndsAt) {
 
 const lobbyMenuController = new LobbyMenuController(
     lobbyMenu,
+    pauseMenuModal,
     socketClient,
     () => showScreen(mainMenu),
     (gameTime, maxLives, gameEndsAt) => {
@@ -450,6 +572,10 @@ chatToggle.addEventListener("click", () => {
 });
 
 // ===== Pause menu events =====
+
+pauseMenuModal.onHostPause(() => {
+    socketClient.pauseGame();
+});
 
 pauseMenuModal.onLeaveGame(() => {
     pauseMenuModal.hide();
