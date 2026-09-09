@@ -1,4 +1,5 @@
 /** @typedef {import("../../../../shared/types.js").GameSnapshot} GameSnapshot */
+/** @typedef {import("../../../../shared/types.js").Wall} Wall */
 
 import { GAME_CONSTANTS } from "../../../../shared/constants/gameConstants.js";
 import { predictBullets } from "./predictBullets.js";
@@ -7,10 +8,17 @@ import { predictPlayerPosition } from "./predictPlayerPosition.js";
 /**
  * @param {Object} options
  * @param {GameSnapshot} options.snapshot
- * @param {Array<{x: number, y: number, width: number, height: number}>} options.walls
+ * @param {Wall[]} options.walls
+ * @param {string} options.localPlayerId
+ * @param {{x: number, y: number}} options.localDirection
  * @returns {GameSnapshot}
  */
-export function predictSnapshot({ snapshot, walls }) {
+export function predictSnapshot({
+    snapshot,
+    walls,
+    localPlayerId,
+    localDirection,
+}) {
     const predictedSnapshot = {
         ...snapshot,
         players: snapshot.players.map((player) => ({ ...player })),
@@ -24,8 +32,14 @@ export function predictSnapshot({ snapshot, walls }) {
         if (!player.isAlive) {
             return player;
         }
+
+        const playerToPredict =
+            player.id === localPlayerId
+                ? { ...player, direction: { ...localDirection } }
+                : player;
+
         const predictedPlayerPosition = predictPlayerPosition({
-            player,
+            player: playerToPredict,
             players,
             serverTime: snapshot.serverTime,
             walls,
