@@ -10,7 +10,7 @@ import { predictPlayerPosition } from "./predictPlayerPosition.js";
  * @param {Array<{x: number, y: number, width: number, height: number}>} options.walls
  * @returns {GameSnapshot}
  */
-export function predictedSnapshot({ snapshot, walls }) {
+export function predictSnapshot({ snapshot, walls }) {
     const predictedSnapshot = {
         ...snapshot,
         players: snapshot.players.map((player) => ({ ...player })),

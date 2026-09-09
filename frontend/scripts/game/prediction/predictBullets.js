@@ -2,7 +2,7 @@ import { GAME_CONSTANTS } from "../../../../shared/constants/gameConstants.js";
 import { bulletHitsWall } from "../../../../shared/game/collision.js";
 
 /** @typedef {import("../../../../shared/types.js").BulletState} BulletState */
-/** @typedef {{x: number, y: number, width: number, height: number}} Wall */
+/** @typedef {import("../../../../shared/types.js").Wall} Wall */
 
 /**
  * @param {{bullets: BulletState[], walls: Wall[]}} params
