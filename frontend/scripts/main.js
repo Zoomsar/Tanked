@@ -175,6 +175,7 @@ socketClient.onUsersUpdated((users) => {
 const snapshots = [];
 const MAX_SNAPSHOTS = 30;
 
+
 socketClient.onGameStateUpdated((snapshot) => {
     const lastSnapshot = snapshots.at(-1);
 
@@ -628,7 +629,7 @@ game.add({
     update() {
         if (!isGameActive || !gameStateRenderer) return;
 
-        gameStateRenderer.update();
+        gameStateRenderer.update(inputHandler.getDirection());
         gameStateRenderer.render(socketClient.getId());
     },
 });
