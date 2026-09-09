@@ -175,7 +175,6 @@ socketClient.onGameStateUpdated((snapshot) => {
     }
 
     const { walls } = getMapLayout(gameScreen.gameMap.mapId);
-    if (snapshot.tick % 6 !== 0) return;
     gameStateRenderer.acceptSnapshot({ snapshot, walls });
 });
 
