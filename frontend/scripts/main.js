@@ -19,6 +19,10 @@ import { SettingsModal } from "./ui/SettingsModal.js";
 import { setupSettings } from "./ui/settings/setupSettings.js";
 import { SoundEffects } from "../audio/SoundEffects.js";
 import { StatisticsModal } from "./ui/StatisticsModal.js";
+import { getMapLayout } from "../../shared/constants/mapLayouts.js";
+import { GameStateRenderer } from "./game/rendering/GameStateRenderer.js";
+
+/** @typedef {import("../../shared/types.js").GameSnapshot} GameSnapshot */
 
 // ===== APP initialization =====
 
@@ -43,6 +47,9 @@ const parts = await Promise.all([
 app.innerHTML = parts.join("");
 
 const soundEffects = new SoundEffects();
+
+/** @type {GameStateRenderer | null} */
+let gameStateRenderer = null;
 
 // ===== UI initialization =====
 
@@ -164,6 +171,29 @@ socketClient.onUsersUpdated((users) => {
     chatBox.renderUsers(users);
 });
 
+/** @type {GameSnapshot[]} */
+const snapshots = [];
+const MAX_SNAPSHOTS = 30;
+
+socketClient.onGameStateUpdated((snapshot) => {
+    const lastSnapshot = snapshots.at(-1);
+
+    if (lastSnapshot && snapshot.tick <= lastSnapshot.tick) {
+        return;
+    }
+
+    snapshots.push(snapshot);
+
+    if (snapshots.length > MAX_SNAPSHOTS) {
+        snapshots.shift();
+    }
+
+    if (!isGameActive || !gameStateRenderer) return;
+
+    const { walls } = getMapLayout(gameScreen.gameMap.mapId);
+    gameStateRenderer.acceptSnapshot({ snapshot, walls });
+});
+
 socketClient.onPlayersUpdated((players) => {
     const localPlayer = players.find(
         (player) => player.id === socketClient.getId(),
@@ -175,12 +205,7 @@ socketClient.onPlayersUpdated((players) => {
 
     wasLocalPlayerAlive = localPlayer?.isAlive ?? false;
 
-    gameScreen.gameMap.renderPlayers(players, socketClient.getId());
     gameScreen.gameHud.playersStats.setPlayers(players);
-});
-
-socketClient.onBulletsUpdated((bullets) => {
-    gameScreen.gameMap.renderBullets(bullets);
 });
 
 socketClient.onPowerUpsUpdated((powerUps) => {
@@ -413,6 +438,9 @@ gameScreen.onConnectionBack(() => {
 });
 
 function startGameSession(durationInSeconds = 180, maxLives = 5, gameEndsAt) {
+    gameStateRenderer = new GameStateRenderer(gameScreen.gameMap);
+    snapshots.length = 0;
+
     isGameSessionActive = true;
     connectionLostDuringGame = false;
     gameScreen.hideConnectionStatus();
@@ -593,6 +621,15 @@ game.add({
 
         framesSinceLastFpsUpdate = 0;
         lastFpsUpdateAt = now;
+    },
+});
+
+game.add({
+    update() {
+        if (!isGameActive || !gameStateRenderer) return;
+
+        gameStateRenderer.update();
+        gameStateRenderer.render(socketClient.getId());
     },
 });
 

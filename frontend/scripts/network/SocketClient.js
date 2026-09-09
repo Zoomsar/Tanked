@@ -1,3 +1,5 @@
+/** @typedef {import("../../../shared/types.js").GameSnapshot} GameSnapshot */
+
 export class SocketClient {
     constructor() {
         this.socket = io({ autoConnect: false });
@@ -53,6 +55,13 @@ export class SocketClient {
 
     onUsersUpdated(callback) {
         this.socket.on("users-updated", callback);
+    }
+
+    /**
+     * @param {(snapshot: GameSnapshot) => void} callback
+     */
+    onGameStateUpdated(callback) {
+        this.socket.on("game-state-updated", callback);
     }
 
     onPlayersUpdated(callback) {
