@@ -22,6 +22,9 @@ export class GameStateRenderer {
         /** @type {GameSnapshot | null} */
         this.renderSnapshot = null;
 
+        /** @type {Wall[]} */
+        this.walls = [];
+
         this.animationStartedAt = 0;
 
         this.predictedTicksWithoutServer = 0;
@@ -30,38 +33,49 @@ export class GameStateRenderer {
 
     /** @param {{snapshot: GameSnapshot, walls: Wall[]}} params */
     acceptSnapshot({ snapshot, walls }) {
+        this.animationStartedAt = performance.now();
+        this.walls = walls;
         this.serverSnapshot = snapshot;
-        const predictedSnapshot = predictSnapshot({ snapshot, walls });
-        this.predictedTicksWithoutServer = 1;
 
         this.startSnapshot = this.renderSnapshot ?? snapshot;
-        this.targetSnapshot = predictedSnapshot;
-
-        this.animationStartedAt = performance.now();
+        this.targetSnapshot = predictSnapshot({ snapshot, walls });
+        this.predictedTicksWithoutServer = 1;
     }
 
     update() {
         if (!this.startSnapshot || !this.targetSnapshot) return;
 
-        const elapsed = performance.now() - this.animationStartedAt;
+        const now = performance.now();
         const duration = GAME_CONSTANTS.SERVER.TICK_INTERVAL_MS;
+
+        while (
+            now - this.animationStartedAt >= duration &&
+            this.predictedTicksWithoutServer < this.MAX_PREDICTED_TICKS
+        ) {
+            const nextTarget = predictSnapshot({
+                snapshot: this.targetSnapshot,
+                walls: this.walls,
+            });
+
+            this.startSnapshot = this.targetSnapshot;
+            this.targetSnapshot = nextTarget;
+
+            this.predictedTicksWithoutServer += 1;
+            this.animationStartedAt += duration;
+        }
+
+        const elapsed = now - this.animationStartedAt;
         const progress = Math.min(elapsed / duration, 1);
 
-        const startPlayers = this.startSnapshot.players;
-        const targetPlayers = this.targetSnapshot.players;
-
         const actualPlayers = this.calcActualPosition({
-            startStates: startPlayers,
-            targetStates: targetPlayers,
+            startStates: this.startSnapshot.players,
+            targetStates: this.targetSnapshot.players,
             progress,
         });
 
-        const startBullets = this.startSnapshot.bullets;
-        const targetBullets = this.targetSnapshot.bullets;
-
         const actualBullets = this.calcActualPosition({
-            startStates: startBullets,
-            targetStates: targetBullets,
+            startStates: this.startSnapshot.bullets,
+            targetStates: this.targetSnapshot.bullets,
             progress,
         });
 
@@ -92,6 +106,6 @@ export class GameStateRenderer {
         if (!this.renderSnapshot) return;
 
         this.gameMap.renderPlayers(this.renderSnapshot.players, localPlayerId);
-        this.gameMap.renderBullets(this.renderSnapshot.bullets)
+        this.gameMap.renderBullets(this.renderSnapshot.bullets);
     }
 }
