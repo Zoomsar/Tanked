@@ -50,4 +50,12 @@
  * @property {number} ownerArmTime
  */
 
+/**
+ * @typedef {Object} Wall
+ * @property {number} x
+ * @property {number} y
+ * @property {number} width
+ * @property {number} height
+ */
+
 export {};
