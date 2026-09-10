@@ -9,8 +9,11 @@ export class GameStateRenderer {
     /**
      * @param {GameMap} gameMap
      */
-    constructor(gameMap) {
+    constructor(gameMap, localPlayerId) {
         this.gameMap = gameMap;
+        this.localPlayerId = localPlayerId;
+        this.localDirection = { x: 0, y: 0 };
+
         /** @type {GameSnapshot | null} */
         this.serverSnapshot = null;
 
@@ -36,13 +39,21 @@ export class GameStateRenderer {
         this.animationStartedAt = performance.now();
         this.walls = walls;
         this.serverSnapshot = snapshot;
+        const localPlayerId = this.localPlayerId;
+        const localDirection = this.localDirection;
 
         this.startSnapshot = this.renderSnapshot ?? snapshot;
-        this.targetSnapshot = predictSnapshot({ snapshot, walls });
+        this.targetSnapshot = predictSnapshot({
+            snapshot,
+            walls,
+            localPlayerId,
+            localDirection,
+        });
         this.predictedTicksWithoutServer = 1;
     }
 
-    update() {
+    update(localDirection) {
+        this.localDirection = localDirection;
         if (!this.startSnapshot || !this.targetSnapshot) return;
 
         const now = performance.now();
@@ -55,6 +66,8 @@ export class GameStateRenderer {
             const nextTarget = predictSnapshot({
                 snapshot: this.targetSnapshot,
                 walls: this.walls,
+                localPlayerId: this.localPlayerId,
+                localDirection: this.localDirection,
             });
 
             this.startSnapshot = this.targetSnapshot;
