@@ -7,9 +7,12 @@ import { GameMap } from "./GameMap.js";
 
 export class GameStateRenderer {
     /**
-     * @param {GameMap} gameMap
+     * @param {{
+     *   gameMap: GameMap,
+     *   localPlayerId: string
+     * }} options
      */
-    constructor(gameMap, localPlayerId) {
+    constructor({ gameMap, localPlayerId }) {
         this.gameMap = gameMap;
         this.localPlayerId = localPlayerId;
         this.localDirection = { x: 0, y: 0 };
