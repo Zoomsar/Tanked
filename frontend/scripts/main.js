@@ -175,7 +175,6 @@ socketClient.onUsersUpdated((users) => {
 const snapshots = [];
 const MAX_SNAPSHOTS = 30;
 
-
 socketClient.onGameStateUpdated((snapshot) => {
     const lastSnapshot = snapshots.at(-1);
 
@@ -439,7 +438,10 @@ gameScreen.onConnectionBack(() => {
 });
 
 function startGameSession(durationInSeconds = 180, maxLives = 5, gameEndsAt) {
-    gameStateRenderer = new GameStateRenderer(gameScreen.gameMap);
+    gameStateRenderer = new GameStateRenderer({
+        gameMap: gameScreen.gameMap,
+        localPlayerId: socketClient.getId(),
+    });
     snapshots.length = 0;
 
     isGameSessionActive = true;
